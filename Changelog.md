@@ -12,6 +12,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
   - Added shared API contracts (`src/lib/api/contracts.ts`), same-origin typed BFF client (`src/lib/api/bff-client.ts`), and abortable query hook (`src/hooks/useBffQuery.ts`).
   - Added shared HeroUI feedback components (`StatusBadge`, `LoadingSkeleton`, `EmptyState`, `RetryableError`, `ForbiddenState`) under `src/components/common/feedback/`.
   - Documented `BACKEND_API_URL`, `INTERNAL_JWT_SECRET`, `INTERNAL_JWT_ISSUER`, and `INTERNAL_JWT_AUDIENCE` in `.env.sample`.
+- **Feature 04 — Marketplace, Search & Listings (`FR-13`, `FR-14`, `FR-15`, `FR-16`, `FR-17`):**
+  - Added `src/features/marketplace/` (`types.ts`, `schemas.ts`, `api.ts`, `CompareDrawer`, `PublicListingDetailClient`, `ListingForm`, `FarmerListingsClient`, `NewListingClient`, `EditListingClient`).
+  - Added `/marketplace/[listingId]` public listing detail view with gallery, crop/farm/farmer links, public cultivation timeline, reviews, and availability-aware order controls.
+  - Added farmer listing management routes `/dashboard/farmer/listings`, `/dashboard/farmer/listings/new`, and `/dashboard/farmer/listings/[listingId]/edit` (and added `Listings` to farmer sidebar navigation) supporting `HARVESTED` & `PREORDER` creation, separate moderation vs availability badges, rejection notices, and submit/unpublish actions.
+  - Enhanced `/marketplace` with URL-synced search/filter/sort/pagination state (`?q=&category=&type=&location=&minRating=&harvestFrom=&harvestTo=...`), debounced search, district/rating/harvest-window filters, disabled purchase state for unavailable stock, and side-by-side product comparison (`CompareDrawer`).
 - **Feature 14 — Administration, Verification & Disputes (`FR-64`, `FR-65`, `FR-66`, `FR-67`):**
   - Added `src/features/administration/` (`types.ts`, `schemas.ts`, `api.ts`, `ReasonConfirmModal`, `VerificationReviewClient`, `ListingModerationClient`, `DomainUsersClient`, `DisputesAdminClient`, `AuditTimelineClient`).
   - Added admin routes `/dashboard/admin/verifications`, `/dashboard/admin/listings`, `/dashboard/admin/disputes`, and `/dashboard/admin/audit`, and integrated Express domain account/role management (`DomainUsersClient`) into `/dashboard/admin/users`.

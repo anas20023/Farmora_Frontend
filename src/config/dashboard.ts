@@ -38,6 +38,7 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
       { label: "Overview", href: "/dashboard/farmer" },
       { label: "Farms", href: "/dashboard/farmer/farms" },
       { label: "Crops", href: "/dashboard/farmer/crops" },
+      { label: "Listings", href: "/dashboard/farmer/listings" },
       { label: "Profile", href: "/dashboard/farmer/profile" },
     ],
   },
