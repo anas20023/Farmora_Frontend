@@ -12,6 +12,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
   - Added shared API contracts (`src/lib/api/contracts.ts`), same-origin typed BFF client (`src/lib/api/bff-client.ts`), and abortable query hook (`src/hooks/useBffQuery.ts`).
   - Added shared HeroUI feedback components (`StatusBadge`, `LoadingSkeleton`, `EmptyState`, `RetryableError`, `ForbiddenState`) under `src/components/common/feedback/`.
   - Documented `BACKEND_API_URL`, `INTERNAL_JWT_SECRET`, `INTERNAL_JWT_ISSUER`, and `INTERNAL_JWT_AUDIENCE` in `.env.sample`.
+- **Feature 02 — Farmer Profile, Farms & Plots (`FR-06`, `FR-07`, `FR-08`):**
+  - Added `src/features/farms-plots/` (`types.ts`, `schemas.ts`, `api.ts`, `MediaUploader`, `LocationInput`, `FarmerProfileForm`, `FarmCard`, `FarmForm`, `PlotTable`, `PlotForm`, and client view controllers).
+  - Added farmer dashboard routes: `/dashboard/farmer/profile`, `/dashboard/farmer/farms`, `/dashboard/farmer/farms/new`, `/dashboard/farmer/farms/[farmId]`, and `/dashboard/farmer/farms/[farmId]/plots/[plotId]`.
+  - Added public-safe profile routes: `/farms/[farmId]` and `/farmers/[farmerId]` showing approved farm/producer metadata and published listings without private contact or verification evidence.
+  - Added `Profile` link to farmer navigation in `src/config/dashboard.ts` and nested-route active state highlighting in `DashboardSidebar.tsx`.
 - **Feature 01 — Auth, User Accounts & Role Access (`FR-01`, `FR-04`, `FR-05`):**
   - Added `src/features/auth-users/` (`types.ts`, `schemas.ts`, `api.ts`, `ChangePasswordCard`, `DomainEnrollmentCard`).
   - Added required phone number validation and domain enrollment handshake to `/register`.
