@@ -122,7 +122,7 @@ export function PlotDetailClient({ farmId, plotId }: PlotDetailClientProps) {
                             <div className="flex items-center gap-3">
                                 <StatusBadge status={plot.currentCycle.stage} />
                                 <Link
-                                    href={`/dashboard/farmer/crops?cycleId=${encodeURIComponent(plot.currentCycle.id)}`}
+                                    href={`/dashboard/farmer/crops/${encodeURIComponent(plot.currentCycle.id)}`}
                                     className="rounded bg-accent px-3 py-1.5 font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
                                 >
                                     View Cycle
@@ -135,7 +135,7 @@ export function PlotDetailClient({ farmId, plotId }: PlotDetailClientProps) {
                                 No active crop cycle on this plot yet. Start cultivating by adding a crop cycle.
                             </span>
                             <Link
-                                href={`/dashboard/farmer/crops?plotId=${encodeURIComponent(plot.id)}`}
+                                href={`/dashboard/farmer/plots/${encodeURIComponent(plot.id)}/crops/new`}
                                 className="inline-flex items-center justify-center rounded bg-accent px-3 py-1.5 font-semibold text-accent-foreground hover:bg-accent-hover transition-colors shrink-0"
                             >
                                 Assign Crop Cycle

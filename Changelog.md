@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
   - Added shared API contracts (`src/lib/api/contracts.ts`), same-origin typed BFF client (`src/lib/api/bff-client.ts`), and abortable query hook (`src/hooks/useBffQuery.ts`).
   - Added shared HeroUI feedback components (`StatusBadge`, `LoadingSkeleton`, `EmptyState`, `RetryableError`, `ForbiddenState`) under `src/components/common/feedback/`.
   - Documented `BACKEND_API_URL`, `INTERNAL_JWT_SECRET`, `INTERNAL_JWT_ISSUER`, and `INTERNAL_JWT_AUDIENCE` in `.env.sample`.
+- **Feature 03 — Crop & Cultivation Management (`FR-09`, `FR-10`, `FR-11`, `FR-12`, `FR-28` harvest confirmation):**
+  - Added `src/features/crops-cultivation/` (`types.ts`, `schemas.ts`, `api.ts`, `CultivationStepper`, `CropForm`, `ProgressUpdateForm`, `CropTimeline`, `CropGallery`, `HarvestSummary`, and client view controllers).
+  - Implemented the exact 7 SRS cultivation stages (`Land Preparation` → `Planting` → `Germination` → `Growth` → `Flowering` → `Fruit/Grain Development` → `Harvest`) with forward-only stage progression validation, searchable crop catalog integration, public/private progress visibility, photo uploads, and harvest confirmation with pre-order shortage warnings.
+  - Added farmer dashboard routes: `/dashboard/farmer/crops`, `/dashboard/farmer/plots/[plotId]/crops/new`, and `/dashboard/farmer/crops/[cycleId]`.
 - **Feature 02 — Farmer Profile, Farms & Plots (`FR-06`, `FR-07`, `FR-08`):**
   - Added `src/features/farms-plots/` (`types.ts`, `schemas.ts`, `api.ts`, `MediaUploader`, `LocationInput`, `FarmerProfileForm`, `FarmCard`, `FarmForm`, `PlotTable`, `PlotForm`, and client view controllers).
   - Added farmer dashboard routes: `/dashboard/farmer/profile`, `/dashboard/farmer/farms`, `/dashboard/farmer/farms/new`, `/dashboard/farmer/farms/[farmId]`, and `/dashboard/farmer/farms/[farmId]/plots/[plotId]`.

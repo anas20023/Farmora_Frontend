@@ -79,7 +79,7 @@ export function PlotTable({ farmId, plots, onAddPlotClick }: PlotTableProps) {
                                 <td className="px-4 py-3">
                                     {plot.currentCycle ? (
                                         <Link
-                                            href={`/dashboard/farmer/crops?cycleId=${encodeURIComponent(plot.currentCycle.id)}`}
+                                            href={`/dashboard/farmer/crops/${encodeURIComponent(plot.currentCycle.id)}`}
                                             className="font-medium text-accent hover:underline"
                                         >
                                             {plot.currentCycle.cropName}
@@ -146,7 +146,7 @@ export function PlotTable({ farmId, plots, onAddPlotClick }: PlotTableProps) {
                         {plot.currentCycle ? (
                             <div className="rounded bg-surface-secondary/50 p-2.5 space-y-1">
                                 <Link
-                                    href={`/dashboard/farmer/crops?cycleId=${encodeURIComponent(plot.currentCycle.id)}`}
+                                    href={`/dashboard/farmer/crops/${encodeURIComponent(plot.currentCycle.id)}`}
                                     className="font-semibold text-accent hover:underline block"
                                 >
                                     {plot.currentCycle.cropName}
