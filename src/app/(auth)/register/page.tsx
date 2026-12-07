@@ -3,8 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, Moon, ShoppingBag, Sun, Tractor, User } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, Moon, Phone, ShoppingBag, Sun, Tractor, User } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import {
+  clearPendingEnrollment,
+  enrollDomainUser,
+  mapWishedRoleToDomainRole,
+  savePendingEnrollment,
+  validateRegistrationInput,
+} from "@/features/auth-users";
 import toast from "react-hot-toast";
 import { FcGoogle } from "react-icons/fc";
 import Image from "next/image";
@@ -16,6 +23,7 @@ export default function RegisterPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole | null>(null);
   const [agreeTerms, setAgreeTerms] = useState(true);
@@ -53,20 +61,23 @@ export default function RegisterPage() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (!name.trim() || !email.trim() || !password || !role) {
-      setErrorMessage("Please fill in all required fields.");
+    const validationError = validateRegistrationInput({
+      name,
+      email,
+      phone,
+      password,
+      role,
+      agreeTerms,
+    });
+
+    if (validationError || !role) {
+      setErrorMessage(validationError || "Please fill in all required fields.");
       return;
     }
 
-    if (password.length < 8) {
-      setErrorMessage("Password must be at least 8 characters long.");
-      return;
-    }
-
-    if (!agreeTerms) {
-      setErrorMessage("Please accept the terms of service to proceed.");
-      return;
-    }
+    const domainRole = mapWishedRoleToDomainRole(role) ?? "CUSTOMER";
+    const trimmedPhone = phone.trim();
+    savePendingEnrollment({ role: domainRole, phone: trimmedPhone });
 
     setIsLoading(true);
 
@@ -84,8 +95,17 @@ export default function RegisterPage() {
             setErrorMessage(ctx.error.message || "Failed to create account.");
             toast.error(ctx.error.message || "Registration failed");
           },
-          onSuccess: () => {
-            toast.success("Account created successfully. Welcome to Farmora!");
+          onSuccess: async () => {
+            try {
+              await enrollDomainUser({
+                role: domainRole,
+                phone: trimmedPhone,
+              });
+              clearPendingEnrollment();
+            } catch {
+              // Email verification or unauthenticated state pauses enrollment until first sign-in.
+            }
+            toast.success("Account created! Please check your email to verify your account.");
             router.replace("/dashboard");
           },
         }
@@ -264,6 +284,32 @@ export default function RegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="rafiq@barindagro.com"
+                    className="w-full rounded border border-border bg-background py-2.5 pl-10 pr-3 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                  />
+                </div>
+              </div>
+
+              {/* Phone Number */}
+              <div>
+                <label
+                  htmlFor="phone"
+                  className="block text-xs font-semibold text-muted mb-1.5"
+                >
+                  Phone Number <span className="text-danger">*</span>
+                </label>
+                <div className="relative flex items-center">
+                  <span className="pointer-events-none absolute left-3 text-muted">
+                    <Phone className="size-4" />
+                  </span>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+880 1711-000000"
                     className="w-full rounded border border-border bg-background py-2.5 pl-10 pr-3 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                   />
                 </div>

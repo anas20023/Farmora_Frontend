@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Star,
   Cpu,
-  Calendar,
   Sparkles,
   ShoppingBag,
   Plus,
@@ -21,7 +20,7 @@ import {
   Activity,
   ArrowRight,
 } from "lucide-react";
-import { Button, Chip } from "@heroui/react";
+import { Button } from "@heroui/react";
 import type { ProductListing } from "@/types/marketplace";
 
 interface ProductQuickViewModalProps {
@@ -37,19 +36,6 @@ export default function ProductQuickViewModal({
   onClose,
   onAddToCart,
 }: ProductQuickViewModalProps) {
-  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
-  const [quantity, setQuantity] = useState(50);
-  const [activeTab, setActiveTab] = useState<"details" | "telemetry" | "reviews">("details");
-
-  useEffect(() => {
-    if (listing) {
-      setSelectedImageIdx(0);
-      setQuantity(listing.minOrderQuantity || 50);
-      setActiveTab("details");
-    }
-  }, [listing]);
-
-  // Handle ESC key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -65,6 +51,29 @@ export default function ProductQuickViewModal({
   }, [isOpen, onClose]);
 
   if (!isOpen || !listing) return null;
+
+  return (
+    <ProductQuickViewModalBody
+      key={listing.id}
+      listing={listing}
+      onClose={onClose}
+      onAddToCart={onAddToCart}
+    />
+  );
+}
+
+function ProductQuickViewModalBody({
+  listing,
+  onClose,
+  onAddToCart,
+}: {
+  listing: ProductListing;
+  onClose: () => void;
+  onAddToCart: (listing: ProductListing, quantity: number) => void;
+}) {
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const [quantity, setQuantity] = useState(listing.minOrderQuantity || 50);
+  const [activeTab, setActiveTab] = useState<"details" | "telemetry" | "reviews">("details");
 
   const isPreOrder = listing.listingType === "PRE_ORDER";
   const step = listing.minOrderQuantity >= 100 ? 50 : 10;

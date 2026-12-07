@@ -7,7 +7,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Step 0 Foundation & BFF Layer:**
+  - Added server-only BFF proxy route (`src/app/api/domain/[...path]/route.ts`) with explicit route/method allowlist (`src/lib/server/bff-allowlist.ts`), trusted-origin mutation enforcement, Better Auth session/suspension validation (`src/lib/server/auth-session.ts`), and `jose` short-lived HS256 internal JWT signing (`src/lib/server/bff-jwt.ts`).
+  - Added shared API contracts (`src/lib/api/contracts.ts`), same-origin typed BFF client (`src/lib/api/bff-client.ts`), and abortable query hook (`src/hooks/useBffQuery.ts`).
+  - Added shared HeroUI feedback components (`StatusBadge`, `LoadingSkeleton`, `EmptyState`, `RetryableError`, `ForbiddenState`) under `src/components/common/feedback/`.
+  - Documented `BACKEND_API_URL`, `INTERNAL_JWT_SECRET`, `INTERNAL_JWT_ISSUER`, and `INTERNAL_JWT_AUDIENCE` in `.env.sample`.
+- **Feature 01 — Auth, User Accounts & Role Access (`FR-01`, `FR-04`, `FR-05`):**
+  - Added `src/features/auth-users/` (`types.ts`, `schemas.ts`, `api.ts`, `ChangePasswordCard`, `DomainEnrollmentCard`).
+  - Added required phone number validation and domain enrollment handshake to `/register`.
+  - Wired password change (`authClient.changePassword`), password recovery email trigger, email verification notice, and domain onboarding/contact sync into `/profile`.
 - Project governance and workflow documentation: `Changelog.md`, `devrules.md`, and `process.md`, plus a reference to `devrules.md` in `AGENTS.md`.
+
+### Fixed
+- Fixed `react-hooks/set-state-in-effect` ESLint error in `src/components/marketplace/ProductQuickViewModal.tsx` and removed unused imports in `MarketplaceHero.tsx`.
 
 ---
 
