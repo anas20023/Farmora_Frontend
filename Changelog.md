@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
   - Added shared API contracts (`src/lib/api/contracts.ts`), same-origin typed BFF client (`src/lib/api/bff-client.ts`), and abortable query hook (`src/hooks/useBffQuery.ts`).
   - Added shared HeroUI feedback components (`StatusBadge`, `LoadingSkeleton`, `EmptyState`, `RetryableError`, `ForbiddenState`) under `src/components/common/feedback/`.
   - Documented `BACKEND_API_URL`, `INTERNAL_JWT_SECRET`, `INTERNAL_JWT_ISSUER`, and `INTERNAL_JWT_AUDIENCE` in `.env.sample`.
+- **Feature 14 — Administration, Verification & Disputes (`FR-64`, `FR-65`, `FR-66`, `FR-67`):**
+  - Added `src/features/administration/` (`types.ts`, `schemas.ts`, `api.ts`, `ReasonConfirmModal`, `VerificationReviewClient`, `ListingModerationClient`, `DomainUsersClient`, `DisputesAdminClient`, `AuditTimelineClient`).
+  - Added admin routes `/dashboard/admin/verifications`, `/dashboard/admin/listings`, `/dashboard/admin/disputes`, and `/dashboard/admin/audit`, and integrated Express domain account/role management (`DomainUsersClient`) into `/dashboard/admin/users`.
+  - Updated `src/config/dashboard.ts` and `DashboardSidebar.tsx` with admin moderation, verification, dispute, and audit navigation links.
 - **Feature 03 — Crop & Cultivation Management (`FR-09`, `FR-10`, `FR-11`, `FR-12`, `FR-28` harvest confirmation):**
   - Added `src/features/crops-cultivation/` (`types.ts`, `schemas.ts`, `api.ts`, `CultivationStepper`, `CropForm`, `ProgressUpdateForm`, `CropTimeline`, `CropGallery`, `HarvestSummary`, and client view controllers).
   - Implemented the exact 7 SRS cultivation stages (`Land Preparation` → `Planting` → `Germination` → `Growth` → `Flowering` → `Fruit/Grain Development` → `Harvest`) with forward-only stage progression validation, searchable crop catalog integration, public/private progress visibility, photo uploads, and harvest confirmation with pre-order shortage warnings.

@@ -16,7 +16,11 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     navigation: [
       { label: "Overview", href: "/dashboard/admin" },
       { label: "Users", href: "/dashboard/admin/users" },
-      { label: "Verification", href: "/dashboard/admin/verification-request" },
+      { label: "Role Requests", href: "/dashboard/admin/verification-request" },
+      { label: "Verifications", href: "/dashboard/admin/verifications" },
+      { label: "Listings", href: "/dashboard/admin/listings" },
+      { label: "Disputes", href: "/dashboard/admin/disputes" },
+      { label: "Audit Log", href: "/dashboard/admin/audit" },
       { label: "Analytics", href: "/dashboard/admin/analytics" },
     ],
   },

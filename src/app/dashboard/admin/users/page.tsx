@@ -1,4 +1,5 @@
 import UserManagementClient, { type ListedUser } from "@/components/dashboard/admin/UserManagementClient";
+import { DomainUsersClient } from "@/features/administration";
 import { getAdminUsers } from "@/lib/admin-user-query";
 
 const PAGE_SIZE = 10;
@@ -40,5 +41,12 @@ export default async function UserManagement({ searchParams }: PageProps<"/dashb
     createdAt: dateToString(user.createdAt),
   }));
 
-  return <UserManagementClient users={users} total={result.total} page={page} pageSize={PAGE_SIZE} search={search} filter={filter} filterValue={filterValue} />;
+  return (
+    <div className="space-y-10">
+      <UserManagementClient users={users} total={result.total} page={page} pageSize={PAGE_SIZE} search={search} filter={filter} filterValue={filterValue} />
+      <div className="border-t border-border pt-8">
+        <DomainUsersClient />
+      </div>
+    </div>
+  );
 }
