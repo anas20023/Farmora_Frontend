@@ -8,7 +8,11 @@ import {
     ArrowLeft,
     CheckCircle2,
     MapPin,
+    MessageSquarePlus,
     PackageCheck,
+    Scale,
+    Star,
+    Truck,
     XCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -20,7 +24,16 @@ import {
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
 import { formatBdtMinor, type OrderStatus } from '@/lib/api/contracts';
-import { ReasonConfirmModal } from '@/features/administration';
+import {
+    OpenDisputeModal,
+    ReasonConfirmModal,
+} from '@/features/administration';
+import {
+    ReviewForm,
+    submitOrderFarmerRating,
+    submitOrderItemReview,
+    type SubmitReviewPayload,
+} from '@/features/reviews';
 import {
     acceptOrder,
     getOrderDetail,
@@ -48,6 +61,10 @@ export function OrderDetailClient({
         useBffQuery(fetcher);
 
     const [isBusy, setIsBusy] = useState(false);
+    const [activeItemReviewId, setActiveItemReviewId] = useState<string | null>(
+        null,
+    );
+    const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
     const [reasonModal, setReasonModal] = useState<
         | { kind: 'reject' }
         | { kind: 'cancel' }
@@ -127,6 +144,46 @@ export function OrderDetailClient({
                 err instanceof Error
                     ? err.message
                     : 'Could not process order action.',
+            );
+        } finally {
+            setIsBusy(false);
+        }
+    };
+
+    const handleFarmerRatingSubmit = async (payload: SubmitReviewPayload) => {
+        if (!order) return;
+        setIsBusy(true);
+        try {
+            await submitOrderFarmerRating(order.id, payload);
+            toast.success('Thank you! Farmer rating submitted.');
+            refetch();
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Unable to submit farmer rating.',
+            );
+        } finally {
+            setIsBusy(false);
+        }
+    };
+
+    const handleItemReviewSubmit = async (
+        itemId: string,
+        payload: SubmitReviewPayload,
+    ) => {
+        if (!order) return;
+        setIsBusy(true);
+        try {
+            await submitOrderItemReview(order.id, itemId, payload);
+            toast.success('Thank you! Product review submitted.');
+            setActiveItemReviewId(null);
+            refetch();
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Unable to submit product review.',
             );
         } finally {
             setIsBusy(false);
@@ -273,9 +330,87 @@ export function OrderDetailClient({
                                 Request Cancellation
                             </Button>
                         ) : null}
+
+                        {viewerRole === 'admin' &&
+                        actions.has('OUT_FOR_DELIVERY') ? (
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                isDisabled={isBusy}
+                                onPress={() =>
+                                    handleStatusStep('OUT_FOR_DELIVERY')
+                                }
+                                className="bg-accent text-accent-foreground hover:bg-accent-hover gap-1.5"
+                            >
+                                <Truck className="size-3.5" />
+                                <span>Mark Out for Delivery</span>
+                            </Button>
+                        ) : null}
+
+                        {viewerRole === 'admin' && actions.has('DELIVERED') ? (
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                isDisabled={isBusy}
+                                onPress={() => handleStatusStep('DELIVERED')}
+                                className="bg-success text-white hover:opacity-90 gap-1.5"
+                            >
+                                <CheckCircle2 className="size-3.5" />
+                                <span>Mark Delivered</span>
+                            </Button>
+                        ) : null}
+
+                        {(viewerRole === 'buyer' || viewerRole === 'farmer') &&
+                        !order.dispute &&
+                        (actions.size === 0 ||
+                            actions.has('OPEN_DISPUTE') ||
+                            order.status !== 'REJECTED') ? (
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                isDisabled={isBusy}
+                                onPress={() => setIsDisputeModalOpen(true)}
+                                className="gap-1.5"
+                            >
+                                <Scale className="size-3.5" />
+                                <span>Open Dispute</span>
+                            </Button>
+                        ) : null}
                     </div>
                 </div>
             </div>
+
+            {order.dispute ? (
+                <Card variant="default" className="border border-warning/40 bg-surface">
+                    <Card.Content className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2 font-semibold text-foreground">
+                                <Scale className="size-4 text-warning" />
+                                <span>Order Dispute ({order.dispute.status})</span>
+                                <StatusBadge status={order.dispute.status} />
+                            </div>
+                            <p className="text-muted">
+                                Subject: {order.dispute.reason}
+                                {order.dispute.decision
+                                    ? ` · Decision: ${order.dispute.decision}`
+                                    : ''}
+                            </p>
+                        </div>
+                        <Link
+                            href={
+                                viewerRole === 'buyer'
+                                    ? '/dashboard/buyer/disputes'
+                                    : viewerRole === 'farmer'
+                                      ? '/dashboard/farmer/disputes'
+                                      : '/dashboard/admin/disputes'
+                            }
+                            className="font-semibold text-accent hover:underline shrink-0"
+                        >
+                            View in Disputes
+                        </Link>
+                    </Card.Content>
+                </Card>
+            ) : null}
 
             {order.shortageFlagged ? (
                 <div
@@ -368,32 +503,115 @@ export function OrderDetailClient({
                     </Card.Header>
                     <Card.Content className="px-6 py-4 divide-y divide-border/60 text-xs">
                         {order.items.map((item) => (
-                            <div
-                                key={item.id}
-                                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                            >
-                                <div className="space-y-1">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-semibold text-sm text-foreground">
-                                            {item.cropName}
-                                            {item.variety
-                                                ? ` · ${item.variety}`
+                            <div key={item.id} className="py-3 space-y-3">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-semibold text-sm text-foreground">
+                                                {item.cropName}
+                                                {item.variety
+                                                    ? ` · ${item.variety}`
+                                                    : ''}
+                                            </span>
+                                            <StatusBadge
+                                                status={item.listingType}
+                                            />
+                                        </div>
+                                        <p className="text-muted">
+                                            {item.quantity} {item.unit} @{' '}
+                                            {formatBdtMinor(
+                                                item.unitPrice.amountMinor,
+                                            )}{' '}
+                                            / {item.unit}
+                                            {item.expectedHarvestDate
+                                                ? ` · Expected Harvest: ${item.expectedHarvestDate}`
                                                 : ''}
-                                        </span>
-                                        <StatusBadge status={item.listingType} />
+                                        </p>
                                     </div>
-                                    <p className="text-muted">
-                                        {item.quantity} {item.unit} @{' '}
-                                        {formatBdtMinor(item.unitPrice.amountMinor)}{' '}
-                                        / {item.unit}
-                                        {item.expectedHarvestDate
-                                            ? ` · Expected Harvest: ${item.expectedHarvestDate}`
-                                            : ''}
-                                    </p>
+                                    <div className="flex items-center gap-3">
+                                        <span className="font-mono text-sm font-bold text-foreground">
+                                            {formatBdtMinor(
+                                                item.lineTotal.amountMinor,
+                                            )}
+                                        </span>
+                                        {viewerRole === 'buyer' &&
+                                        order.status === 'DELIVERED' &&
+                                        !item.review &&
+                                        (item.canReview !== false ||
+                                            actions.has('REVIEW_ITEM')) ? (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                isDisabled={isBusy}
+                                                onPress={() =>
+                                                    setActiveItemReviewId(
+                                                        activeItemReviewId ===
+                                                            item.id
+                                                            ? null
+                                                            : item.id,
+                                                    )
+                                                }
+                                                className="gap-1.5"
+                                            >
+                                                <MessageSquarePlus className="size-3.5" />
+                                                <span>Review Item</span>
+                                            </Button>
+                                        ) : null}
+                                    </div>
                                 </div>
-                                <span className="font-mono text-sm font-bold text-foreground">
-                                    {formatBdtMinor(item.lineTotal.amountMinor)}
-                                </span>
+
+                                {item.review ? (
+                                    <div className="rounded border border-border/60 bg-surface-secondary/30 p-3 space-y-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="font-semibold text-foreground">
+                                                Your Product Review
+                                            </span>
+                                            <StatusBadge
+                                                status={item.review.status}
+                                            />
+                                        </div>
+                                        <div className="flex items-center gap-0.5">
+                                            {[1, 2, 3, 4, 5].map((star) => (
+                                                <Star
+                                                    key={star}
+                                                    className={`size-3.5 ${
+                                                        star <=
+                                                        item.review!.rating
+                                                            ? 'fill-amber-500 text-amber-500'
+                                                            : 'text-muted/35'
+                                                    }`}
+                                                />
+                                            ))}
+                                        </div>
+                                        {item.review.status === 'REMOVED' ? (
+                                            <p className="italic text-danger">
+                                                Removed by moderation
+                                                {item.review.removalReason
+                                                    ? `: ${item.review.removalReason}`
+                                                    : '.'}
+                                            </p>
+                                        ) : item.review.comment ? (
+                                            <p className="text-foreground/90">
+                                                {item.review.comment}
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                ) : activeItemReviewId === item.id ? (
+                                    <ReviewForm
+                                        title={`Review ${item.cropName}`}
+                                        subtitle="Rate produce quality, freshness, and grade accuracy."
+                                        isSubmitting={isBusy}
+                                        onCancel={() =>
+                                            setActiveItemReviewId(null)
+                                        }
+                                        onSubmit={(payload) =>
+                                            handleItemReviewSubmit(
+                                                item.id,
+                                                payload,
+                                            )
+                                        }
+                                    />
+                                ) : null}
                             </div>
                         ))}
                     </Card.Content>
@@ -452,6 +670,80 @@ export function OrderDetailClient({
                 </Card>
             </div>
 
+            {viewerRole === 'buyer' ? (
+                <Card variant="default" className="border border-border bg-surface">
+                    <Card.Header className="px-6 pt-5 pb-2 border-b border-border/60">
+                        <Card.Title className="font-display text-base font-bold text-foreground flex items-center gap-2">
+                            <Star className="size-4 text-amber-500" />
+                            <span>Farmer Rating & Verification Feedback</span>
+                        </Card.Title>
+                        <Card.Description className="text-xs text-muted">
+                            {order.status === 'DELIVERED'
+                                ? 'Rate your overall experience with this producer (one farmer rating per delivered order).'
+                                : 'Farmer ratings and product reviews unlock once the order status reaches Delivered.'}
+                        </Card.Description>
+                    </Card.Header>
+                    <Card.Content className="px-6 py-4 text-xs">
+                        {order.status !== 'DELIVERED' ? (
+                            <p className="text-muted">
+                                Current status: <strong>{order.status}</strong>. Once delivery is confirmed, you can rate{' '}
+                                {order.farmerName ?? 'the farmer'} and each delivered item here.
+                            </p>
+                        ) : order.farmerRating ? (
+                            <div className="rounded border border-border/60 bg-surface-secondary/30 p-3.5 space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="font-semibold text-foreground">
+                                        Your Rating for{' '}
+                                        {order.farmerName ?? 'Producer'}
+                                    </span>
+                                    <StatusBadge
+                                        status={order.farmerRating.status}
+                                    />
+                                </div>
+                                <div className="flex items-center gap-0.5">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <Star
+                                            key={star}
+                                            className={`size-4 ${
+                                                star <=
+                                                order.farmerRating!.rating
+                                                    ? 'fill-amber-500 text-amber-500'
+                                                    : 'text-muted/35'
+                                            }`}
+                                        />
+                                    ))}
+                                </div>
+                                {order.farmerRating.status === 'REMOVED' ? (
+                                    <p className="italic text-danger">
+                                        Removed by moderation
+                                        {order.farmerRating.removalReason
+                                            ? `: ${order.farmerRating.removalReason}`
+                                            : '.'}
+                                    </p>
+                                ) : order.farmerRating.comment ? (
+                                    <p className="text-foreground/90">
+                                        {order.farmerRating.comment}
+                                    </p>
+                                ) : null}
+                            </div>
+                        ) : order.canRateFarmer !== false ||
+                          actions.has('RATE_FARMER') ? (
+                            <ReviewForm
+                                title={`Rate ${order.farmerName ?? 'Producer'}`}
+                                subtitle="Evaluate communication, harvest readiness, and fulfillment accuracy."
+                                submitLabel="Submit Farmer Rating"
+                                isSubmitting={isBusy}
+                                onSubmit={handleFarmerRatingSubmit}
+                            />
+                        ) : (
+                            <p className="text-muted">
+                                Farmer rating is not eligible for this order.
+                            </p>
+                        )}
+                    </Card.Content>
+                </Card>
+            ) : null}
+
             <ReasonConfirmModal
                 isOpen={Boolean(reasonModal)}
                 title={
@@ -479,6 +771,13 @@ export function OrderDetailClient({
                 isSubmitting={isBusy}
                 onClose={() => setReasonModal(null)}
                 onConfirm={handleReasonConfirm}
+            />
+
+            <OpenDisputeModal
+                isOpen={isDisputeModalOpen}
+                orderId={order.id}
+                onClose={() => setIsDisputeModalOpen(false)}
+                onCreated={() => refetch()}
             />
         </div>
     );

@@ -197,6 +197,35 @@ export async function getDisputes(
     return normalizePaginated(raw).data;
 }
 
+export async function createDispute(payload: {
+    orderId: string;
+    reason: string;
+    description: string;
+}): Promise<DisputeRecord> {
+    const raw = await bffRequest<ApiResponse<DisputeRecord> | DisputeRecord>(
+        '/disputes',
+        {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        },
+    );
+    return unwrap(raw);
+}
+
+export async function getDisputeDetail(
+    disputeId: string,
+    signal?: AbortSignal,
+): Promise<DisputeRecord> {
+    const raw = await bffRequest<ApiResponse<DisputeRecord> | DisputeRecord>(
+        `/disputes/${encodeURIComponent(disputeId)}`,
+        {
+            method: 'GET',
+            signal,
+        },
+    );
+    return unwrap(raw);
+}
+
 export async function resolveAdminDispute(
     disputeId: string,
     payload: { decision: string; reason: string },

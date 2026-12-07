@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import Link from 'next/link';
 import { Button } from '@heroui/react';
-import { Scale } from 'lucide-react';
+import { Eye, Scale } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
     EmptyState,
@@ -20,11 +21,15 @@ import type {
     DisputeRecord,
     DisputeStatus,
 } from '@/features/administration/types';
+import { DisputeThreadModal } from './DisputeThreadModal';
 import { ReasonConfirmModal } from './ReasonConfirmModal';
 
 export function DisputesAdminClient() {
     const [statusFilter, setStatusFilter] = useState<DisputeStatus | 'ALL'>(
         'OPEN',
+    );
+    const [inspectDisputeId, setInspectDisputeId] = useState<string | null>(
+        null,
     );
     const [selectedDispute, setSelectedDispute] = useState<{
         dispute: DisputeRecord;
@@ -130,9 +135,12 @@ export function DisputesAdminClient() {
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-mono text-xs font-bold text-accent">
+                                    <Link
+                                        href={`/dashboard/admin/orders/${dispute.orderId}`}
+                                        className="font-mono text-xs font-bold text-accent hover:underline"
+                                    >
                                         Order #{dispute.orderId.slice(0, 8)}
-                                    </span>
+                                    </Link>
                                     <StatusBadge status={dispute.status} />
                                 </div>
                                 <span className="text-xs text-muted">
@@ -150,47 +158,7 @@ export function DisputesAdminClient() {
                                 </p>
                             </div>
 
-                            {dispute.status !== 'RESOLVED' ? (
-                                <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-border/60">
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onPress={() =>
-                                            setSelectedDispute({
-                                                dispute,
-                                                decision: 'UPHOLD_FARMER',
-                                            })
-                                        }
-                                    >
-                                        Uphold Farmer
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onPress={() =>
-                                            setSelectedDispute({
-                                                dispute,
-                                                decision: 'MUTUAL_SETTLEMENT',
-                                            })
-                                        }
-                                    >
-                                        Mutual Settlement
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="primary"
-                                        onPress={() =>
-                                            setSelectedDispute({
-                                                dispute,
-                                                decision: 'UPHOLD_CUSTOMER',
-                                            })
-                                        }
-                                        className="bg-accent text-accent-foreground hover:bg-accent-hover"
-                                    >
-                                        Uphold Customer
-                                    </Button>
-                                </div>
-                            ) : dispute.resolutionReason ? (
+                            {dispute.resolutionReason ? (
                                 <div className="rounded bg-surface-secondary/50 p-3 text-xs text-muted">
                                     <strong className="text-foreground">
                                         Resolution ({dispute.decision}):{' '}
@@ -198,6 +166,63 @@ export function DisputesAdminClient() {
                                     {dispute.resolutionReason}
                                 </div>
                             ) : null}
+
+                            <div className="flex flex-wrap justify-between gap-2 pt-2 border-t border-border/60">
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onPress={() =>
+                                        setInspectDisputeId(dispute.id)
+                                    }
+                                    className="gap-1.5"
+                                >
+                                    <Eye className="size-3.5" />
+                                    <span>Inspect Thread</span>
+                                </Button>
+
+                                {dispute.status !== 'RESOLVED' ? (
+                                    <div className="flex flex-wrap gap-2">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onPress={() =>
+                                                setSelectedDispute({
+                                                    dispute,
+                                                    decision: 'UPHOLD_FARMER',
+                                                })
+                                            }
+                                        >
+                                            Uphold Farmer
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onPress={() =>
+                                                setSelectedDispute({
+                                                    dispute,
+                                                    decision:
+                                                        'MUTUAL_SETTLEMENT',
+                                                })
+                                            }
+                                        >
+                                            Mutual Settlement
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="primary"
+                                            onPress={() =>
+                                                setSelectedDispute({
+                                                    dispute,
+                                                    decision: 'UPHOLD_CUSTOMER',
+                                                })
+                                            }
+                                            className="bg-accent text-accent-foreground hover:bg-accent-hover"
+                                        >
+                                            Uphold Customer
+                                        </Button>
+                                    </div>
+                                ) : null}
+                            </div>
                         </article>
                     ))}
                 </div>
@@ -212,6 +237,12 @@ export function DisputesAdminClient() {
                 isSubmitting={isSubmitting}
                 onClose={() => setSelectedDispute(null)}
                 onConfirm={handleResolve}
+            />
+
+            <DisputeThreadModal
+                disputeId={inspectDisputeId}
+                viewerRole="admin"
+                onClose={() => setInspectDisputeId(null)}
             />
         </div>
     );

@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Feature 10 & Step 1.7 — Reviews, Ratings & Complete Order/Dispute Oversight (`FR-52`, `FR-53`, `FR-54`, `FR-67`):**
+  - Added BFF reviews module (`src/features/reviews/`) with `RatingInput`, `RatingSummary`, `ReviewForm`, `ReviewList`, `ListingReviewsSection`, `FarmerRatingsSection`, `MyReviewsClient`, and `ReviewsModerationClient` (`VISIBLE`/`REMOVED` visibility, pagination, and audit-reason moderation).
+  - Integrated delivered-order farmer ratings (`POST /orders/:id/farmer-rating`), per-item produce reviews (`POST /orders/:id/items/:itemId/review`), admin delivery transition buttons (`OUT_FOR_DELIVERY` / `DELIVERED`), and participant dispute creation (`POST /disputes` via `OpenDisputeModal`) into `OrderDetailClient`.
+  - Added `DisputeThreadModal` (`GET /disputes/:id`) and `DisputesParticipantClient` for buyers/farmers, enhanced `DisputesAdminClient` with thread inspection and order links, and wired live `ListingReviewsSection` and `FarmerRatingsSection` on public listing and farmer profile pages.
+  - Added `/dashboard/buyer/reviews`, `/dashboard/buyer/disputes`, `/dashboard/farmer/disputes`, and `/dashboard/admin/reviews` routes and updated `dashboardConfigs`, `DashboardSidebar`, and `StatusBadge`.
 - **Feature 05 & 06 — Cart, Checkout & Orders Fulfillment (`FR-18`–`FR-29`, `FR-58`, `FR-59`, `FR-61`, `FR-62`):**
   - Added BFF cart, delivery address, checkout quote/session, and prototype payment simulation module (`src/features/cart-checkout/`) with farmer-grouped cart items, inline delivery address creation, 15-minute inventory reservation countdown, `Idempotency-Key` protection, and `409` stock/price conflict handling.
   - Added role-scoped Orders & Fulfillment module (`src/features/orders-fulfillment/`) supporting 7-stage SRS lifecycle progress (`PLACED` → `CONFIRMED` → `PREPARING` → `HARVESTED` → `PACKED` → `OUT_FOR_DELIVERY` → `DELIVERED`), append-only audit timelines, server-driven `allowedActions`, farmer accept/reject/advance controls, customer cancellation requests, and admin cancellation resolution.

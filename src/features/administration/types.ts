@@ -67,6 +67,16 @@ export interface ModerationListingItem {
     updatedAt: string;
 }
 
+export interface DisputeEventItem {
+    id: string;
+    actorId?: string;
+    actorName?: string | null;
+    actorRole?: DomainRole | string;
+    status?: DisputeStatus | string;
+    note?: string | null;
+    createdAt: string;
+}
+
 export interface DisputeRecord {
     id: string;
     orderId: string;
@@ -78,6 +88,7 @@ export interface DisputeRecord {
     status: DisputeStatus;
     decision?: string | null;
     resolutionReason?: string | null;
+    events?: DisputeEventItem[];
     createdAt: string;
     updatedAt?: string;
 }

@@ -26,7 +26,13 @@ const STATUS_MAP: Record<string, StatusAppearance> = {
     REJECTED: { label: 'Rejected', tone: 'danger', Icon: XCircle },
     SUSPENDED: { label: 'Suspended', tone: 'danger', Icon: ShieldAlert },
     REMOVED: { label: 'Removed', tone: 'danger', Icon: XCircle },
+    VISIBLE: { label: 'Visible', tone: 'success', Icon: CheckCircle2 },
     DRAFT: { label: 'Draft', tone: 'default', Icon: AlertCircle },
+
+    // Disputes
+    OPEN: { label: 'Open', tone: 'warning', Icon: AlertCircle },
+    IN_REVIEW: { label: 'In Review', tone: 'accent', Icon: Clock3 },
+    RESOLVED: { label: 'Resolved', tone: 'success', Icon: CheckCircle2 },
 
     // Listing availability
     AVAILABLE: { label: 'Available', tone: 'success', Icon: CheckCircle2 },

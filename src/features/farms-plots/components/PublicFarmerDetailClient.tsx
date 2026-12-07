@@ -13,6 +13,7 @@ import {
 import { useBffQuery } from '@/hooks/useBffQuery';
 import { getPublicFarmerProfile } from '@/features/farms-plots/api';
 import { formatAreaM2 } from '@/features/farms-plots/schemas';
+import { FarmerRatingsSection } from '@/features/reviews';
 
 interface PublicFarmerDetailClientProps {
     farmerId: string;
@@ -173,6 +174,8 @@ export function PublicFarmerDetailClient({
                     </div>
                 </section>
             ) : null}
+
+            <FarmerRatingsSection farmerId={farmerId} />
         </main>
     );
 }

@@ -32,6 +32,7 @@ import { MOCK_PRODUCT_LISTINGS } from '@/lib/marketplace-data';
 import type { ProductListing } from '@/types/marketplace';
 import { getPublicMarketplaceListing } from '@/features/marketplace/api';
 import type { PublicListingDetail } from '@/features/marketplace/types';
+import { ListingReviewsSection } from '@/features/reviews';
 
 function mapStaticFallback(item: ProductListing): PublicListingDetail {
     return {
@@ -484,52 +485,36 @@ export function PublicListingDetailClient({
                     </Card.Content>
                 </Card>
 
-                <Card variant="default" className="border border-border bg-surface">
-                    <Card.Header className="px-6 pt-5 pb-2">
-                        <Card.Title className="font-display text-lg font-bold text-foreground">
-                            Customer Reviews ({listing.reviewsSummary.totalReviews})
-                        </Card.Title>
-                    </Card.Header>
-                    <Card.Content className="px-6 pb-6">
-                        {listing.reviews.length === 0 ? (
-                            <EmptyState
-                                title="No reviews yet"
-                                description="Verified buyers can leave a review once an order is delivered."
-                            />
-                        ) : (
-                            <div className="space-y-3 text-xs">
-                                {listing.reviews.map((rev) => (
-                                    <div
-                                        key={rev.id}
-                                        className="rounded border border-border/60 bg-surface-secondary/30 p-3 space-y-1"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <span className="font-semibold text-foreground">
-                                                {rev.authorName}
-                                            </span>
-                                            <span className="text-muted">
-                                                {rev.createdAt}
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center gap-0.5 text-amber-500">
-                                            {Array.from({ length: rev.rating }).map(
-                                                (_, i) => (
-                                                    <Star
-                                                        key={i}
-                                                        className="size-3 fill-amber-500"
-                                                    />
-                                                ),
-                                            )}
-                                        </div>
-                                        <p className="text-foreground/90">
-                                            {rev.comment}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </Card.Content>
-                </Card>
+                <ListingReviewsSection
+                    listingId={listingId}
+                    fallbackSummary={
+                        staticMatch
+                            ? {
+                                  averageRating:
+                                      listing.reviewsSummary.averageRating,
+                                  totalCount:
+                                      listing.reviewsSummary.totalReviews,
+                              }
+                            : undefined
+                    }
+                    fallbackReviews={
+                        staticMatch
+                            ? listing.reviews.map((rev) => ({
+                                  id: rev.id,
+                                  kind: 'PRODUCT' as const,
+                                  customerId: 'static-reviewer',
+                                  authorName: rev.authorName,
+                                  orderId: 'static-order',
+                                  farmerId: listing.farmer.id,
+                                  listingId: listing.id,
+                                  rating: rev.rating,
+                                  comment: rev.comment,
+                                  status: 'VISIBLE' as const,
+                                  createdAt: rev.createdAt,
+                              }))
+                            : undefined
+                    }
+                />
             </div>
         </main>
     );
