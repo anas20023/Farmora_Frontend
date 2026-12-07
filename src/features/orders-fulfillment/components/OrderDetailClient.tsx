@@ -1,0 +1,485 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import Link from 'next/link';
+import { Button, Card } from '@heroui/react';
+import {
+    AlertTriangle,
+    ArrowLeft,
+    CheckCircle2,
+    MapPin,
+    PackageCheck,
+    XCircle,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import {
+    ForbiddenState,
+    LoadingSkeleton,
+    RetryableError,
+    StatusBadge,
+} from '@/components/common/feedback';
+import { useBffQuery } from '@/hooks/useBffQuery';
+import { formatBdtMinor, type OrderStatus } from '@/lib/api/contracts';
+import { ReasonConfirmModal } from '@/features/administration';
+import {
+    acceptOrder,
+    getOrderDetail,
+    rejectOrder,
+    requestOrderCancellation,
+    resolveOrderCancellation,
+    updateOrderStatus,
+} from '@/features/orders-fulfillment/api';
+import { OrderStatusTimeline } from './OrderStatusTimeline';
+
+interface OrderDetailClientProps {
+    orderId: string;
+    viewerRole: 'buyer' | 'farmer' | 'admin';
+}
+
+export function OrderDetailClient({
+    orderId,
+    viewerRole,
+}: OrderDetailClientProps) {
+    const fetcher = useCallback(
+        (signal: AbortSignal) => getOrderDetail(orderId, signal),
+        [orderId],
+    );
+    const { data: order, isLoading, error, errorStatus, refetch, setData } =
+        useBffQuery(fetcher);
+
+    const [isBusy, setIsBusy] = useState(false);
+    const [reasonModal, setReasonModal] = useState<
+        | { kind: 'reject' }
+        | { kind: 'cancel' }
+        | { kind: 'resolve_cancel'; approve: boolean; requestId: string }
+        | null
+    >(null);
+
+    const backHref =
+        viewerRole === 'buyer'
+            ? '/dashboard/buyer/orders'
+            : viewerRole === 'farmer'
+              ? '/dashboard/farmer/orders'
+              : '/dashboard/admin/orders';
+
+    const handleAccept = async () => {
+        if (!order) return;
+        setIsBusy(true);
+        try {
+            const updated = await acceptOrder(order.id);
+            setData(updated);
+            toast.success('Order accepted and confirmed.');
+        } catch (err) {
+            toast.error(
+                err instanceof Error ? err.message : 'Unable to accept order.',
+            );
+        } finally {
+            setIsBusy(false);
+        }
+    };
+
+    const handleStatusStep = async (targetStatus: OrderStatus) => {
+        if (!order) return;
+        setIsBusy(true);
+        try {
+            const updated = await updateOrderStatus(order.id, targetStatus);
+            setData(updated);
+            toast.success(`Order status updated to ${targetStatus}.`);
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Unable to update order status.',
+            );
+        } finally {
+            setIsBusy(false);
+        }
+    };
+
+    const handleReasonConfirm = async (reason: string) => {
+        if (!order || !reasonModal) return;
+        setIsBusy(true);
+        try {
+            let updated;
+            if (reasonModal.kind === 'reject') {
+                updated = await rejectOrder(order.id, reason);
+                toast.success('Order rejected and payment refund triggered.');
+            } else if (reasonModal.kind === 'cancel') {
+                updated = await requestOrderCancellation(order.id, reason);
+                toast.success('Cancellation request submitted for admin review.');
+            } else {
+                updated = await resolveOrderCancellation(
+                    order.id,
+                    reasonModal.requestId,
+                    reasonModal.approve,
+                    reason,
+                );
+                toast.success(
+                    reasonModal.approve
+                        ? 'Cancellation approved; stock released and refund issued.'
+                        : 'Cancellation request rejected.',
+                );
+            }
+            setData(updated);
+            setReasonModal(null);
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Could not process order action.',
+            );
+        } finally {
+            setIsBusy(false);
+        }
+    };
+
+    if (isLoading) {
+        return <LoadingSkeleton variant="detail" label="Loading order details" />;
+    }
+
+    if (errorStatus === 403) {
+        return (
+            <ForbiddenState
+                title="Order access restricted"
+                description="Only the customer, assigned farmer, or an administrator can view this order."
+                backHref={backHref}
+                backLabel="Back to Orders"
+            />
+        );
+    }
+
+    if (error || !order) {
+        return (
+            <RetryableError
+                title="Unable to load order"
+                message={error ?? 'Order not found.'}
+                onRetry={refetch}
+            />
+        );
+    }
+
+    const actions = new Set(order.allowedActions ?? []);
+
+    return (
+        <div className="space-y-6">
+            <div>
+                <Link
+                    href={backHref}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground mb-2"
+                >
+                    <ArrowLeft className="size-3.5" />
+                    <span>Back to Orders</span>
+                </Link>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground font-mono">
+                                Order #{order.id.slice(0, 8)}
+                            </h1>
+                            <StatusBadge status={order.status} />
+                            <StatusBadge
+                                status={order.paymentStatus}
+                                label={`Payment: ${order.paymentStatus}`}
+                            />
+                            <StatusBadge
+                                status={order.deliveryStatus}
+                                label={`Delivery: ${order.deliveryStatus}`}
+                            />
+                        </div>
+                        <p className="mt-1 text-xs text-muted">
+                            Placed: {order.createdAt.replace('T', ' ').slice(0, 19)}
+                            {order.farmerName ? ` · Farmer: ${order.farmerName}` : ''}
+                            {order.customerName
+                                ? ` · Customer: ${order.customerName}`
+                                : ''}
+                        </p>
+                    </div>
+
+                    {/* Server-Authorized Action Controls */}
+                    <div className="flex flex-wrap items-center gap-2">
+                        {viewerRole === 'farmer' && actions.has('ACCEPT') ? (
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                isDisabled={isBusy}
+                                onPress={handleAccept}
+                                className="bg-accent text-accent-foreground hover:bg-accent-hover gap-1.5 font-semibold"
+                            >
+                                <CheckCircle2 className="size-3.5" />
+                                <span>Accept Order</span>
+                            </Button>
+                        ) : null}
+
+                        {viewerRole === 'farmer' && actions.has('REJECT') ? (
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                isDisabled={isBusy}
+                                onPress={() => setReasonModal({ kind: 'reject' })}
+                                className="text-danger border-danger/30 hover:bg-danger/10 gap-1.5"
+                            >
+                                <XCircle className="size-3.5" />
+                                <span>Reject Order</span>
+                            </Button>
+                        ) : null}
+
+                        {viewerRole === 'farmer' && actions.has('PREPARING') ? (
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                isDisabled={isBusy}
+                                onPress={() => handleStatusStep('PREPARING')}
+                                className="bg-accent text-accent-foreground hover:bg-accent-hover"
+                            >
+                                Mark Preparing
+                            </Button>
+                        ) : null}
+
+                        {viewerRole === 'farmer' && actions.has('HARVESTED') ? (
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                isDisabled={isBusy}
+                                onPress={() => handleStatusStep('HARVESTED')}
+                                className="bg-accent text-accent-foreground hover:bg-accent-hover"
+                            >
+                                Mark Harvested
+                            </Button>
+                        ) : null}
+
+                        {viewerRole === 'farmer' && actions.has('PACKED') ? (
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                isDisabled={isBusy}
+                                onPress={() => handleStatusStep('PACKED')}
+                                className="bg-accent text-accent-foreground hover:bg-accent-hover gap-1.5"
+                            >
+                                <PackageCheck className="size-3.5" />
+                                <span>Mark Packed</span>
+                            </Button>
+                        ) : null}
+
+                        {viewerRole === 'buyer' &&
+                        actions.has('REQUEST_CANCELLATION') ? (
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                isDisabled={isBusy}
+                                onPress={() => setReasonModal({ kind: 'cancel' })}
+                                className="text-danger border-danger/30 hover:bg-danger/10"
+                            >
+                                Request Cancellation
+                            </Button>
+                        ) : null}
+                    </div>
+                </div>
+            </div>
+
+            {order.shortageFlagged ? (
+                <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-lg border border-warning/40 bg-warning/10 p-4 text-xs text-foreground"
+                >
+                    <AlertTriangle className="size-4 shrink-0 text-warning mt-0.5" />
+                    <span>
+                        Actual confirmed harvest fell short of pre-order commitments. Packing is paused pending manual reconciliation.
+                    </span>
+                </div>
+            ) : null}
+
+            {order.cancellationRequest ? (
+                <Card variant="default" className="border border-warning/40 bg-surface">
+                    <Card.Content className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2 font-semibold text-foreground">
+                                <span>Customer Cancellation Request</span>
+                                <StatusBadge
+                                    status={order.cancellationRequest.status}
+                                />
+                            </div>
+                            <p className="text-muted">
+                                Reason: {order.cancellationRequest.reason}
+                            </p>
+                            {order.cancellationRequest.resolutionReason ? (
+                                <p className="text-muted italic">
+                                    Admin note:{' '}
+                                    {order.cancellationRequest.resolutionReason}
+                                </p>
+                            ) : null}
+                        </div>
+
+                        {viewerRole === 'admin' &&
+                        order.cancellationRequest.status === 'PENDING' ? (
+                            <div className="flex items-center gap-2 shrink-0">
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    isDisabled={isBusy}
+                                    onPress={() =>
+                                        setReasonModal({
+                                            kind: 'resolve_cancel',
+                                            approve: false,
+                                            requestId:
+                                                order.cancellationRequest!.id,
+                                        })
+                                    }
+                                >
+                                    Deny Cancel
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="primary"
+                                    isDisabled={isBusy}
+                                    onPress={() =>
+                                        setReasonModal({
+                                            kind: 'resolve_cancel',
+                                            approve: true,
+                                            requestId:
+                                                order.cancellationRequest!.id,
+                                        })
+                                    }
+                                    className="bg-danger text-danger-foreground"
+                                >
+                                    Approve Cancel & Refund
+                                </Button>
+                            </div>
+                        ) : null}
+                    </Card.Content>
+                </Card>
+            ) : null}
+
+            <OrderStatusTimeline
+                currentStatus={order.status}
+                history={order.history}
+            />
+
+            {/* Items & Address Snapshot */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <Card
+                    variant="default"
+                    className="lg:col-span-8 border border-border bg-surface"
+                >
+                    <Card.Header className="px-6 pt-5 pb-2 border-b border-border/60">
+                        <Card.Title className="font-display text-base font-bold text-foreground">
+                            Order Items ({order.items.length})
+                        </Card.Title>
+                    </Card.Header>
+                    <Card.Content className="px-6 py-4 divide-y divide-border/60 text-xs">
+                        {order.items.map((item) => (
+                            <div
+                                key={item.id}
+                                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                            >
+                                <div className="space-y-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-semibold text-sm text-foreground">
+                                            {item.cropName}
+                                            {item.variety
+                                                ? ` · ${item.variety}`
+                                                : ''}
+                                        </span>
+                                        <StatusBadge status={item.listingType} />
+                                    </div>
+                                    <p className="text-muted">
+                                        {item.quantity} {item.unit} @{' '}
+                                        {formatBdtMinor(item.unitPrice.amountMinor)}{' '}
+                                        / {item.unit}
+                                        {item.expectedHarvestDate
+                                            ? ` · Expected Harvest: ${item.expectedHarvestDate}`
+                                            : ''}
+                                    </p>
+                                </div>
+                                <span className="font-mono text-sm font-bold text-foreground">
+                                    {formatBdtMinor(item.lineTotal.amountMinor)}
+                                </span>
+                            </div>
+                        ))}
+                    </Card.Content>
+                </Card>
+
+                <Card
+                    variant="default"
+                    className="lg:col-span-4 border border-border bg-surface"
+                >
+                    <Card.Header className="px-6 pt-5 pb-2 border-b border-border/60">
+                        <Card.Title className="font-display text-base font-bold text-foreground flex items-center gap-1.5">
+                            <MapPin className="size-4 text-accent" />
+                            <span>Delivery Snapshot & Totals</span>
+                        </Card.Title>
+                    </Card.Header>
+                    <Card.Content className="px-6 py-4 space-y-4 text-xs">
+                        <div className="rounded border border-border/60 bg-surface-secondary/40 p-3 space-y-1">
+                            <p className="font-semibold text-foreground">
+                                {order.addressSnapshot.recipient} ·{' '}
+                                {order.addressSnapshot.phone}
+                            </p>
+                            <p className="text-muted">
+                                {order.addressSnapshot.line1}
+                                {order.addressSnapshot.line2
+                                    ? `, ${order.addressSnapshot.line2}`
+                                    : ''}
+                                , {order.addressSnapshot.city},{' '}
+                                {order.addressSnapshot.district}{' '}
+                                {order.addressSnapshot.postalCode}
+                            </p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <div className="flex justify-between text-muted">
+                                <span>Products Subtotal</span>
+                                <span className="font-mono text-foreground">
+                                    {formatBdtMinor(
+                                        order.productSubtotal.amountMinor,
+                                    )}
+                                </span>
+                            </div>
+                            <div className="flex justify-between text-muted">
+                                <span>Delivery Charge</span>
+                                <span className="font-mono text-foreground">
+                                    {formatBdtMinor(order.deliveryFee.amountMinor)}
+                                </span>
+                            </div>
+                            <div className="flex justify-between pt-2 border-t border-border text-sm font-bold">
+                                <span>Order Total</span>
+                                <span className="font-mono text-accent">
+                                    {formatBdtMinor(order.total.amountMinor)}
+                                </span>
+                            </div>
+                        </div>
+                    </Card.Content>
+                </Card>
+            </div>
+
+            <ReasonConfirmModal
+                isOpen={Boolean(reasonModal)}
+                title={
+                    reasonModal?.kind === 'reject'
+                        ? 'Reject Incoming Order'
+                        : reasonModal?.kind === 'cancel'
+                          ? 'Request Order Cancellation'
+                          : reasonModal?.approve
+                            ? 'Approve Cancellation & Refund'
+                            : 'Reject Cancellation Request'
+                }
+                description={
+                    reasonModal?.kind === 'reject'
+                        ? 'Rejecting releases reserved stock and issues a simulated refund.'
+                        : reasonModal?.kind === 'cancel'
+                          ? 'Provide a reason for requesting order cancellation.'
+                          : 'Record the administrative decision on this cancellation request.'
+                }
+                confirmLabel="Confirm"
+                tone={
+                    reasonModal?.kind === 'resolve_cancel' && !reasonModal.approve
+                        ? 'warning'
+                        : 'danger'
+                }
+                isSubmitting={isBusy}
+                onClose={() => setReasonModal(null)}
+                onConfirm={handleReasonConfirm}
+            />
+        </div>
+    );
+}

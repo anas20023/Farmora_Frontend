@@ -19,6 +19,7 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
       { label: "Role Requests", href: "/dashboard/admin/verification-request" },
       { label: "Verifications", href: "/dashboard/admin/verifications" },
       { label: "Listings", href: "/dashboard/admin/listings" },
+      { label: "Orders", href: "/dashboard/admin/orders" },
       { label: "Disputes", href: "/dashboard/admin/disputes" },
       { label: "Audit Log", href: "/dashboard/admin/audit" },
       { label: "Analytics", href: "/dashboard/admin/analytics" },
@@ -28,6 +29,7 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     label: "Buyer",
     navigation: [
       { label: "Overview", href: "/dashboard/buyer" },
+      { label: "Cart", href: "/dashboard/buyer/cart" },
       { label: "Orders", href: "/dashboard/buyer/orders" },
       { label: "Saved items", href: "/dashboard/buyer/saved" },
     ],
@@ -39,6 +41,7 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
       { label: "Farms", href: "/dashboard/farmer/farms" },
       { label: "Crops", href: "/dashboard/farmer/crops" },
       { label: "Listings", href: "/dashboard/farmer/listings" },
+      { label: "Orders", href: "/dashboard/farmer/orders" },
       { label: "Profile", href: "/dashboard/farmer/profile" },
     ],
   },

@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Feature 05 & 06 — Cart, Checkout & Orders Fulfillment (`FR-18`–`FR-29`, `FR-58`, `FR-59`, `FR-61`, `FR-62`):**
+  - Added BFF cart, delivery address, checkout quote/session, and prototype payment simulation module (`src/features/cart-checkout/`) with farmer-grouped cart items, inline delivery address creation, 15-minute inventory reservation countdown, `Idempotency-Key` protection, and `409` stock/price conflict handling.
+  - Added role-scoped Orders & Fulfillment module (`src/features/orders-fulfillment/`) supporting 7-stage SRS lifecycle progress (`PLACED` → `CONFIRMED` → `PREPARING` → `HARVESTED` → `PACKED` → `OUT_FOR_DELIVERY` → `DELIVERED`), append-only audit timelines, server-driven `allowedActions`, farmer accept/reject/advance controls, customer cancellation requests, and admin cancellation resolution.
+  - Added Buyer (`/dashboard/buyer/cart`, `/dashboard/buyer/checkout`, `/dashboard/buyer/checkout/[checkoutId]`, `/dashboard/buyer/orders`, `/dashboard/buyer/orders/[orderId]`), Farmer (`/dashboard/farmer/orders`, `/dashboard/farmer/orders/[orderId]`), and Admin (`/dashboard/admin/orders`, `/dashboard/admin/orders/[orderId]`) routes, updated dashboard navigation links, and wired `PublicListingDetailClient` "Add to Cart" to `upsertCartItem`.
 - **Step 0 Foundation & BFF Layer:**
   - Added server-only BFF proxy route (`src/app/api/domain/[...path]/route.ts`) with explicit route/method allowlist (`src/lib/server/bff-allowlist.ts`), trusted-origin mutation enforcement, Better Auth session/suspension validation (`src/lib/server/auth-session.ts`), and `jose` short-lived HS256 internal JWT signing (`src/lib/server/bff-jwt.ts`).
   - Added shared API contracts (`src/lib/api/contracts.ts`), same-origin typed BFF client (`src/lib/api/bff-client.ts`), and abortable query hook (`src/hooks/useBffQuery.ts`).

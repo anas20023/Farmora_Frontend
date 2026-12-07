@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button, Card } from '@heroui/react';
 import {
     ArrowLeft,
@@ -24,7 +25,9 @@ import {
     StatusBadge,
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
+import { BffError } from '@/lib/api/bff-client';
 import { formatBdtMinor } from '@/lib/api/contracts';
+import { upsertCartItem } from '@/features/cart-checkout';
 import { MOCK_PRODUCT_LISTINGS } from '@/lib/marketplace-data';
 import type { ProductListing } from '@/types/marketplace';
 import { getPublicMarketplaceListing } from '@/features/marketplace/api';
@@ -105,8 +108,10 @@ interface PublicListingDetailClientProps {
 export function PublicListingDetailClient({
     listingId,
 }: PublicListingDetailClientProps) {
+    const router = useRouter();
     const [selectedImageIdx, setSelectedImageIdx] = useState(0);
     const [quantity, setQuantity] = useState(1);
+    const [isAddingToCart, setIsAddingToCart] = useState(false);
 
     const staticMatch = MOCK_PRODUCT_LISTINGS.find((l) => l.id === listingId);
 
@@ -169,11 +174,34 @@ export function PublicListingDetailClient({
     const activeImage =
         listing.imageUrls[selectedImageIdx] ?? listing.imageUrls[0];
 
-    const handleAddToCart = () => {
-        if (isUnavailable) return;
-        toast.success(
-            `Selected ${effectiveQty} ${listing.unit} of ${listing.title}. Complete procurement via your Buyer Cart.`,
-        );
+    const handleAddToCart = async () => {
+        if (isUnavailable || isAddingToCart) return;
+        setIsAddingToCart(true);
+        try {
+            await upsertCartItem(listing.id, String(effectiveQty));
+            toast.success(
+                `Added ${effectiveQty} ${listing.unit} of ${listing.title} to your Buyer Cart.`,
+            );
+        } catch (err) {
+            if (err instanceof BffError) {
+                if (err.status === 401) {
+                    toast.error('Please sign in as a buyer to add items to your cart.');
+                    router.push(
+                        `/login?callbackUrl=${encodeURIComponent(`/marketplace/${listingId}`)}`,
+                    );
+                    return;
+                }
+                if (err.status === 403) {
+                    toast.error('Only buyer accounts can add listings to a procurement cart.');
+                    return;
+                }
+                toast.error(err.message);
+                return;
+            }
+            toast.error('Unable to add listing to cart. Please try again.');
+        } finally {
+            setIsAddingToCart(false);
+        }
     };
 
     return (
@@ -360,17 +388,21 @@ export function PublicListingDetailClient({
                                 <Button
                                     variant="primary"
                                     size="md"
-                                    isDisabled={isUnavailable}
-                                    onPress={handleAddToCart}
+                                    isDisabled={isUnavailable || isAddingToCart}
+                                    onPress={() => {
+                                        void handleAddToCart();
+                                    }}
                                     className="flex-1 bg-accent text-accent-foreground hover:bg-accent-hover font-semibold gap-2"
                                 >
                                     <ShoppingBag className="size-4" />
                                     <span>
-                                        {isUnavailable
-                                            ? 'Currently Unavailable'
-                                            : listing.listingType === 'PREORDER'
-                                              ? 'Reserve Pre-Order'
-                                              : 'Add to Cart'}
+                                        {isAddingToCart
+                                            ? 'Adding to Cart...'
+                                            : isUnavailable
+                                              ? 'Currently Unavailable'
+                                              : listing.listingType === 'PREORDER'
+                                                ? 'Reserve Pre-Order'
+                                                : 'Add to Cart'}
                                     </span>
                                 </Button>
                             </div>
