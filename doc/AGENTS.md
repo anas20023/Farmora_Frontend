@@ -1,0 +1,3 @@
+# Agent instructions — frontend
+
+Read [../AGENTS.md](../AGENTS.md) for global rules, [IMPLEMENTATION-GUIDE.md](IMPLEMENTATION-GUIDE.md) for sequence, and [README.md](README.md) for feature index. Work one dependency-ready feature at a time. Before editing inspect repository and existing conventions; do not overwrite unrelated work. Map changes to FR IDs and confirm API changes with counterpart. Implement, run relevant tests and report file changes, commands/results, blockers and next dependency. Use typed API, server-authoritative status and totals, responsive/accessibility states. Never expose server secrets.
