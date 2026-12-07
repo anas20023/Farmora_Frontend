@@ -52,6 +52,15 @@ interface MarketplaceFiltersProps {
   onOnlyOrganicChange: (val: boolean) => void;
   onlyIotVerified: boolean;
   onOnlyIotVerifiedChange: (val: boolean) => void;
+  locationFilter: string;
+  onLocationFilterChange: (val: string) => void;
+  availableLocations: string[];
+  minRating: number;
+  onMinRatingChange: (val: number) => void;
+  harvestFrom: string;
+  onHarvestFromChange: (val: string) => void;
+  harvestTo: string;
+  onHarvestToChange: (val: string) => void;
   totalFilteredCount: number;
   totalCount: number;
   categoryCounts: CategoryCountItem[];
@@ -77,6 +86,15 @@ export default function MarketplaceFilters({
   onOnlyOrganicChange,
   onlyIotVerified,
   onOnlyIotVerifiedChange,
+  locationFilter,
+  onLocationFilterChange,
+  availableLocations,
+  minRating,
+  onMinRatingChange,
+  harvestFrom,
+  onHarvestFromChange,
+  harvestTo,
+  onHarvestToChange,
   totalFilteredCount,
   totalCount,
   categoryCounts,
@@ -324,6 +342,83 @@ export default function MarketplaceFilters({
                   <span>Filtered Live</span>
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* Extended SRS Filters: Location, Min Rating, Harvest Timeframe */}
+          <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label
+                htmlFor="filter-location"
+                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+              >
+                District / Origin
+              </label>
+              <select
+                id="filter-location"
+                value={locationFilter}
+                onChange={(e) => onLocationFilterChange(e.target.value)}
+                className="h-9 w-full rounded border border-border bg-surface px-2.5 text-xs text-foreground focus:border-accent focus:outline-none"
+              >
+                <option value="ALL">All Districts</option>
+                {availableLocations.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-min-rating"
+                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+              >
+                Minimum Farmer Rating
+              </label>
+              <select
+                id="filter-min-rating"
+                value={String(minRating)}
+                onChange={(e) => onMinRatingChange(Number(e.target.value))}
+                className="h-9 w-full rounded border border-border bg-surface px-2.5 text-xs text-foreground focus:border-accent focus:outline-none"
+              >
+                <option value="0">Any Rating</option>
+                <option value="4">4.0+ Stars</option>
+                <option value="4.5">4.5+ Stars</option>
+                <option value="4.8">4.8+ Stars</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-harvest-from"
+                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+              >
+                Harvest Window From
+              </label>
+              <input
+                id="filter-harvest-from"
+                type="date"
+                value={harvestFrom}
+                onChange={(e) => onHarvestFromChange(e.target.value)}
+                className="h-9 w-full rounded border border-border bg-surface px-2.5 text-xs text-foreground focus:border-accent focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-harvest-to"
+                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+              >
+                Harvest Window To
+              </label>
+              <input
+                id="filter-harvest-to"
+                type="date"
+                value={harvestTo}
+                onChange={(e) => onHarvestToChange(e.target.value)}
+                className="h-9 w-full rounded border border-border bg-surface px-2.5 text-xs text-foreground focus:border-accent focus:outline-none"
+              />
             </div>
           </div>
         </div>

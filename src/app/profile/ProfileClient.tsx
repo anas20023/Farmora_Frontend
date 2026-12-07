@@ -43,6 +43,10 @@ import {
   useRoleApplicationStatus,
 } from "@/components/role-application/RoleApplicationStatus";
 import type { ApplicableRole } from "@/lib/api/role-applications";
+import {
+  ChangePasswordCard,
+  DomainEnrollmentCard,
+} from "@/features/auth-users";
 
 interface ProfileClientProps {
   user: SerializableUserProfile;
@@ -367,7 +371,15 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
       <div className="space-y-6">
         {/* 1. OVERVIEW TAB */}
         {activeTab === "overview" && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="space-y-6">
+            <DomainEnrollmentCard
+              userName={user.name}
+              userEmail={user.email}
+              emailVerified={user.emailVerified}
+              wishedRole={user.wishedRole}
+              isPreview={isPreview}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Left 2 cols: Personal Details */}
             <div className="md:col-span-2 space-y-6">
               <Card variant="default" className="border border-border bg-surface">
@@ -605,6 +617,7 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
                 </Card.Content>
               </Card>
             </div>
+            </div>
           </div>
         )}
 
@@ -759,18 +772,38 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
                   <div className="flex items-center gap-3">
                     <Shield className="size-4 text-muted" />
                     <div>
-                      <p className="text-sm font-semibold text-foreground">Password Protection</p>
-                      <p className="text-xs text-muted">Secured with strong hashing</p>
+                      <p className="text-sm font-semibold text-foreground">Password Recovery</p>
+                      <p className="text-xs text-muted">Use the Change Password form or request a reset link</p>
                     </div>
                   </div>
-                  <Button size="sm" variant="outline" onPress={() => toast("Password reset link requested")}>
-                    Change
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onPress={async () => {
+                      if (isPreview) {
+                        toast.error("Sign in to request a password reset.");
+                        return;
+                      }
+                      const { error } = await authClient.requestPasswordReset({
+                        email: user.email,
+                        redirectTo: "/reset-password",
+                      });
+                      if (error) {
+                        toast.error(error.message || "Could not send reset link.");
+                      } else {
+                        toast.success("Password reset link sent to your email.");
+                      }
+                    }}
+                  >
+                    Send Reset Email
                   </Button>
                 </div>
               </Card.Content>
             </Card>
 
-            <Card variant="default" className="border border-border bg-surface">
+            <ChangePasswordCard isPreview={isPreview} />
+
+            <Card variant="default" className="border border-border bg-surface md:col-span-2">
               <Card.Header className="px-6 pt-6 pb-2">
                 <Card.Title className="text-lg font-semibold text-foreground flex items-center gap-2">
                   <Laptop className="size-5 text-accent" />

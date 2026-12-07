@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BarChart3, ChevronLeft, ChevronRight, Heart, LayoutDashboard, Menu, Package, Sprout, UserRoundSearch, Users, Wheat, X } from "lucide-react";
+import { BarChart3, ChevronLeft, ChevronRight, ClipboardCheck, Heart, History, LayoutDashboard, Menu, Package, Scale, ShieldCheck, ShoppingCart, Sprout, Star, UserCheck, UserRoundSearch, Users, Wheat, X } from "lucide-react";
 import type { DashboardConfig } from "@/config/dashboard";
 
 type DashboardSidebarProps = { config: DashboardConfig };
@@ -12,13 +12,27 @@ type DashboardSidebarProps = { config: DashboardConfig };
 const navigationIcons = {
   Overview: LayoutDashboard,
   Users,
-  "Verification":UserRoundSearch,
+  Verification: UserRoundSearch,
+  "Role Requests": UserRoundSearch,
+  Verifications: ShieldCheck,
+  Listings: ClipboardCheck,
+  Disputes: Scale,
+  "Audit Log": History,
   Analytics: BarChart3,
   Orders: Package,
+  Reviews: Star,
+  Cart: ShoppingCart,
   "Saved items": Heart,
   Farms: Sprout,
   Crops: Wheat,
+  Profile: UserCheck,
 };
+
+const DASHBOARD_ROOTS = new Set([
+  "/dashboard/admin",
+  "/dashboard/buyer",
+  "/dashboard/farmer",
+]);
 
 export default function DashboardSidebar({ config }: DashboardSidebarProps) {
   const pathname = usePathname();
@@ -28,7 +42,10 @@ export default function DashboardSidebar({ config }: DashboardSidebarProps) {
   const navigation = (collapsed = false) => (
     <nav className="space-y-1 p-3" aria-label={`${config.label} dashboard`}>
       {config.navigation.map((item) => {
-        const isActive = pathname === item.href;
+        const isActive =
+          pathname === item.href ||
+          (!DASHBOARD_ROOTS.has(item.href) &&
+            pathname.startsWith(`${item.href}/`));
         const Icon = navigationIcons[item.label as keyof typeof navigationIcons] ?? LayoutDashboard;
 
         return (

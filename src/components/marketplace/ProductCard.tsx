@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Card, Button, Chip } from "@heroui/react";
 import {
   MapPin,
@@ -12,6 +13,7 @@ import {
   Sparkles,
   Cpu,
   Package,
+  GitCompareArrows,
 } from "lucide-react";
 import type { ProductListing } from "@/types/marketplace";
 
@@ -19,16 +21,22 @@ interface ProductCardProps {
   listing: ProductListing;
   onQuickView: (listing: ProductListing) => void;
   onAddToCart: (listing: ProductListing) => void;
+  isCompared?: boolean;
+  onToggleCompare?: (listing: ProductListing) => void;
 }
 
 export default function ProductCard({
   listing,
   onQuickView,
   onAddToCart,
+  isCompared = false,
+  onToggleCompare,
 }: ProductCardProps) {
   const primaryImage =
     listing.images.find((img) => img.isPrimary) || listing.images[0];
   const isPreOrder = listing.listingType === "PRE_ORDER";
+  const isUnavailable =
+    listing.availableQuantity <= 0 || listing.listingStatus !== "ACTIVE";
 
   // Calculate rating stars
   const fullStars = Math.floor(listing.averageRating);
@@ -148,11 +156,13 @@ export default function ProductCard({
           </div>
 
           {/* Title */}
-          <h2
-            onClick={() => onQuickView(listing)}
-            className="mt-1.5 font-display text-base font-bold text-foreground leading-snug line-clamp-1 hover:text-accent cursor-pointer transition-colors"
-          >
-            {listing.title}
+          <h2 className="mt-1.5 font-display text-base font-bold text-foreground leading-snug line-clamp-1">
+            <Link
+              href={`/marketplace/${listing.id}`}
+              className="hover:text-accent transition-colors"
+            >
+              {listing.title}
+            </Link>
           </h2>
 
           {/* Farm and Location */}
@@ -198,28 +208,52 @@ export default function ProductCard({
         </Card.Content>
 
         {/* Card Actions Footer */}
-        <Card.Footer className="px-4 pb-4 pt-0 gap-2 grid grid-cols-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onPress={() => onQuickView(listing)}
-            className="w-full text-xs font-semibold gap-1.5 border-border hover:bg-surface-secondary"
-            aria-label={`Quick view details for ${listing.title}`}
-          >
-            <Eye className="size-3.5 text-muted" />
-            <span>Quick View</span>
-          </Button>
+        <Card.Footer className="px-4 pb-4 pt-0 flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <Button
+              variant="outline"
+              size="sm"
+              onPress={() => onQuickView(listing)}
+              className="w-full text-xs font-semibold gap-1.5 border-border hover:bg-surface-secondary"
+              aria-label={`Quick view details for ${listing.title}`}
+            >
+              <Eye className="size-3.5 text-muted" />
+              <span>Quick View</span>
+            </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            onPress={() => onAddToCart(listing)}
-            className="w-full text-xs font-semibold gap-1.5 bg-accent hover:bg-accent-hover text-accent-foreground shadow-2xs"
-            aria-label={`Add ${listing.title} to cart`}
-          >
-            <ShoppingBag className="size-3.5" />
-            <span>{isPreOrder ? "Pre-Order" : "Add to Cart"}</span>
-          </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              isDisabled={isUnavailable}
+              onPress={() => onAddToCart(listing)}
+              className="w-full text-xs font-semibold gap-1.5 bg-accent hover:bg-accent-hover text-accent-foreground shadow-2xs disabled:opacity-50"
+              aria-label={`Add ${listing.title} to cart`}
+            >
+              <ShoppingBag className="size-3.5" />
+              <span>
+                {isUnavailable
+                  ? "Unavailable"
+                  : isPreOrder
+                    ? "Pre-Order"
+                    : "Add to Cart"}
+              </span>
+            </Button>
+          </div>
+
+          {onToggleCompare ? (
+            <button
+              type="button"
+              onClick={() => onToggleCompare(listing)}
+              className={`flex w-full items-center justify-center gap-1.5 rounded border py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                isCompared
+                  ? "border-accent bg-accent/10 text-accent font-semibold"
+                  : "border-border/70 bg-surface-secondary/30 text-muted hover:text-foreground"
+              }`}
+            >
+              <GitCompareArrows className="size-3" />
+              <span>{isCompared ? "Selected for Comparison" : "Compare"}</span>
+            </button>
+          ) : null}
         </Card.Footer>
       </Card>
     </article>

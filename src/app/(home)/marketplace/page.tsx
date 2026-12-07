@@ -17,17 +17,45 @@ export const metadata: Metadata = {
   ],
 };
 
+function firstParam(val: string | string[] | undefined): string | undefined {
+  return typeof val === "string" ? val : Array.isArray(val) ? val[0] : undefined;
+}
+
 /**
- * Server Component: Fetches static Prisma-structured crop listings and passes
- * them to the client presentation component without client-side useEffect fetching.
+ * Server Component: Fetches static Prisma-structured crop listings and URL query parameters,
+ * passing them to the client presentation component without client-side useEffect fetching.
  */
-export default async function MarketplacePage() {
-  const { listings, stats } = await getMarketplaceListings();
+export default async function MarketplacePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ listings, stats }, resolvedParams] = await Promise.all([
+    getMarketplaceListings(),
+    searchParams,
+  ]);
+
+  const initialQuery = {
+    q: firstParam(resolvedParams.q) ?? "",
+    category: firstParam(resolvedParams.category) ?? "ALL",
+    type: firstParam(resolvedParams.type) ?? "ALL",
+    minPrice: firstParam(resolvedParams.minPrice),
+    maxPrice: firstParam(resolvedParams.maxPrice),
+    location: firstParam(resolvedParams.location) ?? "ALL",
+    minRating: firstParam(resolvedParams.minRating),
+    harvestFrom: firstParam(resolvedParams.harvestFrom) ?? "",
+    harvestTo: firstParam(resolvedParams.harvestTo) ?? "",
+    organic: firstParam(resolvedParams.organic) === "1",
+    iot: firstParam(resolvedParams.iot) === "1",
+    sort: firstParam(resolvedParams.sort) ?? "POPULARITY",
+    page: firstParam(resolvedParams.page),
+  };
 
   return (
     <MarketplaceClient
       initialListings={listings}
       stats={stats}
+      initialQuery={initialQuery}
     />
   );
 }

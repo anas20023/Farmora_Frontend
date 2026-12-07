@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, Cpu, ArrowDownRight, Sprout, Tractor, Sparkles } from "lucide-react";
+import { ArrowDownRight, Sprout, Tractor, Sparkles } from "lucide-react";
 
 interface MarketplaceHeroProps {
   stats: {

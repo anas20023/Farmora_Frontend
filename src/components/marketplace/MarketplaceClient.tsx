@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import toast from "react-hot-toast";
 import { ShoppingBag, Sprout, RotateCcw } from "lucide-react";
 import { Button } from "@heroui/react";
@@ -12,12 +13,29 @@ import type {
   CartItem,
 } from "@/types/marketplace";
 import { CATEGORY_LABELS } from "@/lib/marketplace-data";
+import { CompareDrawer } from "@/features/marketplace";
 import MarketplaceHero from "./MarketplaceHero";
 import MarketplaceFilters from "./MarketplaceFilters";
 import ProductCard from "./ProductCard";
 import ProductQuickViewModal from "./ProductQuickViewModal";
 import MarketplacePagination from "./MarketplacePagination";
 import CartDrawer from "./CartDrawer";
+
+export interface InitialMarketplaceQuery {
+  q?: string;
+  category?: string;
+  type?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  location?: string;
+  minRating?: string;
+  harvestFrom?: string;
+  harvestTo?: string;
+  organic?: boolean;
+  iot?: boolean;
+  sort?: string;
+  page?: string;
+}
 
 interface MarketplaceClientProps {
   initialListings: ProductListing[];
@@ -28,22 +46,38 @@ interface MarketplaceClientProps {
     verifiedFarmsCount: number;
     totalTonnageAvailable: number;
   };
+  initialQuery?: InitialMarketplaceQuery;
 }
 
 const PAGE_SIZE = 8;
 
+const VALID_CATEGORIES = new Set<string>([
+  "ALL",
+  "CEREAL",
+  "PULSE",
+  "VEGETABLE",
+  "FRUIT",
+  "OILSEED",
+  "SPICE",
+  "TUBER",
+]);
+
+const VALID_SORTS = new Set<string>([
+  "POPULARITY",
+  "PRICE_ASC",
+  "PRICE_DESC",
+  "RATING_DESC",
+  "HARVEST_DATE_ASC",
+  "NEWEST",
+]);
+
 export default function MarketplaceClient({
   initialListings,
   stats,
+  initialQuery,
 }: MarketplaceClientProps) {
-  // Filter states
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<CropCategory | "ALL">("ALL");
-  const [listingType, setListingType] = useState<ListingType | "ALL">("ALL");
-  const [onlyOrganic, setOnlyOrganic] = useState(false);
-  const [onlyIotVerified, setOnlyIotVerified] = useState(false);
-  const [sortBy, setSortBy] = useState<SortOption>("POPULARITY");
-  const [currentPage, setCurrentPage] = useState(1);
+  const router = useRouter();
+  const pathname = usePathname();
 
   // Price boundaries
   const { minPossiblePrice, maxPossiblePrice } = useMemo(() => {
@@ -59,16 +93,149 @@ export default function MarketplaceClient({
     };
   }, [initialListings]);
 
+  const parsedMinPrice = initialQuery?.minPrice
+    ? Math.max(minPossiblePrice, Number(initialQuery.minPrice) || minPossiblePrice)
+    : minPossiblePrice;
+  const parsedMaxPrice = initialQuery?.maxPrice
+    ? Math.min(maxPossiblePrice, Number(initialQuery.maxPrice) || maxPossiblePrice)
+    : maxPossiblePrice;
+
+  // Filter states initialized from URL query params
+  const [search, setSearch] = useState(initialQuery?.q ?? "");
+  const [debouncedSearch, setDebouncedSearch] = useState(initialQuery?.q ?? "");
+  const [category, setCategory] = useState<CropCategory | "ALL">(
+    initialQuery?.category && VALID_CATEGORIES.has(initialQuery.category)
+      ? (initialQuery.category as CropCategory | "ALL")
+      : "ALL"
+  );
+  const [listingType, setListingType] = useState<ListingType | "ALL">(
+    initialQuery?.type === "IN_STOCK" || initialQuery?.type === "PRE_ORDER"
+      ? initialQuery.type
+      : "ALL"
+  );
+  const [onlyOrganic, setOnlyOrganic] = useState(Boolean(initialQuery?.organic));
+  const [onlyIotVerified, setOnlyIotVerified] = useState(Boolean(initialQuery?.iot));
+  const [locationFilter, setLocationFilter] = useState(
+    initialQuery?.location ?? "ALL"
+  );
+  const [minRating, setMinRating] = useState(
+    initialQuery?.minRating ? Number(initialQuery.minRating) || 0 : 0
+  );
+  const [harvestFrom, setHarvestFrom] = useState(
+    initialQuery?.harvestFrom ?? ""
+  );
+  const [harvestTo, setHarvestTo] = useState(initialQuery?.harvestTo ?? "");
+  const [sortBy, setSortBy] = useState<SortOption>(
+    initialQuery?.sort && VALID_SORTS.has(initialQuery.sort)
+      ? (initialQuery.sort as SortOption)
+      : "POPULARITY"
+  );
+  const [currentPage, setCurrentPage] = useState(
+    Math.max(1, Number.parseInt(initialQuery?.page ?? "1", 10) || 1)
+  );
   const [priceRange, setPriceRange] = useState<[number, number]>([
-    minPossiblePrice,
-    maxPossiblePrice,
+    Math.min(parsedMinPrice, parsedMaxPrice),
+    Math.max(parsedMinPrice, parsedMaxPrice),
   ]);
 
-  // Modal & Cart states
+  // Modal, Cart & Compare states
   const [quickViewListing, setQuickViewListing] = useState<ProductListing | null>(null);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [compareItems, setCompareItems] = useState<ProductListing[]>([]);
+
+  // Debounce text search before updating URL & filter query
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  // Sync URL query params for shareable / back-navigation state
+  const syncUrl = useCallback(
+    (overrides?: Partial<{
+      q: string;
+      category: CropCategory | "ALL";
+      type: ListingType | "ALL";
+      minPrice: number;
+      maxPrice: number;
+      location: string;
+      minRating: number;
+      harvestFrom: string;
+      harvestTo: string;
+      organic: boolean;
+      iot: boolean;
+      sort: SortOption;
+      page: number;
+    }>) => {
+      const state = {
+        q: overrides?.q ?? debouncedSearch,
+        category: overrides?.category ?? category,
+        type: overrides?.type ?? listingType,
+        minPrice: overrides?.minPrice ?? priceRange[0],
+        maxPrice: overrides?.maxPrice ?? priceRange[1],
+        location: overrides?.location ?? locationFilter,
+        minRating: overrides?.minRating ?? minRating,
+        harvestFrom: overrides?.harvestFrom ?? harvestFrom,
+        harvestTo: overrides?.harvestTo ?? harvestTo,
+        organic: overrides?.organic ?? onlyOrganic,
+        iot: overrides?.iot ?? onlyIotVerified,
+        sort: overrides?.sort ?? sortBy,
+        page: overrides?.page ?? currentPage,
+      };
+
+      const params = new URLSearchParams();
+      if (state.q.trim()) params.set("q", state.q.trim());
+      if (state.category !== "ALL") params.set("category", state.category);
+      if (state.type !== "ALL") params.set("type", state.type);
+      if (state.minPrice > minPossiblePrice) params.set("minPrice", String(state.minPrice));
+      if (state.maxPrice < maxPossiblePrice) params.set("maxPrice", String(state.maxPrice));
+      if (state.location !== "ALL") params.set("location", state.location);
+      if (state.minRating > 0) params.set("minRating", String(state.minRating));
+      if (state.harvestFrom) params.set("harvestFrom", state.harvestFrom);
+      if (state.harvestTo) params.set("harvestTo", state.harvestTo);
+      if (state.organic) params.set("organic", "1");
+      if (state.iot) params.set("iot", "1");
+      if (state.sort !== "POPULARITY") params.set("sort", state.sort);
+      if (state.page > 1) params.set("page", String(state.page));
+
+      const nextUrl = params.size > 0 ? `${pathname}?${params.toString()}` : pathname;
+      router.replace(nextUrl, { scroll: false });
+    },
+    [
+      debouncedSearch,
+      category,
+      listingType,
+      priceRange,
+      locationFilter,
+      minRating,
+      harvestFrom,
+      harvestTo,
+      onlyOrganic,
+      onlyIotVerified,
+      sortBy,
+      currentPage,
+      minPossiblePrice,
+      maxPossiblePrice,
+      pathname,
+      router,
+    ]
+  );
+
+  useEffect(() => {
+    syncUrl();
+  }, [syncUrl]);
+
+  // Distinct available districts
+  const availableLocations = useMemo(() => {
+    const districts = new Set<string>();
+    for (const item of initialListings) {
+      if (item.farm.district) districts.add(item.farm.district);
+    }
+    return Array.from(districts).sort((a, b) => a.localeCompare(b));
+  }, [initialListings]);
 
   // Category counts
   const categoryCounts = useMemo(() => {
@@ -116,6 +283,10 @@ export default function MarketplaceClient({
       listingType !== "ALL" ||
       onlyOrganic ||
       onlyIotVerified ||
+      locationFilter !== "ALL" ||
+      minRating > 0 ||
+      harvestFrom !== "" ||
+      harvestTo !== "" ||
       priceRange[0] > minPossiblePrice ||
       priceRange[1] < maxPossiblePrice
     );
@@ -125,6 +296,10 @@ export default function MarketplaceClient({
     listingType,
     onlyOrganic,
     onlyIotVerified,
+    locationFilter,
+    minRating,
+    harvestFrom,
+    harvestTo,
     priceRange,
     minPossiblePrice,
     maxPossiblePrice,
@@ -133,10 +308,15 @@ export default function MarketplaceClient({
   // Reset filters
   const handleResetFilters = () => {
     setSearch("");
+    setDebouncedSearch("");
     setCategory("ALL");
     setListingType("ALL");
     setOnlyOrganic(false);
     setOnlyIotVerified(false);
+    setLocationFilter("ALL");
+    setMinRating(0);
+    setHarvestFrom("");
+    setHarvestTo("");
     setPriceRange([minPossiblePrice, maxPossiblePrice]);
     setSortBy("POPULARITY");
     setCurrentPage(1);
@@ -144,10 +324,9 @@ export default function MarketplaceClient({
 
   // Filter and sort listings
   const filteredAndSortedListings = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
 
     const filtered = initialListings.filter((item) => {
-      // Search text
       if (q) {
         const matchesTitle = item.title.toLowerCase().includes(q);
         const matchesCropType = item.cropType.name.toLowerCase().includes(q);
@@ -168,35 +347,45 @@ export default function MarketplaceClient({
         }
       }
 
-      // Category
       if (category !== "ALL" && item.cropCategory !== category) {
         return false;
       }
 
-      // Listing Type
       if (listingType !== "ALL" && item.listingType !== listingType) {
         return false;
       }
 
-      // Price Range
       if (item.pricePerUnit < priceRange[0] || item.pricePerUnit > priceRange[1]) {
         return false;
       }
 
-      // Organic
-      if (onlyOrganic && !item.organicCertified) {
+      if (onlyOrganic && !item.organicCertified && !item.farm.organicCertified) {
         return false;
       }
 
-      // IoT Monitored
       if (onlyIotVerified && !item.farm.iotEnabled) {
+        return false;
+      }
+
+      if (locationFilter !== "ALL" && item.farm.district !== locationFilter) {
+        return false;
+      }
+
+      if (minRating > 0 && item.averageRating < minRating) {
+        return false;
+      }
+
+      if (harvestFrom && item.harvestDate < harvestFrom) {
+        return false;
+      }
+
+      if (harvestTo && item.harvestDate > harvestTo) {
         return false;
       }
 
       return true;
     });
 
-    // Sorting
     return filtered.sort((a, b) => {
       switch (sortBy) {
         case "PRICE_ASC":
@@ -219,21 +408,26 @@ export default function MarketplaceClient({
     });
   }, [
     initialListings,
-    search,
+    debouncedSearch,
     category,
     listingType,
     priceRange,
     onlyOrganic,
     onlyIotVerified,
+    locationFilter,
+    minRating,
+    harvestFrom,
+    harvestTo,
     sortBy,
   ]);
 
   // Paginated items
   const totalPages = Math.ceil(filteredAndSortedListings.length / PAGE_SIZE);
+  const safePage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
   const pagedListings = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
+    const start = (safePage - 1) * PAGE_SIZE;
     return filteredAndSortedListings.slice(start, start + PAGE_SIZE);
-  }, [filteredAndSortedListings, currentPage]);
+  }, [filteredAndSortedListings, safePage]);
 
   // Filter change handlers that reset to page 1
   const handleSearchChange = (val: string) => {
@@ -254,6 +448,21 @@ export default function MarketplaceClient({
   const handlePriceRangeChange = (val: [number, number]) => {
     setPriceRange(val);
     setCurrentPage(1);
+  };
+
+  // Compare toggle
+  const handleToggleCompare = (listing: ProductListing) => {
+    setCompareItems((prev) => {
+      const exists = prev.some((item) => item.id === listing.id);
+      if (exists) {
+        return prev.filter((item) => item.id !== listing.id);
+      }
+      if (prev.length >= 3) {
+        toast.error("You can compare up to 3 listings side-by-side.");
+        return prev;
+      }
+      return [...prev, listing];
+    });
   };
 
   // Quick View triggers
@@ -355,6 +564,27 @@ export default function MarketplaceClient({
             setOnlyIotVerified(v);
             setCurrentPage(1);
           }}
+          locationFilter={locationFilter}
+          onLocationFilterChange={(v) => {
+            setLocationFilter(v);
+            setCurrentPage(1);
+          }}
+          availableLocations={availableLocations}
+          minRating={minRating}
+          onMinRatingChange={(v) => {
+            setMinRating(v);
+            setCurrentPage(1);
+          }}
+          harvestFrom={harvestFrom}
+          onHarvestFromChange={(v) => {
+            setHarvestFrom(v);
+            setCurrentPage(1);
+          }}
+          harvestTo={harvestTo}
+          onHarvestToChange={(v) => {
+            setHarvestTo(v);
+            setCurrentPage(1);
+          }}
           totalFilteredCount={filteredAndSortedListings.length}
           totalCount={initialListings.length}
           categoryCounts={categoryCounts}
@@ -372,6 +602,8 @@ export default function MarketplaceClient({
                 listing={listing}
                 onQuickView={handleOpenQuickView}
                 onAddToCart={handleAddToCart}
+                isCompared={compareItems.some((c) => c.id === listing.id)}
+                onToggleCompare={handleToggleCompare}
               />
             ))}
           </div>
@@ -402,13 +634,22 @@ export default function MarketplaceClient({
 
         {/* Pagination */}
         <MarketplacePagination
-          currentPage={currentPage}
+          currentPage={safePage}
           totalPages={totalPages}
           onPageChange={setCurrentPage}
           totalItems={filteredAndSortedListings.length}
           pageSize={PAGE_SIZE}
         />
       </main>
+
+      {/* Side-by-side Compare Drawer */}
+      <CompareDrawer
+        items={compareItems}
+        onRemove={(id) =>
+          setCompareItems((prev) => prev.filter((item) => item.id !== id))
+        }
+        onClear={() => setCompareItems([])}
+      />
 
       {/* Floating Cart Trigger Pill */}
       {cartItems.length > 0 && (
