@@ -27,6 +27,139 @@ function unwrap<T>(payload: ApiResponse<T> | T): T {
     return payload as T;
 }
 
+function normalizeAreaUnitUpper(unit: unknown): FarmRecord['areaUnit'] {
+    const u = String(unit ?? 'ACRE').toUpperCase();
+    if (u === 'M2' || u === 'DECIMAL' || u === 'ACRE' || u === 'HECTARE' || u === 'BIGHA') {
+        return u;
+    }
+    return 'ACRE';
+}
+
+function normalizePlotRecord(rawInput: unknown): PlotRecord {
+    const p = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
+    const cycles: any[] = Array.isArray(p.cropCycles) ? p.cropCycles : [];
+    const activeCycle = cycles.find((c) => c.status === 'ACTIVE') ?? cycles[0] ?? null;
+
+    return {
+        id: String(p.id ?? ''),
+        farmId: String(p.farmId ?? ''),
+        code: String(p.code ?? p.name ?? ''),
+        areaM2: Number(p.areaM2 ?? p.areaSqm ?? 0) || 0,
+        area: p.area ?? undefined,
+        areaUnit: normalizeAreaUnitUpper(p.areaUnit),
+        status: (p.status ?? (activeCycle ? 'ACTIVE' : 'IDLE')) as PlotRecord['status'],
+        currentCycle: activeCycle
+            ? {
+                  id: String(activeCycle.id ?? ''),
+                  cropName: String(activeCycle.cropType?.name ?? activeCycle.name ?? 'Crop'),
+                  variety: activeCycle.cropType?.variety ?? null,
+                  stage: String(activeCycle.currentStage ?? 'LAND_PREPARATION'),
+                  plantingDate: String(activeCycle.plantingDate ?? '').slice(0, 10),
+                  expectedHarvestDate: String(activeCycle.expectedHarvestDate ?? '').slice(0, 10),
+              }
+            : p.currentCycle ?? null,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+    };
+}
+
+function normalizeFarmRecord(rawInput: unknown): FarmRecord {
+    const f = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
+    const areaSummary = (f.areaSummary ?? {}) as Record<string, any>;
+    const plots: any[] = Array.isArray(f.plots) ? f.plots : [];
+    const statusStr = String(f.verificationStatus ?? f.status ?? 'ACTIVE').toUpperCase();
+    const verificationStatus: FarmRecord['verificationStatus'] =
+        statusStr === 'ACTIVE' || statusStr === 'APPROVED'
+            ? 'APPROVED'
+            : statusStr === 'PENDING' || statusStr === 'REJECTED'
+              ? (statusStr as FarmRecord['verificationStatus'])
+              : 'NONE';
+
+    return {
+        id: String(f.id ?? ''),
+        farmerId: String(f.farmerId ?? ''),
+        name: String(f.name ?? ''),
+        location: String(f.location ?? f.locationName ?? f.address ?? ''),
+        areaM2: Number(f.areaM2 ?? areaSummary.totalAreaSqm ?? 0) || 0,
+        area: f.area ?? f.totalArea ?? undefined,
+        areaUnit: normalizeAreaUnitUpper(f.areaUnit),
+        soilType: String(f.soilType ?? ''),
+        description: String(f.description ?? ''),
+        availableCrops: Array.isArray(f.availableCrops) ? f.availableCrops : [],
+        images: Array.isArray(f.images) ? f.images : [],
+        imageIds: Array.isArray(f.imageIds) ? f.imageIds : [],
+        verificationStatus,
+        rejectionReason: f.rejectionReason ?? null,
+        plotsCount: f.plotsCount ?? plots.length,
+        allocatedPlotAreaM2: Number(f.allocatedPlotAreaM2 ?? areaSummary.allocatedPlotsSqm ?? 0) || 0,
+        remainingAreaM2: Number(f.remainingAreaM2 ?? areaSummary.remainingAreaSqm ?? 0) || 0,
+        createdAt: f.createdAt,
+        updatedAt: f.updatedAt,
+    };
+}
+
+function normalizeFarmerProfile(rawInput: unknown): FarmerProfile {
+    const p = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
+    return {
+        id: String(p.id ?? ''),
+        userId: String(p.userId ?? ''),
+        name: String(p.name ?? p.user?.name ?? ''),
+        profilePhotoId: p.profilePhotoId ?? null,
+        profilePhotoUrl: p.profilePhotoUrl ?? p.user?.image ?? null,
+        contact: p.contact ?? p.phone ?? null,
+        description: p.description ?? p.bio ?? null,
+        experience: p.experience ?? null,
+        practices: p.practices ?? null,
+        location: p.location ?? null,
+        verificationStatus: (p.verificationStatus ?? 'PENDING') as FarmerProfile['verificationStatus'],
+        ratingAverage: p.ratingAverage ?? null,
+        reviewsCount: p.reviewsCount ?? 0,
+        updatedAt: p.updatedAt,
+    };
+}
+
+function normalizePublicFarm(rawInput: unknown): PublicFarmProfile {
+    const f = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
+    const areaSummary = (f.areaSummary ?? {}) as Record<string, any>;
+    return {
+        id: String(f.id ?? ''),
+        farmerId: String(f.farmerId ?? f.farmer?.id ?? ''),
+        farmerName: f.farmerName ?? f.farmer?.name,
+        name: String(f.name ?? ''),
+        location: String(f.location ?? f.locationName ?? ''),
+        areaM2: Number(f.areaM2 ?? areaSummary.totalAreaSqm ?? 0) || 0,
+        soilType: String(f.soilType ?? ''),
+        description: String(f.description ?? ''),
+        images: Array.isArray(f.images) ? f.images : [],
+        verificationStatus: (f.verificationStatus ?? 'APPROVED') as PublicFarmProfile['verificationStatus'],
+        publishedCrops: Array.isArray(f.publishedCrops) ? f.publishedCrops : [],
+    };
+}
+
+function normalizePublicFarmer(rawInput: unknown): PublicFarmerProfile {
+    const f = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
+    const farms: any[] = Array.isArray(f.farms) ? f.farms : [];
+    return {
+        id: String(f.id ?? ''),
+        name: String(f.name ?? ''),
+        profilePhotoUrl: f.profilePhotoUrl ?? f.image ?? null,
+        location: f.location ?? null,
+        description: f.description ?? f.bio ?? null,
+        experience: f.experience ?? null,
+        practices: f.practices ?? null,
+        verificationStatus: (f.verificationStatus ?? 'APPROVED') as PublicFarmerProfile['verificationStatus'],
+        ratingAverage: f.ratingAverage ?? null,
+        reviewsCount: f.reviewsCount ?? 0,
+        farms: farms.map((fm) => ({
+            id: String(fm.id ?? ''),
+            name: String(fm.name ?? ''),
+            location: String(fm.location ?? fm.locationName ?? ''),
+            areaM2: Number(fm.areaM2 ?? fm.areaSummary?.totalAreaSqm ?? 0) || 0,
+            soilType: String(fm.soilType ?? ''),
+        })),
+    };
+}
+
 export async function getMyFarmerProfile(
     signal?: AbortSignal,
 ): Promise<FarmerProfile> {
@@ -34,20 +167,24 @@ export async function getMyFarmerProfile(
         '/farmer/me',
         { method: 'GET', signal },
     );
-    return unwrap(raw);
+    return normalizeFarmerProfile(unwrap(raw));
 }
 
 export async function updateMyFarmerProfile(
     payload: UpdateFarmerProfilePayload,
 ): Promise<FarmerProfile> {
+    const backendPayload = {
+        ...(payload.description !== undefined ? { bio: payload.description } : {}),
+        ...(payload.contact !== undefined ? { phone: payload.contact } : {}),
+    };
     const raw = await bffRequest<ApiResponse<FarmerProfile> | FarmerProfile>(
         '/farmer/me',
         {
             method: 'PATCH',
-            body: JSON.stringify(payload),
+            body: JSON.stringify(backendPayload),
         },
     );
-    return unwrap(raw);
+    return normalizeFarmerProfile(unwrap(raw));
 }
 
 export async function getPublicFarmerProfile(
@@ -60,7 +197,7 @@ export async function getPublicFarmerProfile(
         method: 'GET',
         signal,
     });
-    return unwrap(raw);
+    return normalizePublicFarmer(unwrap(raw));
 }
 
 export async function getMyFarms(signal?: AbortSignal): Promise<FarmRecord[]> {
@@ -69,20 +206,28 @@ export async function getMyFarms(signal?: AbortSignal): Promise<FarmRecord[]> {
         { method: 'GET', signal },
     );
     const data = unwrap(raw);
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data) ? data.map(normalizeFarmRecord) : [];
 }
 
 export async function createFarm(
     payload: CreateFarmPayload,
 ): Promise<FarmRecord> {
+    const backendPayload = {
+        name: payload.name,
+        locationName: payload.location,
+        totalArea: String(payload.area),
+        areaUnit: payload.areaUnit.toLowerCase(),
+        soilType: payload.soilType,
+        description: payload.description,
+    };
     const raw = await bffRequest<ApiResponse<FarmRecord> | FarmRecord>(
         '/farmer/farms',
         {
             method: 'POST',
-            body: JSON.stringify(payload),
+            body: JSON.stringify(backendPayload),
         },
     );
-    return unwrap(raw);
+    return normalizeFarmRecord(unwrap(raw));
 }
 
 export async function getMyFarm(
@@ -93,21 +238,29 @@ export async function getMyFarm(
         `/farmer/farms/${encodeURIComponent(farmId)}`,
         { method: 'GET', signal },
     );
-    return unwrap(raw);
+    return normalizeFarmRecord(unwrap(raw));
 }
 
 export async function updateFarm(
     farmId: string,
     payload: UpdateFarmPayload,
 ): Promise<FarmRecord> {
+    const backendPayload: Record<string, unknown> = {};
+    if (payload.name !== undefined) backendPayload.name = payload.name;
+    if (payload.location !== undefined) backendPayload.locationName = payload.location;
+    if (payload.area !== undefined) backendPayload.totalArea = String(payload.area);
+    if (payload.areaUnit !== undefined) backendPayload.areaUnit = payload.areaUnit.toLowerCase();
+    if (payload.soilType !== undefined) backendPayload.soilType = payload.soilType;
+    if (payload.description !== undefined) backendPayload.description = payload.description;
+
     const raw = await bffRequest<ApiResponse<FarmRecord> | FarmRecord>(
         `/farmer/farms/${encodeURIComponent(farmId)}`,
         {
             method: 'PATCH',
-            body: JSON.stringify(payload),
+            body: JSON.stringify(backendPayload),
         },
     );
-    return unwrap(raw);
+    return normalizeFarmRecord(unwrap(raw));
 }
 
 export async function submitFarmVerification(
@@ -133,7 +286,7 @@ export async function getPublicFarm(
         method: 'GET',
         signal,
     });
-    return unwrap(raw);
+    return normalizePublicFarm(unwrap(raw));
 }
 
 export async function getFarmPlots(
@@ -145,21 +298,26 @@ export async function getFarmPlots(
         { method: 'GET', signal },
     );
     const data = unwrap(raw);
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data) ? data.map(normalizePlotRecord) : [];
 }
 
 export async function createFarmPlot(
     farmId: string,
     payload: CreatePlotPayload,
 ): Promise<PlotRecord> {
+    const backendPayload = {
+        name: payload.code,
+        area: String(payload.area),
+        areaUnit: payload.areaUnit.toLowerCase(),
+    };
     const raw = await bffRequest<ApiResponse<PlotRecord> | PlotRecord>(
         `/farmer/farms/${encodeURIComponent(farmId)}/plots`,
         {
             method: 'POST',
-            body: JSON.stringify(payload),
+            body: JSON.stringify(backendPayload),
         },
     );
-    return unwrap(raw);
+    return normalizePlotRecord(unwrap(raw));
 }
 
 export async function getPlot(
@@ -170,21 +328,26 @@ export async function getPlot(
         `/farmer/plots/${encodeURIComponent(plotId)}`,
         { method: 'GET', signal },
     );
-    return unwrap(raw);
+    return normalizePlotRecord(unwrap(raw));
 }
 
 export async function updatePlot(
     plotId: string,
     payload: UpdatePlotPayload,
 ): Promise<PlotRecord> {
+    const backendPayload: Record<string, unknown> = {};
+    if (payload.code !== undefined) backendPayload.name = payload.code;
+    if (payload.area !== undefined) backendPayload.area = String(payload.area);
+    if (payload.areaUnit !== undefined) backendPayload.areaUnit = payload.areaUnit.toLowerCase();
+
     const raw = await bffRequest<ApiResponse<PlotRecord> | PlotRecord>(
         `/farmer/plots/${encodeURIComponent(plotId)}`,
         {
             method: 'PATCH',
-            body: JSON.stringify(payload),
+            body: JSON.stringify(backendPayload),
         },
     );
-    return unwrap(raw);
+    return normalizePlotRecord(unwrap(raw));
 }
 
 function mapBackendMediaPurpose(

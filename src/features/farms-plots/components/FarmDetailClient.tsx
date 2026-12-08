@@ -262,9 +262,9 @@ export function FarmDetailClient({ farmId }: FarmDetailClientProps) {
                         </Card.Title>
                     </Card.Header>
                     <Card.Content className="px-5 pb-5">
-                        {farm.images.length > 0 ? (
+                        {(farm.images?.length ?? 0) > 0 ? (
                             <div className="grid grid-cols-2 gap-2">
-                                {farm.images.slice(0, 4).map((img) => (
+                                {(farm.images ?? []).slice(0, 4).map((img) => (
                                     <div
                                         key={img.mediaId}
                                         className="relative aspect-[4/3] overflow-hidden rounded border border-border bg-surface-secondary"
