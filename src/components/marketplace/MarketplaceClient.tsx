@@ -13,6 +13,13 @@ import type {
   CartItem,
 } from "@/types/marketplace";
 import { CATEGORY_LABELS } from "@/lib/marketplace-data";
+import { BffError } from "@/lib/api/bff-client";
+import {
+  clearCart,
+  getCart,
+  removeCartItem,
+  upsertCartItem,
+} from "@/features/cart-checkout";
 import { CompareDrawer } from "@/features/marketplace";
 import MarketplaceHero from "./MarketplaceHero";
 import MarketplaceFilters from "./MarketplaceFilters";
@@ -144,6 +151,92 @@ export default function MarketplaceClient({
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [compareItems, setCompareItems] = useState<ProductListing[]>([]);
+
+  const mapSummaryToDrawerItems = useCallback(
+    (summary: Awaited<ReturnType<typeof getCart>>): CartItem[] => {
+      const listingById = new Map(initialListings.map((l) => [l.id, l]));
+      return (summary.items ?? []).map((item) => {
+        const matched = listingById.get(item.listingId);
+        const qty = Number.parseFloat(item.quantity) || 1;
+        const unitPrice = item.unitPrice.amountMinor / 100;
+        const listing: ProductListing = matched ?? {
+          id: item.listingId,
+          title: item.title ?? item.cropName,
+          slug: item.listingId,
+          description: "",
+          cropTypeId: item.listingId,
+          cropType: {
+            id: item.listingId,
+            name: item.cropName,
+            category: "VEGETABLE",
+            standardUnit: item.unit,
+          },
+          farmId: item.farmId,
+          farm: {
+            id: item.farmId,
+            name: item.farmName || "Verified Farm",
+            ownerName: item.farmerName,
+            location: "Bangladesh",
+            district: "Bangladesh",
+            division: "Bangladesh",
+            acreage: "-",
+            verified: true,
+            organicCertified: true,
+            iotEnabled: true,
+            rating: 4.8,
+            reviewsCount: 0,
+          },
+          images: [
+            {
+              id: `${item.listingId}-img`,
+              url: item.imageUrl ?? "/crops/tomatoes.jpg",
+              alt: item.cropName,
+              isPrimary: true,
+              order: 0,
+            },
+          ],
+          pricePerUnit: unitPrice,
+          currency: "৳",
+          unit: `/${item.unit}`,
+          availableQuantity: Number.parseFloat(item.availableQuantity.value) || 0,
+          totalQuantity: Number.parseFloat(item.availableQuantity.value) || 0,
+          minOrderQuantity: 1,
+          listingType: item.listingType === "PREORDER" ? "PRE_ORDER" : "IN_STOCK",
+          listingStatus: "ACTIVE",
+          cropCategory: "VEGETABLE",
+          harvestDate: item.expectedHarvestDate ?? "",
+          estimatedDeliveryWindow: "2-4 Days",
+          escrowSecured: true,
+          averageRating: 4.8,
+          totalReviews: 0,
+          reviews: [],
+          tags: [],
+          createdAt: "",
+          updatedAt: "",
+        };
+
+        return {
+          listing,
+          quantity: qty,
+          totalPrice: item.lineTotal.amountMinor / 100,
+        };
+      });
+    },
+    [initialListings]
+  );
+
+  // Hydrate procurement cart for logged-in buyer accounts
+  useEffect(() => {
+    const controller = new AbortController();
+    getCart(controller.signal)
+      .then((summary) => {
+        setCartItems(mapSummaryToDrawerItems(summary));
+      })
+      .catch(() => {
+        // Guest or non-buyer session: leave drawer empty without error
+      });
+    return () => controller.abort();
+  }, [mapSummaryToDrawerItems]);
 
   // Debounce text search before updating URL & filter query
   useEffect(() => {
@@ -471,66 +564,67 @@ export default function MarketplaceClient({
     setIsQuickViewOpen(true);
   };
 
-  // Add to Cart
-  const handleAddToCart = (listing: ProductListing, qty?: number) => {
-    const quantity = qty || listing.minOrderQuantity || 50;
-    setCartItems((prev) => {
-      const existingIdx = prev.findIndex((item) => item.listing.id === listing.id);
-      if (existingIdx > -1) {
-        const next = [...prev];
-        const nextQty = next[existingIdx].quantity + quantity;
-        next[existingIdx] = {
-          ...next[existingIdx],
-          quantity: nextQty,
-          totalPrice: nextQty * listing.pricePerUnit,
-        };
-        return next;
-      } else {
-        return [
-          ...prev,
-          {
-            listing,
-            quantity,
-            totalPrice: quantity * listing.pricePerUnit,
-          },
-        ];
-      }
-    });
+  // Add to Cart (persisted to Farmora Backend /api/v1/cart)
+  const handleAddToCart = async (listing: ProductListing, qty?: number) => {
+    const addQty = qty || listing.minOrderQuantity || 1;
+    const existing = cartItems.find((i) => i.listing.id === listing.id);
+    const targetQty = (existing?.quantity ?? 0) + addQty;
 
-    const isPre = listing.listingType === "PRE_ORDER";
-    toast.success(
-      isPre
-        ? `Pre-ordered ${quantity} ${listing.unit.replace("/", "")} of ${listing.title}!`
-        : `Added ${quantity} ${listing.unit.replace("/", "")} of ${listing.title} to cart!`,
-      {
-        duration: 3500,
-        icon: isPre ? "🌱" : "🛒",
-      }
-    );
-  };
+    try {
+      const summary = await upsertCartItem(listing.id, String(targetQty));
+      setCartItems(mapSummaryToDrawerItems(summary));
 
-  const handleRemoveCartItem = (listingId: string) => {
-    setCartItems((prev) => prev.filter((item) => item.listing.id !== listingId));
-    toast("Item removed from cart", { icon: "🗑️" });
-  };
-
-  const handleUpdateCartQuantity = (listingId: string, newQty: number) => {
-    setCartItems((prev) =>
-      prev.map((item) => {
-        if (item.listing.id === listingId) {
-          return {
-            ...item,
-            quantity: newQty,
-            totalPrice: newQty * item.listing.pricePerUnit,
-          };
+      const isPre = listing.listingType === "PRE_ORDER";
+      toast.success(
+        isPre
+          ? `Pre-ordered ${addQty} ${listing.unit.replace("/", "")} of ${listing.title}!`
+          : `Added ${addQty} ${listing.unit.replace("/", "")} of ${listing.title} to cart!`,
+        {
+          duration: 3500,
+          icon: isPre ? "🌱" : "🛒",
         }
-        return item;
-      })
-    );
+      );
+    } catch (err) {
+      if (err instanceof BffError && err.status === 401) {
+        toast.error("Please sign in as a customer to add items to your cart.");
+        router.push("/login?callbackUrl=/marketplace");
+        return;
+      }
+      if (err instanceof BffError && err.status === 403) {
+        toast.error("Shopping cart is available for customer accounts only.");
+        return;
+      }
+      toast.error(err instanceof Error ? err.message : "Could not add item to cart.");
+    }
   };
 
-  const handleClearCart = () => {
-    setCartItems([]);
+  const handleRemoveCartItem = async (listingId: string) => {
+    try {
+      const summary = await removeCartItem(listingId);
+      setCartItems(mapSummaryToDrawerItems(summary));
+      toast("Item removed from cart", { icon: "🗑️" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to remove item.");
+    }
+  };
+
+  const handleUpdateCartQuantity = async (listingId: string, newQty: number) => {
+    try {
+      const summary = await upsertCartItem(listingId, String(newQty));
+      setCartItems(mapSummaryToDrawerItems(summary));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update quantity.");
+    }
+  };
+
+  const handleClearCart = async () => {
+    try {
+      await clearCart();
+      setCartItems([]);
+      toast("Cart cleared", { icon: "🧹" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to clear cart.");
+    }
   };
 
   return (

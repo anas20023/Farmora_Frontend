@@ -6,7 +6,7 @@ import {
 } from '@/lib/server/bff-allowlist';
 import {
     BffConfigurationError,
-    signBffInternalJwt,
+    getBffBearerToken,
 } from '@/lib/server/bff-jwt';
 import {
     getAllowedOrigins,
@@ -97,7 +97,7 @@ async function handleProxy(request: NextRequest, context: RouteContext) {
         }
 
         try {
-            internalJwt = await signBffInternalJwt({
+            internalJwt = await getBffBearerToken(request.headers, {
                 userId: session.user.id,
                 email: session.user.email,
                 emailVerified: session.user.emailVerified,

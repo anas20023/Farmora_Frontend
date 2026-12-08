@@ -107,7 +107,7 @@ export function CartClient() {
                     message={error}
                     onRetry={refetch}
                 />
-            ) : !cart || (cart.groups.length === 0 && cart.items.length === 0) ? (
+            ) : !cart || ((cart.groups?.length ?? 0) === 0 && (cart.items?.length ?? 0) === 0) ? (
                 <EmptyState
                     title="Your shopping cart is empty"
                     description="Explore verified harvests and upcoming pre-orders in the Farmora marketplace."
@@ -138,7 +138,7 @@ export function CartClient() {
                             </div>
                         ) : null}
 
-                        {cart.groups.map((group) => (
+                        {(cart.groups ?? []).map((group) => (
                             <Card
                                 key={group.farmerId}
                                 variant="default"

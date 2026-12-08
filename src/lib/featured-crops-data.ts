@@ -1,24 +1,23 @@
-import type { FeaturedCropsSectionData } from "@/types/crops";
+import type { CropItem, FeaturedCropsSectionData } from "@/types/crops";
+
+function resolveApiBase(): string {
+  const raw = (
+    process.env.BACKEND_API_URL ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    "http://localhost:5000/api/v1"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  return raw.endsWith("/api/v1") ? raw : `${raw}/api/v1`;
+}
 
 /**
  * Server-side data provider for the Farmora Featured Crops & Pre-Orders section.
- * Supplies advance allocation crops, maturation telemetry, escrow guarantees,
- * and seasonal options according to Bangladesh crop cycles.
+ * Fetches live active listings from Farmora Backend when available so Pre-Order / Add-to-Cart
+ * works against real PostgreSQL listing UUIDs, falling back to showcase data offline.
  */
 export async function getFeaturedCropsData(): Promise<FeaturedCropsSectionData> {
-  return {
-    overline: "ADVANCE ALLOCATION MARKETPLACE",
-    title: "Featured Crops & Pre-Orders",
-    description:
-      "Lock in peak freshness days before harvest. Guaranteed transparent pricing with funds held securely in BDT escrow until delivery.",
-    filterLabel: "Filter Season:",
-    currentSeason: "Rabi / Winter 2025",
-    seasons: [
-      { id: "rabi-2025", label: "Rabi / Winter 2025", isActive: true },
-      { id: "kharif-1-2025", label: "Kharif-1 / Summer 2025", isActive: false },
-      { id: "kharif-2-2025", label: "Kharif-2 / Monsoon 2025", isActive: false },
-    ],
-    crops: [
+  const fallbackCrops: CropItem[] = [
       {
         id: "crop-tomatoes",
         title: "Vine-Ripened Organic Tomatoes",
@@ -111,6 +110,88 @@ export async function getFeaturedCropsData(): Promise<FeaturedCropsSectionData> 
         totalAllocation: "1,200 kg",
         escrowGuaranteed: true,
       },
+    ];
+
+  let crops: CropItem[] = fallbackCrops;
+  const fallbackImages = [
+    "/crops/tomatoes.jpg",
+    "/crops/rice.jpg",
+    "/crops/cauliflower.jpg",
+    "/crops/bell-peppers.jpg",
+  ];
+
+  try {
+    const res = await fetch(`${resolveApiBase()}/marketplace/listings?limit=4`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { data?: Record<string, any>[] };
+      if (Array.isArray(json.data) && json.data.length > 0) {
+        crops = json.data.slice(0, 4).map((item, idx) => {
+          const unit = String(item.unit ?? "kg").replace(/^\//, "");
+          const avail = Number(item.availableQuantity ?? 0) || 0;
+          const total = Number(item.listedQuantity ?? avail) || avail || 100;
+          const booked = Math.max(0, total - avail);
+          const pct = total > 0 ? Math.min(98, Math.max(15, Math.round((booked / total) * 100))) : 50;
+          const isPre = item.listingType === "PRE_ORDER";
+          const primaryImg =
+            item.images?.[0]?.imageUrl ??
+            item.images?.[0]?.url ??
+            fallbackImages[idx % fallbackImages.length];
+
+          return {
+            id: String(item.id),
+            title: String(item.title ?? "Fresh Harvest"),
+            location: String(item.farm?.locationName ?? "Bangladesh"),
+            stage: isPre
+              ? {
+                  label: "Pre-Order Active",
+                  dotColor: "bg-[#d97706]",
+                  textColor: "text-[#78350f] dark:text-amber-300",
+                }
+              : {
+                  label: "Harvested • Ready",
+                  dotColor: "bg-[#10b981]",
+                  textColor: "text-[#065f46] dark:text-emerald-300",
+                },
+            price: Number(item.pricePerUnit ?? 0) || 0,
+            unit: `/${unit}`,
+            currency: "৳",
+            harvestDate: item.expectedHarvestDate
+              ? `Harvest: ${String(item.expectedHarvestDate)}`
+              : "In Stock Now",
+            preorderedAmount: `${avail} ${unit} avail`,
+            progressPercent: pct,
+            countdownDays: isPre ? 14 : 0,
+            countdownText: isPre
+              ? `Pre-order allocation open (${avail} ${unit} left)`
+              : `Ready for immediate dispatch (${avail} ${unit} left)`,
+            image: primaryImg,
+            season: "Rabi / Winter 2025",
+            farmName: String(item.farm?.name ?? "Verified Farm"),
+            totalAllocation: `${total} ${unit}`,
+            escrowGuaranteed: true,
+          };
+        });
+      }
+    }
+  } catch {
+    // Keep fallbackCrops cleanly if backend is offline
+  }
+
+  return {
+    overline: "ADVANCE ALLOCATION MARKETPLACE",
+    title: "Featured Crops & Pre-Orders",
+    description:
+      "Lock in peak freshness days before harvest. Guaranteed transparent pricing with funds held securely in BDT escrow until delivery.",
+    filterLabel: "Filter Season:",
+    currentSeason: "Rabi / Winter 2025",
+    seasons: [
+      { id: "rabi-2025", label: "Rabi / Winter 2025", isActive: true },
+      { id: "kharif-1-2025", label: "Kharif-1 / Summer 2025", isActive: false },
+      { id: "kharif-2-2025", label: "Kharif-2 / Monsoon 2025", isActive: false },
     ],
+    crops,
   };
 }

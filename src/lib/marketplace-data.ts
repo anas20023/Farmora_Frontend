@@ -1709,8 +1709,108 @@ export const MOCK_PRODUCT_LISTINGS: ProductListing[] = [
 ];
 
 /**
- * Returns static listings matching server filters or initial static state
+ * Fetches live listings from Farmora Backend `/marketplace/listings`,
+ * falling back to showcase fixtures only if backend is unreachable.
  */
+function resolveApiBase(): string {
+  const raw = (
+    process.env.BACKEND_API_URL ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    "http://localhost:5000/api/v1"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  return raw.endsWith("/api/v1") ? raw : `${raw}/api/v1`;
+}
+
+function mapBackendListingToProductListing(item: Record<string, any>): ProductListing {
+  const catRaw = String(item.crop?.category ?? "VEGETABLE").toUpperCase();
+  const validCategories = new Set(["CEREAL", "PULSE", "VEGETABLE", "FRUIT", "OILSEED", "SPICE", "TUBER"]);
+  const cropCategory = (validCategories.has(catRaw) ? catRaw : "VEGETABLE") as CropCategory;
+  const priceNum = Number(item.pricePerUnit ?? 0) || 0;
+  const availNum = Number(item.availableQuantity ?? 0) || 0;
+  const listedNum = Number(item.listedQuantity ?? availNum) || availNum;
+  const unitClean = String(item.unit ?? "kg").replace(/^\//, "");
+  const locationName = String(item.farm?.locationName ?? "Bangladesh");
+  const district = locationName.split(",")[0]?.trim() || "Bogura";
+  const rawImages: any[] = Array.isArray(item.images) ? item.images : [];
+  const images =
+    rawImages.length > 0
+      ? rawImages.map((img, idx) => ({
+          id: String(img.id ?? `${item.id}-img-${idx}`),
+          url: String(img.imageUrl ?? img.url ?? "/crops/tomatoes.jpg"),
+          alt: String(item.title ?? "Farm produce"),
+          isPrimary: Boolean(img.isPrimary ?? idx === 0),
+          order: Number(img.sortOrder ?? idx),
+        }))
+      : [
+          {
+            id: `${item.id}-default`,
+            url: "/crops/tomatoes.jpg",
+            alt: String(item.title ?? "Farm produce"),
+            isPrimary: true,
+            order: 0,
+          },
+        ];
+
+  return {
+    id: String(item.id),
+    title: String(item.title ?? "Farm Produce"),
+    slug: String(item.id),
+    shortDescription: item.description ? String(item.description).slice(0, 120) : undefined,
+    description: String(item.description ?? "Direct farm harvest."),
+    cropTypeId: String(item.crop?.id ?? item.cropCycleId ?? item.id),
+    cropType: {
+      id: String(item.crop?.id ?? item.id),
+      name: String(item.crop?.name ?? item.title ?? "Produce"),
+      category: cropCategory,
+      standardUnit: unitClean,
+    },
+    cropCycleId: item.cropCycleId ? String(item.cropCycleId) : undefined,
+    farmId: String(item.farm?.id ?? item.id),
+    farm: {
+      id: String(item.farm?.id ?? item.id),
+      name: String(item.farm?.name ?? "Verified Farm"),
+      ownerName: String(item.farmer?.name ?? "Verified Farmer"),
+      location: locationName,
+      district,
+      division: locationName,
+      acreage: "5.0 Acres",
+      verified: true,
+      organicCertified: true,
+      iotEnabled: true,
+      rating: Number(item.reviewSummary?.averageRating ?? 4.8) || 4.8,
+      reviewsCount: Number(item.reviewSummary?.totalReviews ?? item.reviewSummary?.reviewCount ?? 0),
+      soilType: item.farm?.soilType ?? "Alluvial Loam",
+    },
+    images,
+    pricePerUnit: priceNum,
+    currency: "৳",
+    unit: `/${unitClean}`,
+    availableQuantity: availNum,
+    totalQuantity: listedNum,
+    minOrderQuantity: Number(item.minimumOrderQuantity ?? 1) || 1,
+    listingType: item.listingType === "PRE_ORDER" ? "PRE_ORDER" : "IN_STOCK",
+    listingStatus: item.status === "SOLD_OUT" ? "SOLD_OUT" : "ACTIVE",
+    cropCategory,
+    harvestDate: String(item.expectedHarvestDate ?? new Date().toISOString().slice(0, 10)),
+    estimatedDeliveryWindow: "2-4 Days",
+    escrowSecured: true,
+    organicCertified: true,
+    featured: true,
+    averageRating: Number(item.reviewSummary?.averageRating ?? 0),
+    totalReviews: Number(item.reviewSummary?.reviewCount ?? item.reviewSummary?.totalReviews ?? 0),
+    reviews: [],
+    tags: [
+      item.listingType === "PRE_ORDER" ? "Pre-Order" : "In Stock",
+      cropCategory,
+      district,
+    ],
+    createdAt: String(item.publishedAt ?? new Date().toISOString()),
+    updatedAt: String(item.publishedAt ?? new Date().toISOString()),
+  };
+}
+
 export async function getMarketplaceListings(): Promise<{
   listings: ProductListing[];
   stats: {
@@ -1721,7 +1821,23 @@ export async function getMarketplaceListings(): Promise<{
     totalTonnageAvailable: number;
   };
 }> {
-  const listings = MOCK_PRODUCT_LISTINGS;
+  let listings: ProductListing[] = MOCK_PRODUCT_LISTINGS;
+
+  try {
+    const res = await fetch(`${resolveApiBase()}/marketplace/listings?limit=50`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { data?: Record<string, any>[] };
+      if (Array.isArray(json.data) && json.data.length > 0) {
+        listings = json.data.map(mapBackendListingToProductListing);
+      }
+    }
+  } catch {
+    // Graceful fallback to MOCK_PRODUCT_LISTINGS when backend is unreachable
+  }
+
   const inStockCount = listings.filter((l) => l.listingType === "IN_STOCK").length;
   const preOrderCount = listings.filter((l) => l.listingType === "PRE_ORDER").length;
   const uniqueFarms = new Set(listings.map((l) => l.farmId)).size;

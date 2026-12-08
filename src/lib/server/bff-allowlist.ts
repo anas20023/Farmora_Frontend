@@ -13,28 +13,41 @@ const UUID_OR_ID = '[A-Za-z0-9_-]{1,128}';
 
 const ALLOWLIST: ReadonlyArray<RouteRule> = [
     // Public catalog & profiles
+    { pattern: /^\/public\/farms$/, methods: ['GET'], auth: 'public' },
     { pattern: new RegExp(`^/public/farms/${UUID_OR_ID}$`), methods: ['GET'], auth: 'public' },
+    { pattern: new RegExp(`^/public/farmers/${UUID_OR_ID}$`), methods: ['GET'], auth: 'public' },
     { pattern: /^\/marketplace\/listings$/, methods: ['GET'], auth: 'public' },
     { pattern: new RegExp(`^/marketplace/listings/${UUID_OR_ID}$`), methods: ['GET'], auth: 'public' },
     { pattern: new RegExp(`^/marketplace/listings/${UUID_OR_ID}/reviews$`), methods: ['GET'], auth: 'public' },
     { pattern: new RegExp(`^/farmers/${UUID_OR_ID}$`), methods: ['GET'], auth: 'public' },
     { pattern: new RegExp(`^/farmers/${UUID_OR_ID}/ratings$`), methods: ['GET'], auth: 'public' },
+    { pattern: /^\/crops$/, methods: ['GET'], auth: 'public' },
     { pattern: /^\/crop-types$/, methods: ['GET'], auth: 'public' },
 
     // Auth enrollment & account profile
     { pattern: /^\/auth\/enroll$/, methods: ['POST'], auth: 'required', includeIdentityClaims: true },
     { pattern: /^\/auth\/me$/, methods: ['GET'], auth: 'required' },
-    { pattern: /^\/users\/me$/, methods: ['PATCH'], auth: 'required' },
+    { pattern: /^\/users\/me$/, methods: ['GET', 'PATCH'], auth: 'required' },
     { pattern: /^\/users\/apply-role$/, methods: ['POST'], auth: 'required' },
     { pattern: /^\/users\/role-application$/, methods: ['GET'], auth: 'required' },
 
-    // Farms & plots
+    // Farms & plots (/farmer/* canonical backend routes + legacy aliases)
+    { pattern: /^\/farmer\/me$/, methods: ['GET', 'PATCH'], auth: 'required' },
+    { pattern: /^\/farmer\/farms$/, methods: ['GET', 'POST'], auth: 'required' },
+    { pattern: new RegExp(`^/farmer/farms/${UUID_OR_ID}$`), methods: ['GET', 'PATCH', 'DELETE'], auth: 'required' },
+    { pattern: new RegExp(`^/farmer/farms/${UUID_OR_ID}/plots$`), methods: ['GET', 'POST'], auth: 'required' },
+    { pattern: new RegExp(`^/farmer/plots/${UUID_OR_ID}$`), methods: ['GET', 'PATCH', 'DELETE'], auth: 'required' },
     { pattern: /^\/farmers\/me$/, methods: ['GET', 'PATCH'], auth: 'required' },
     { pattern: /^\/farms$/, methods: ['GET', 'POST'], auth: 'required' },
-    { pattern: new RegExp(`^/farms/${UUID_OR_ID}$`), methods: ['GET', 'PATCH'], auth: 'required' },
+    { pattern: new RegExp(`^/farms/${UUID_OR_ID}$`), methods: ['GET', 'PATCH', 'DELETE'], auth: 'required' },
     { pattern: new RegExp(`^/farms/${UUID_OR_ID}/plots$`), methods: ['GET', 'POST'], auth: 'required' },
     { pattern: new RegExp(`^/farms/${UUID_OR_ID}/verification$`), methods: ['POST'], auth: 'required' },
-    { pattern: new RegExp(`^/plots/${UUID_OR_ID}$`), methods: ['GET', 'PATCH'], auth: 'required' },
+    { pattern: new RegExp(`^/plots/${UUID_OR_ID}$`), methods: ['GET', 'PATCH', 'DELETE'], auth: 'required' },
+
+    // ImageKit Media
+    { pattern: /^\/media\/auth$/, methods: ['GET'], auth: 'required' },
+    { pattern: /^\/media\/upload$/, methods: ['POST'], auth: 'required' },
+    { pattern: new RegExp(`^/media/${UUID_OR_ID}$`), methods: ['DELETE'], auth: 'required' },
     { pattern: /^\/media$/, methods: ['POST'], auth: 'required' },
 
     // Crop cycles & cultivation
@@ -46,12 +59,12 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
 
     // Farmer listings
     { pattern: /^\/listings$/, methods: ['GET', 'POST'], auth: 'required' },
-    { pattern: new RegExp(`^/listings/${UUID_OR_ID}$`), methods: ['PATCH'], auth: 'required' },
+    { pattern: new RegExp(`^/listings/${UUID_OR_ID}$`), methods: ['GET', 'PATCH'], auth: 'required' },
     { pattern: new RegExp(`^/listings/${UUID_OR_ID}/submit$`), methods: ['POST'], auth: 'required' },
     { pattern: new RegExp(`^/listings/${UUID_OR_ID}/unpublish$`), methods: ['POST'], auth: 'required' },
 
     // Cart & checkout
-    { pattern: /^\/cart$/, methods: ['GET'], auth: 'required' },
+    { pattern: /^\/cart$/, methods: ['GET', 'DELETE'], auth: 'required' },
     { pattern: new RegExp(`^/cart/items/${UUID_OR_ID}$`), methods: ['PUT', 'DELETE'], auth: 'required' },
     { pattern: /^\/checkout\/quote$/, methods: ['POST'], auth: 'required' },
     { pattern: /^\/checkout$/, methods: ['POST'], auth: 'required' },
@@ -83,11 +96,12 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
     { pattern: /^\/reviews\/me$/, methods: ['GET'], auth: 'required' },
     { pattern: /^\/disputes$/, methods: ['GET', 'POST'], auth: 'required' },
     { pattern: new RegExp(`^/disputes/${UUID_OR_ID}$`), methods: ['GET'], auth: 'required' },
+    { pattern: new RegExp(`^/disputes/${UUID_OR_ID}/messages$`), methods: ['POST'], auth: 'required' },
 
     // Notifications
     { pattern: /^\/notifications$/, methods: ['GET'], auth: 'required' },
     { pattern: /^\/notifications\/unread-count$/, methods: ['GET'], auth: 'required' },
-    { pattern: new RegExp(`^/notifications/${UUID_OR_ID}/read$`), methods: ['PATCH'], auth: 'required' },
+    { pattern: new RegExp(`^/notifications/${UUID_OR_ID}/read$`), methods: ['PATCH', 'POST'], auth: 'required' },
     { pattern: /^\/notifications\/read-all$/, methods: ['POST'], auth: 'required' },
 
     // Analytics, recommendations, preferences & AgriAI

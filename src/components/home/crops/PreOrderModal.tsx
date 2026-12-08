@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { CheckCircle2, ShieldCheck, X, Plus, Minus } from "lucide-react";
+import { BffError } from "@/lib/api/bff-client";
+import { upsertCartItem } from "@/features/cart-checkout";
 import type { CropItem } from "@/types/crops";
 
 interface PreOrderModalProps {
@@ -16,9 +21,17 @@ export default function PreOrderModal({
   isOpen,
   onClose,
 }: PreOrderModalProps) {
-  const [quantity, setQuantity] = useState(crop?.unit === "/piece" ? 25 : 50);
+  const router = useRouter();
+  const [quantity, setQuantity] = useState(5);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && crop) {
+      setIsConfirmed(false);
+      setQuantity(crop.unit === "/piece" ? 10 : 5);
+    }
+  }, [isOpen, crop]);
 
   useEffect(() => {
     if (isOpen) {
@@ -36,12 +49,25 @@ export default function PreOrderModal({
   const unitLabel = crop.unit.replace("/", "");
   const totalPrice = quantity * crop.price;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await upsertCartItem(crop.id, String(quantity));
       setIsConfirmed(true);
-    }, 400);
+      toast.success(`Added ${quantity} ${unitLabel} of ${crop.title} to your cart!`);
+    } catch (err) {
+      if (err instanceof BffError && err.status === 401) {
+        toast.error("Please sign in as a buyer to add items to your cart.");
+        onClose();
+        router.push("/login?callbackUrl=/");
+        return;
+      }
+      const message =
+        err instanceof Error ? err.message : "Could not add item to cart.";
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -98,13 +124,22 @@ export default function PreOrderModal({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full rounded bg-accent py-2.5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
-            >
-              Done
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Link
+                href="/dashboard/buyer/cart"
+                onClick={onClose}
+                className="flex-1 rounded bg-accent py-2.5 text-center text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+              >
+                Go to Cart &amp; Checkout
+              </Link>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-secondary"
+              >
+                Continue Browsing
+              </button>
+            </div>
           </div>
         ) : (
           <div>

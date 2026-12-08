@@ -1,5 +1,6 @@
 import 'server-only';
 import { SignJWT } from 'jose';
+import { auth } from '@/lib/auth';
 import { getInternalJwtConfig } from '@/lib/server/env';
 
 export interface BffSubjectClaims {
@@ -48,4 +49,24 @@ export async function signBffInternalJwt(claims: BffSubjectClaims): Promise<stri
         .setIssuedAt()
         .setExpirationTime('60s')
         .sign(secretKey);
+}
+
+/**
+ * Obtains a Better Auth JWKS-verifiable JWT for the active session,
+ * falling back to HS256 internal JWT only when INTERNAL_JWT_SECRET is configured.
+ */
+export async function getBffBearerToken(
+    requestHeaders: Headers,
+    claims: BffSubjectClaims,
+): Promise<string> {
+    try {
+        const result = await auth.api.getToken({ headers: requestHeaders });
+        if (result?.token) {
+            return result.token;
+        }
+    } catch {
+        // Fall through to internal secret fallback if configured
+    }
+
+    return signBffInternalJwt(claims);
 }

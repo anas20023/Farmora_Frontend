@@ -31,7 +31,7 @@ export async function getMyFarmerProfile(
     signal?: AbortSignal,
 ): Promise<FarmerProfile> {
     const raw = await bffRequest<ApiResponse<FarmerProfile> | FarmerProfile>(
-        '/farmers/me',
+        '/farmer/me',
         { method: 'GET', signal },
     );
     return unwrap(raw);
@@ -41,7 +41,7 @@ export async function updateMyFarmerProfile(
     payload: UpdateFarmerProfilePayload,
 ): Promise<FarmerProfile> {
     const raw = await bffRequest<ApiResponse<FarmerProfile> | FarmerProfile>(
-        '/farmers/me',
+        '/farmer/me',
         {
             method: 'PATCH',
             body: JSON.stringify(payload),
@@ -56,7 +56,7 @@ export async function getPublicFarmerProfile(
 ): Promise<PublicFarmerProfile> {
     const raw = await bffRequest<
         ApiResponse<PublicFarmerProfile> | PublicFarmerProfile
-    >(`/farmers/${encodeURIComponent(farmerId)}`, {
+    >(`/public/farmers/${encodeURIComponent(farmerId)}`, {
         method: 'GET',
         signal,
     });
@@ -65,7 +65,7 @@ export async function getPublicFarmerProfile(
 
 export async function getMyFarms(signal?: AbortSignal): Promise<FarmRecord[]> {
     const raw = await bffRequest<ApiResponse<FarmRecord[]> | FarmRecord[]>(
-        '/farms',
+        '/farmer/farms',
         { method: 'GET', signal },
     );
     const data = unwrap(raw);
@@ -76,7 +76,7 @@ export async function createFarm(
     payload: CreateFarmPayload,
 ): Promise<FarmRecord> {
     const raw = await bffRequest<ApiResponse<FarmRecord> | FarmRecord>(
-        '/farms',
+        '/farmer/farms',
         {
             method: 'POST',
             body: JSON.stringify(payload),
@@ -90,7 +90,7 @@ export async function getMyFarm(
     signal?: AbortSignal,
 ): Promise<FarmRecord> {
     const raw = await bffRequest<ApiResponse<FarmRecord> | FarmRecord>(
-        `/farms/${encodeURIComponent(farmId)}`,
+        `/farmer/farms/${encodeURIComponent(farmId)}`,
         { method: 'GET', signal },
     );
     return unwrap(raw);
@@ -101,7 +101,7 @@ export async function updateFarm(
     payload: UpdateFarmPayload,
 ): Promise<FarmRecord> {
     const raw = await bffRequest<ApiResponse<FarmRecord> | FarmRecord>(
-        `/farms/${encodeURIComponent(farmId)}`,
+        `/farmer/farms/${encodeURIComponent(farmId)}`,
         {
             method: 'PATCH',
             body: JSON.stringify(payload),
@@ -141,7 +141,7 @@ export async function getFarmPlots(
     signal?: AbortSignal,
 ): Promise<PlotRecord[]> {
     const raw = await bffRequest<ApiResponse<PlotRecord[]> | PlotRecord[]>(
-        `/farms/${encodeURIComponent(farmId)}/plots`,
+        `/farmer/farms/${encodeURIComponent(farmId)}/plots`,
         { method: 'GET', signal },
     );
     const data = unwrap(raw);
@@ -153,7 +153,7 @@ export async function createFarmPlot(
     payload: CreatePlotPayload,
 ): Promise<PlotRecord> {
     const raw = await bffRequest<ApiResponse<PlotRecord> | PlotRecord>(
-        `/farms/${encodeURIComponent(farmId)}/plots`,
+        `/farmer/farms/${encodeURIComponent(farmId)}/plots`,
         {
             method: 'POST',
             body: JSON.stringify(payload),
@@ -167,7 +167,7 @@ export async function getPlot(
     signal?: AbortSignal,
 ): Promise<PlotRecord> {
     const raw = await bffRequest<ApiResponse<PlotRecord> | PlotRecord>(
-        `/plots/${encodeURIComponent(plotId)}`,
+        `/farmer/plots/${encodeURIComponent(plotId)}`,
         { method: 'GET', signal },
     );
     return unwrap(raw);
@@ -178,7 +178,7 @@ export async function updatePlot(
     payload: UpdatePlotPayload,
 ): Promise<PlotRecord> {
     const raw = await bffRequest<ApiResponse<PlotRecord> | PlotRecord>(
-        `/plots/${encodeURIComponent(plotId)}`,
+        `/farmer/plots/${encodeURIComponent(plotId)}`,
         {
             method: 'PATCH',
             body: JSON.stringify(payload),
@@ -187,20 +187,62 @@ export async function updatePlot(
     return unwrap(raw);
 }
 
+function mapBackendMediaPurpose(
+    purpose: MediaPurpose,
+): 'CROP_PROGRESS' | 'LISTING_IMAGE' | 'PROFILE' | 'GENERAL' {
+    if (purpose === 'CROP_PROGRESS') return 'CROP_PROGRESS';
+    if (purpose === 'LISTING_IMAGE') return 'LISTING_IMAGE';
+    if (purpose === 'FARMER_AVATAR') return 'PROFILE';
+    return 'GENERAL';
+}
+
+function fileToBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const result = typeof reader.result === 'string' ? reader.result : '';
+            resolve(result);
+        };
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
+    });
+}
+
 export async function uploadMedia(
     file: File,
     purpose: MediaPurpose,
 ): Promise<MediaAsset> {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('purpose', purpose);
+    const dataBase64 = await fileToBase64(file);
+    const mimeType =
+        file.type === 'image/png' || file.type === 'image/webp'
+            ? file.type
+            : 'image/jpeg';
 
-    const raw = await bffRequest<ApiResponse<MediaAsset> | MediaAsset>(
-        '/media',
-        {
-            method: 'POST',
-            body: formData,
-        },
-    );
-    return unwrap(raw);
+    const raw = await bffRequest<
+        ApiResponse<{
+            fileId?: string;
+            mediaId?: string;
+            url: string;
+            mimeType?: string;
+            sizeBytes?: number;
+            purpose?: string;
+        }>
+    >('/media/upload', {
+        method: 'POST',
+        body: JSON.stringify({
+            filename: file.name,
+            mimeType,
+            purpose: mapBackendMediaPurpose(purpose),
+            dataBase64,
+        }),
+    });
+
+    const data = unwrap(raw);
+    return {
+        mediaId: data.fileId ?? data.mediaId ?? '',
+        url: data.url,
+        mimeType: data.mimeType ?? mimeType,
+        sizeBytes: data.sizeBytes ?? file.size,
+        purpose,
+    };
 }

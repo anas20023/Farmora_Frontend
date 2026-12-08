@@ -11,6 +11,7 @@ import {
   Sparkles,
   CheckCircle2,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button } from "@heroui/react";
 import toast from "react-hot-toast";
 import type { CartItem } from "@/types/marketplace";
@@ -32,6 +33,8 @@ export default function CartDrawer({
   onUpdateQuantity,
   onClearCart,
 }: CartDrawerProps) {
+  const router = useRouter();
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -49,12 +52,8 @@ export default function CartDrawer({
   const totalVolume = items.reduce((acc, curr) => acc + curr.quantity, 0);
 
   const handleCheckout = () => {
-    toast.success("Order logged to BDT Escrow! Invoice drafted for dispatch confirmation.", {
-      duration: 4000,
-      icon: "🌾",
-    });
-    onClearCart();
     onClose();
+    router.push("/dashboard/buyer/checkout");
   };
 
   return (

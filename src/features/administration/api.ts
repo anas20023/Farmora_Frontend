@@ -147,7 +147,13 @@ export async function getAdminListings(
 ): Promise<Paginated<ModerationListingItem>> {
     const qs = new URLSearchParams();
     if (params?.status && params.status !== 'ALL') {
-        qs.set('status', params.status);
+        const mappedStatus =
+            params.status === 'APPROVED'
+                ? 'ACTIVE'
+                : params.status === 'SUSPENDED'
+                  ? 'PAUSED'
+                  : params.status;
+        qs.set('status', mappedStatus);
     }
     if (params?.page) qs.set('page', String(params.page));
     if (params?.limit) qs.set('limit', String(params.limit));
@@ -230,11 +236,21 @@ export async function resolveAdminDispute(
     disputeId: string,
     payload: { decision: string; reason: string },
 ): Promise<DisputeRecord> {
+    const status =
+        payload.decision === 'REJECTED'
+            ? 'REJECTED'
+            : payload.decision === 'UNDER_REVIEW'
+              ? 'UNDER_REVIEW'
+              : 'RESOLVED';
+
     const raw = await bffRequest<ApiResponse<DisputeRecord> | DisputeRecord>(
         `/admin/disputes/${encodeURIComponent(disputeId)}/resolve`,
         {
             method: 'POST',
-            body: JSON.stringify(payload),
+            body: JSON.stringify({
+                status,
+                resolution: payload.reason,
+            }),
         },
     );
     return unwrap(raw);

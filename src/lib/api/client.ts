@@ -12,11 +12,20 @@ export class ApiError extends Error {
     }
 }
 
-const apiBaseUrl =process.env.NEXT_PUBLIC_API_BASE_URL|| "http://localhost:5000/api/v1"
+const rawBaseUrl = (
+    process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1'
+)
+    .trim()
+    .replace(/\/+$/, '');
+const apiBaseUrl = rawBaseUrl.endsWith('/api/v1') ? rawBaseUrl : `${rawBaseUrl}/api/v1`;
 
 function messageFromPayload(payload: unknown): string | undefined {
     if (!payload || typeof payload !== 'object') return undefined;
     const value = payload as Record<string, unknown>;
+    if (value.error && typeof value.error === 'object') {
+        const errObj = value.error as Record<string, unknown>;
+        if (typeof errObj.message === 'string') return errObj.message;
+    }
     return typeof value.message === 'string'
         ? value.message
         : typeof value.error === 'string'
