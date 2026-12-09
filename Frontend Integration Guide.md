@@ -6,11 +6,11 @@ This guide explains how `farmora_frontend` (Next.js App Router + HeroUI + Better
 
 ## 1. Attached Postman Collection & Environment
 
-Import both JSON files into **Postman** to test all **90 endpoints** with pre-seeded PostgreSQL UUIDs:
+Import both JSON files into **Postman** to browse and test the backend's **121 routes**. Every request has saved examples with the request URL, headers, any input body, and a corresponding response.
 
-- **Postman Collection (9 Folders, 90 Requests, Auto-Chaining Scripts):**
+- **Postman Collection (9 folders, 121 requests, saved examples, and auto-chaining scripts)**
   [`postman/Farmora_Backend_E2E.postman_collection.json`](./postman/Farmora_Backend_E2E.postman_collection.json)
-- **Postman Local Environment (Pre-filled Seed IDs & Token Slots):**
+- **Postman Local Environment (seeded IDs and token slots)**
   [`postman/Farmora_Local.postman_environment.json`](./postman/Farmora_Local.postman_environment.json)
 
 ### Quick Postman Setup
@@ -22,7 +22,8 @@ Import both JSON files into **Postman** to test all **90 endpoints** with pre-se
 2. Open Postman -> **Import** -> select both JSON files inside `postman/`.
 3. Select the **`Farmora Local (Seeded)`** environment in the top-right dropdown.
 4. Set `buyerJwt`, `farmerJwt`, and `adminJwt` (RS256 tokens signed by your Better Auth JWKS key for `seed_buyer_01`, `seed_farmer_01`, and `seed_admin_01`).
-5. Run **Folder 05 (`1. Quote Checkout` -> `2. Create Checkout` -> `3. Simulate Payment Success`)** in order—Postman test scripts automatically store `quoteId`, `checkoutId`, and `createdOrderId`.
+5. Run **Add/Update Cart Item** in Folder 05, then send **Quote Checkout**, **Create Checkout Session**, and **Simulate Payment Success** in order. Postman scripts store `quoteId`, `checkoutId`, and `createdOrderId`.
+6. Open a request's **Examples** to inspect the saved payloads. The examples use seeded data and simulated provider responses. Use `applicantJwt` for the optional role application flow so approval can update a separate account.
 
 ---
 

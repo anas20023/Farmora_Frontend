@@ -1,4 +1,4 @@
-import { apiRequest } from './client';
+import { bffRequest } from './bff-client';
 
 export type ApplicableRole = 'farmer' | 'buyer';
 export type RoleApplicationStatus =
@@ -28,13 +28,26 @@ export interface RoleApplicationResponse {
     profileDetails: RoleApplicationDetails | null;
 }
 
-export function submitRoleApplication(input: RoleApplicationInput) {
-    return apiRequest<RoleApplicationResponse>('/users/apply-role', {
+interface ApiEnvelope<T> {
+    success: boolean;
+    data: T;
+}
+
+function unwrap<T>(value: ApiEnvelope<T> | T): T {
+    return value && typeof value === 'object' && 'data' in value
+        ? (value as ApiEnvelope<T>).data
+        : value;
+}
+
+export async function submitRoleApplication(input: RoleApplicationInput) {
+    const raw = await bffRequest<ApiEnvelope<RoleApplicationResponse> | RoleApplicationResponse>('/users/apply-role', {
         method: 'POST',
         body: JSON.stringify(input),
     });
+    return unwrap(raw);
 }
 
-export function getRoleApplicationStatus() {
-    return apiRequest<RoleApplicationResponse>('/users/role-application');
+export async function getRoleApplicationStatus() {
+    const raw = await bffRequest<ApiEnvelope<RoleApplicationResponse> | RoleApplicationResponse>('/users/role-application');
+    return unwrap(raw);
 }

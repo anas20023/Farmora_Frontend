@@ -60,6 +60,7 @@ export function ProgressUpdateForm({
                 notes: notes.trim(),
                 occurredAt,
                 imageIds: images.map((img) => img.mediaId),
+                imageUrls: images.map((img) => img.url).filter(Boolean),
                 publicVisible,
             });
             toast.success('Cultivation progress logged.');

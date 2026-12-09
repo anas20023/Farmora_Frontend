@@ -236,7 +236,7 @@ export async function resolveOrderCancellation(
         {
             method: 'POST',
             body: JSON.stringify({
-                action: approve ? 'APPROVE' : 'REJECT',
+                approve,
                 reason,
             }),
         },

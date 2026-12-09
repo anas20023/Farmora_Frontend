@@ -103,9 +103,16 @@ function MetricGrid({ data }: { data: AnalyticsReport }) {
                                 >
                                     <div className="text-muted">{formatLabel(sk)}</div>
                                     <div className="mt-0.5 font-semibold text-foreground">
-                                        {typeof sv === 'object' && sv !== null
-                                            ? JSON.stringify(sv)
-                                            : String(sv ?? '—')}
+                                        {sv &&
+                                        typeof sv === 'object' &&
+                                        sv.quality === 'UNAVAILABLE' &&
+                                        sv.value === null
+                                            ? 'Not Available'
+                                            : typeof sv === 'object' && sv !== null
+                                              ? JSON.stringify(sv)
+                                              : sv === null || sv === undefined
+                                                ? 'Not Available'
+                                                : String(sv)}
                                     </div>
                                 </div>
                             ))}

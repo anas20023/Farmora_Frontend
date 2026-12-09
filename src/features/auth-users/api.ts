@@ -37,8 +37,21 @@ function normalizeMePayload(payload: RawMeEnvelope): DomainMeResult {
         };
     }
 
-    const profile = inner as DomainUserProfile;
-    if (profile.id) {
+    const source = inner as Record<string, unknown>;
+    const rawProfile = (source.farmerProfile ?? source.buyerProfile) as Record<string, unknown> | null;
+    const profile = rawProfile
+        ? {
+              id: String(rawProfile.id ?? ''),
+              authUserId: String(source.id ?? ''),
+              name: String(source.name ?? ''),
+              email: String(source.email ?? ''),
+              phone: typeof rawProfile.phone === 'string' ? rawProfile.phone : null,
+              role: source.farmerProfile ? 'FARMER' : 'CUSTOMER',
+              status: 'ACTIVE',
+              verificationStatus: rawProfile.verificationStatus as string | undefined,
+          } as DomainUserProfile
+        : null;
+    if (profile?.id || String(source.role ?? '').toLowerCase() === 'admin') {
         return {
             enrolled: true,
             enrollmentRequired: false,
@@ -55,7 +68,7 @@ function normalizeMePayload(payload: RawMeEnvelope): DomainMeResult {
 
 export async function getDomainMe(signal?: AbortSignal): Promise<DomainMeResult> {
     try {
-        const raw = await bffRequest<RawMeEnvelope>('/auth/me', {
+        const raw = await bffRequest<RawMeEnvelope>('/users/me', {
             method: 'GET',
             signal,
         });
@@ -77,9 +90,12 @@ export async function enrollDomainUser(
 ): Promise<DomainUserProfile> {
     const response = await bffRequest<
         ApiResponse<DomainUserProfile> | DomainUserProfile
-    >('/auth/enroll', {
+    >('/users/apply-role', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+            wished_role: payload.role === 'FARMER' ? 'farmer' : 'buyer',
+            phone: payload.phone,
+        }),
     });
 
     if ('data' in response && response.data) {
@@ -95,7 +111,7 @@ export async function updateDomainProfile(
         ApiResponse<DomainUserProfile> | DomainUserProfile
     >('/users/me', {
         method: 'PATCH',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ name: payload.name, phone: payload.phone }),
     });
 
     if ('data' in response && response.data) {

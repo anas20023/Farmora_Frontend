@@ -11,7 +11,7 @@
  *   PATCH  /admin/farmers/:profileId/verification
  */
 
-import { apiRequest } from './client';
+import { bffRequest } from './bff-client';
 
 // ─── Shared enumerations ─────────────────────────────────────────────────────
 
@@ -50,13 +50,34 @@ export interface GetUsersResponse {
     limit: number;
 }
 
-export function adminGetUsers(params?: GetUsersParams): Promise<GetUsersResponse> {
+interface ApiEnvelope<T> {
+    success: boolean;
+    data: T;
+    message?: string;
+}
+
+function isApiEnvelope<T>(value: ApiEnvelope<T> | unknown): value is ApiEnvelope<T> {
+    return Boolean(value && typeof value === 'object' && 'data' in value && 'success' in value);
+}
+
+export async function adminGetUsers(params?: GetUsersParams): Promise<GetUsersResponse> {
     const qs = new URLSearchParams();
     if (params?.page)   qs.set('page',   String(params.page));
     if (params?.limit)  qs.set('limit',  String(params.limit));
     if (params?.search) qs.set('search', params.search);
     const query = qs.toString();
-    return apiRequest<GetUsersResponse>(`/admin/users${query ? `?${query}` : ''}`);
+    const raw = await bffRequest<ApiEnvelope<AdminUser[]> | GetUsersResponse>(
+        `/admin/users${query ? `?${query}` : ''}`,
+    );
+    if (isApiEnvelope<AdminUser[]>(raw) && Array.isArray(raw.data)) {
+        return {
+            users: raw.data,
+            total: raw.data.length,
+            page: params?.page ?? 1,
+            limit: params?.limit ?? raw.data.length,
+        };
+    }
+    return raw as GetUsersResponse;
 }
 
 // ─── GET /admin/role-requests ────────────────────────────────────────────────
@@ -152,7 +173,7 @@ export async function adminGetRoleRequests(
     if (params?.limit)  qs.set('limit',  String(params.limit));
     const query = qs.toString();
 
-    const raw = await apiRequest<BackendRoleRequestsEnvelope | GetRoleRequestsResponse>(
+    const raw = await bffRequest<BackendRoleRequestsEnvelope | GetRoleRequestsResponse>(
         `/admin/role-requests${query ? `?${query}` : ''}`,
     );
 
@@ -212,7 +233,7 @@ export interface ReviewRoleRequestResponse {
     data?: unknown;
 }
 
-export function adminReviewRoleRequest(
+export async function adminReviewRoleRequest(
     type: RoleRequestType,
     profileId: string,
     body: ReviewRoleRequestBody,
@@ -220,7 +241,7 @@ export function adminReviewRoleRequest(
     const action = body.action || (body.status === 'APPROVED' ? 'APPROVE' : 'REJECT');
     const rejectionReason = body.rejectionReason || body.reason;
 
-    return apiRequest<ReviewRoleRequestResponse>(
+    const raw = await bffRequest<ApiEnvelope<ReviewRoleRequestResponse> | ReviewRoleRequestResponse>(
         `/admin/role-requests/${type}/${profileId}`,
         {
             method: 'PATCH',
@@ -232,6 +253,7 @@ export function adminReviewRoleRequest(
             }),
         },
     );
+    return isApiEnvelope<ReviewRoleRequestResponse>(raw) ? raw.data : raw as ReviewRoleRequestResponse;
 }
 
 // ─── PATCH /admin/users/:userId/role ────────────────────────────────────────
@@ -246,14 +268,15 @@ export interface UpdateUserRoleResponse {
     role: SystemRole;
 }
 
-export function adminUpdateUserRole(
+export async function adminUpdateUserRole(
     userId: string,
     body: UpdateUserRoleBody,
 ): Promise<UpdateUserRoleResponse> {
-    return apiRequest<UpdateUserRoleResponse>(`/admin/users/${userId}/role`, {
+    const raw = await bffRequest<ApiEnvelope<UpdateUserRoleResponse> | UpdateUserRoleResponse>(`/admin/users/${userId}/role`, {
         method: 'PATCH',
         body: JSON.stringify(body),
     });
+    return isApiEnvelope<UpdateUserRoleResponse>(raw) ? raw.data : raw as UpdateUserRoleResponse;
 }
 
 // ─── POST /admin/users/:userId/ban ──────────────────────────────────────────
@@ -269,14 +292,15 @@ export interface BanUserResponse {
     banned: boolean;
 }
 
-export function adminBanUser(
+export async function adminBanUser(
     userId: string,
     body: BanUserBody,
 ): Promise<BanUserResponse> {
-    return apiRequest<BanUserResponse>(`/admin/users/${userId}/ban`, {
+    const raw = await bffRequest<ApiEnvelope<BanUserResponse> | BanUserResponse>(`/admin/users/${userId}/ban`, {
         method: 'POST',
         body: JSON.stringify(body),
     });
+    return isApiEnvelope<BanUserResponse>(raw) ? raw.data : raw as BanUserResponse;
 }
 
 // ─── PATCH /admin/farmers/:profileId/verification ───────────────────────────
@@ -291,13 +315,14 @@ export interface VerifyFarmerResponse {
     status: VerificationStatus;
 }
 
-export function adminVerifyFarmer(
+export async function adminVerifyFarmer(
     profileId: string,
     body: VerifyFarmerBody,
 ): Promise<VerifyFarmerResponse> {
-    return apiRequest<VerifyFarmerResponse>(
+    const raw = await bffRequest<ApiEnvelope<VerifyFarmerResponse> | VerifyFarmerResponse>(
         `/admin/farmers/${profileId}/verification`,
         { method: 'PATCH', body: JSON.stringify(body) },
     );
+    return isApiEnvelope<VerifyFarmerResponse>(raw) ? raw.data : raw as VerifyFarmerResponse;
 }
 

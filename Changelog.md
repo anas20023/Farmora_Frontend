@@ -46,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 - Project governance and workflow documentation: `Changelog.md`, `devrules.md`, and `process.md`, plus a reference to `devrules.md` in `AGENTS.md`.
 
 ### Fixed
+- Routed legacy role-application and admin API calls through the same-origin BFF and normalized backend success envelopes.
 - Fixed `react-hooks/set-state-in-effect` ESLint error in `src/components/marketplace/ProductQuickViewModal.tsx` and removed unused imports in `MarketplaceHero.tsx`.
 
 ---

@@ -22,8 +22,7 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
     { pattern: new RegExp(`^/farmers/${UUID_OR_ID}$`), methods: ['GET'], auth: 'public' },
     { pattern: new RegExp(`^/farmers/${UUID_OR_ID}/ratings$`), methods: ['GET'], auth: 'public' },
     { pattern: /^\/crops$/, methods: ['GET'], auth: 'public' },
-    { pattern: /^\/crop-types$/, methods: ['GET'], auth: 'public' },
-    { pattern: /^\/crop-types$/, methods: ['POST'], auth: 'required' },
+    { pattern: /^\/crop-types$/, methods: ['GET', 'POST'], auth: 'required' },
 
     // Auth enrollment & account profile
     { pattern: /^\/auth\/enroll$/, methods: ['POST'], auth: 'required', includeIdentityClaims: true },

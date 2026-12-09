@@ -42,6 +42,7 @@ export function CropForm({
     onCancel,
 }: CropFormProps) {
     const [catalogSearch, setCatalogSearch] = useState('');
+    const [cropTypeId, setCropTypeId] = useState('');
     const [cropName, setCropName] = useState('');
     const [category, setCategory] = useState('VEGETABLE');
     const [variety, setVariety] = useState('');
@@ -69,6 +70,7 @@ export function CropForm({
             : 0;
 
     const handlePickCatalogItem = (item: CropTypeCatalogItem) => {
+        setCropTypeId(item.id);
         setCropName(item.name);
         if (item.category) setCategory(item.category);
         if (item.variety) setVariety(item.variety);
@@ -77,6 +79,24 @@ export function CropForm({
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setErrorMessage(null);
+
+        const resolvedCropTypeId =
+            cropTypeId ||
+            catalogItems.find(
+                (item) =>
+                    item.name.toLowerCase() === cropName.trim().toLowerCase(),
+            )?.id ||
+            catalogItems.find(
+                (item) => item.category.toUpperCase() === category.toUpperCase(),
+            )?.id ||
+            catalogItems[0]?.id;
+
+        if (!resolvedCropTypeId) {
+            setErrorMessage(
+                'Please select a crop type from the Approved Crop Catalog.',
+            );
+            return;
+        }
 
         const validationError = validateCropCycleInput({
             cropName,
@@ -96,6 +116,7 @@ export function CropForm({
         setIsSubmitting(true);
         try {
             const created = await createPlotCropCycle(plotId, {
+                cropTypeId: resolvedCropTypeId,
                 cropName: cropName.trim(),
                 category,
                 variety: variety.trim() || undefined,
@@ -166,12 +187,16 @@ export function CropForm({
                         </div>
                         {catalogItems.length > 0 ? (
                             <div className="flex flex-wrap gap-1.5">
-                                {catalogItems.slice(0, 8).map((item) => (
+                                {catalogItems.slice(0, 12).map((item) => (
                                     <button
                                         key={item.id}
                                         type="button"
                                         onClick={() => handlePickCatalogItem(item)}
-                                        className="rounded border border-border bg-surface px-2.5 py-1 text-xs text-foreground hover:border-accent hover:text-accent transition-colors cursor-pointer"
+                                        className={`rounded border px-2.5 py-1 text-xs transition-colors cursor-pointer ${
+                                            cropTypeId === item.id
+                                                ? 'border-accent bg-accent/15 text-accent font-semibold'
+                                                : 'border-border bg-surface text-foreground hover:border-accent hover:text-accent'
+                                        }`}
                                     >
                                         {item.name}
                                         {item.variety ? ` · ${item.variety}` : ''}
@@ -187,17 +212,39 @@ export function CropForm({
                                 htmlFor="crop-name"
                                 className="block text-xs font-semibold text-muted mb-1.5"
                             >
-                                Crop Name <span className="text-danger">*</span>
+                                Crop Type <span className="text-danger">*</span>
                             </label>
-                            <input
+                            <select
                                 id="crop-name"
-                                type="text"
                                 required
-                                value={cropName}
-                                onChange={(e) => setCropName(e.target.value)}
-                                placeholder="e.g. Roma Tomato"
+                                value={cropTypeId}
+                                onChange={(e) => {
+                                    const picked = catalogItems.find(
+                                        (item) => item.id === e.target.value,
+                                    );
+                                    if (picked) {
+                                        handlePickCatalogItem(picked);
+                                    } else {
+                                        setCropTypeId('');
+                                        setCropName('');
+                                    }
+                                }}
                                 className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-                            />
+                            >
+                                <option value="">
+                                    {catalogQuery.isLoading
+                                        ? 'Loading crop catalog...'
+                                        : catalogItems.length === 0
+                                          ? 'No approved crops found'
+                                          : 'Select an approved crop'}
+                                </option>
+                                {catalogItems.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                        {item.name}
+                                        {item.variety ? ` (${item.variety})` : ''}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
 
                         <div>

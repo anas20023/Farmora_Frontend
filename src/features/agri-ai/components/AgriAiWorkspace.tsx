@@ -40,6 +40,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
     const [loadingList, setLoadingList] = useState(true);
     const [loadingMsgs, setLoadingMsgs] = useState(false);
     const [sending, setSending] = useState(false);
+    const [aiUnavailable, setAiUnavailable] = useState(false);
 
     const [farmerRecs, setFarmerRecs] = useState<FarmerRecommendationItem[]>([]);
     const [buyerRecs, setBuyerRecs] = useState<CustomerRecommendationItem[]>([]);
@@ -159,6 +160,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
             setInput('');
 
             const res = await sendAiMessage(targetId, trimmed);
+            setAiUnavailable(false);
             const assistantMsg: AiMessage = res.assistantMessage ??
                 res.message ?? {
                     id: `ai-${Date.now()}`,
@@ -171,8 +173,13 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                 };
             setMessages((prev) => [...prev, assistantMsg]);
         } catch (err: any) {
+            if (err?.status === 503) {
+                setAiUnavailable(true);
+            }
             toast.error(
-                err?.message || 'AgriAI could not answer right now. Please try again.',
+                err?.status === 503
+                    ? 'AgriAI is temporarily unavailable'
+                    : err?.message || 'AgriAI could not answer right now. Please try again.',
             );
         } finally {
             setSending(false);
@@ -254,6 +261,14 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
 
                 {/* Chat Area */}
                 <div className="lg:col-span-6 flex flex-col rounded border border-border bg-surface h-[560px]">
+                    {aiUnavailable && (
+                        <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                            <AlertCircle className="size-4 shrink-0" />
+                            <span>
+                                AgriAI is temporarily unavailable. Please try again shortly.
+                            </span>
+                        </div>
+                    )}
                     <div className="flex-1 overflow-y-auto p-4 space-y-4">
                         {loadingMsgs ? (
                             <div className="flex h-full items-center justify-center text-xs text-muted gap-2">

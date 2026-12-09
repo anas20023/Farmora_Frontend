@@ -293,12 +293,21 @@ export async function getFarmPlots(
     farmId: string,
     signal?: AbortSignal,
 ): Promise<PlotRecord[]> {
-    const raw = await bffRequest<ApiResponse<PlotRecord[]> | PlotRecord[]>(
-        `/farmer/farms/${encodeURIComponent(farmId)}/plots`,
-        { method: 'GET', signal },
-    );
+    const raw = await bffRequest<
+        | ApiResponse<PlotRecord[] | { plots?: PlotRecord[] }>
+        | PlotRecord[]
+        | { plots?: PlotRecord[] }
+    >(`/farmer/farms/${encodeURIComponent(farmId)}/plots`, {
+        method: 'GET',
+        signal,
+    });
     const data = unwrap(raw);
-    return Array.isArray(data) ? data.map(normalizePlotRecord) : [];
+    const list = Array.isArray(data)
+        ? data
+        : data && typeof data === 'object' && Array.isArray(data.plots)
+          ? data.plots
+          : [];
+    return list.map(normalizePlotRecord);
 }
 
 export async function createFarmPlot(

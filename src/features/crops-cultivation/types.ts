@@ -86,6 +86,7 @@ export interface CropCycleRecord {
 }
 
 export interface CreateCropCyclePayload {
+    cropTypeId?: string;
     cropName: string;
     category: CropCategoryOption | string;
     variety?: string;
@@ -110,6 +111,7 @@ export interface CreateProgressEventPayload {
     notes: string;
     occurredAt: string;
     imageIds: string[];
+    imageUrls?: string[];
     publicVisible: boolean;
 }
 

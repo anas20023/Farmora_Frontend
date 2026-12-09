@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
     ArrowUpRight,
-    Bot,
     Loader2,
     Package,
     ShoppingBag,
@@ -58,13 +57,6 @@ export default function BuyerDashboardPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <Link
-                        href="/dashboard/buyer/agri-ai"
-                        className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-surface-secondary"
-                    >
-                        <Bot className="size-3.5 text-accent" />
-                        <span>Ask AgriAI</span>
-                    </Link>
                     <Link
                         href="/marketplace"
                         className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:opacity-90"

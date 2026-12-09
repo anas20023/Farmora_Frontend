@@ -56,6 +56,7 @@ export function VerificationReviewClient() {
             await resolveAdminVerification(pendingAction.item.id, {
                 approve: pendingAction.approve,
                 reason,
+                targetType: pendingAction.item.targetType,
             });
             toast.success(
                 `${pendingAction.item.targetType} verification ${pendingAction.approve ? 'approved' : 'rejected'}.`,

@@ -106,34 +106,70 @@ export async function getAdminVerifications(
     signal?: AbortSignal,
 ): Promise<VerificationRequestItem[]> {
     const qs = new URLSearchParams();
-    if (params?.type && params.type !== 'ALL') qs.set('type', params.type);
-    if (params?.status && params.status !== 'ALL') {
+    qs.set(
+        'type',
+        params?.type === 'FARMER' ? 'farmer' : 'all',
+    );
+    if (params?.status) {
         qs.set('status', params.status);
     }
+    qs.set('limit', '50');
     const query = qs.toString();
 
-    const raw = await bffRequest<
-        | Paginated<VerificationRequestItem>
-        | ApiResponse<VerificationRequestItem[]>
-        | VerificationRequestItem[]
-    >(`/admin/verifications${query ? `?${query}` : ''}`, {
-        method: 'GET',
-        signal,
-    });
+    const raw = await bffRequest<any>(
+        `/admin/role-requests${query ? `?${query}` : ''}`,
+        {
+            method: 'GET',
+            signal,
+        },
+    );
 
-    return normalizePaginated(raw).data;
+    const list: any[] = Array.isArray(raw?.data)
+        ? raw.data
+        : Array.isArray(raw)
+          ? raw
+          : [];
+
+    return list.map((item) => {
+        const typeUpper = String(item?.type ?? 'farmer').toUpperCase();
+        const userName = String(item?.user?.name ?? item?.farmerName ?? 'Applicant');
+        return {
+            id: String(item?.profileId ?? item?.id ?? ''),
+            targetType: (typeUpper === 'FARM' ? 'FARM' : 'FARMER') as VerificationTargetType,
+            targetId: String(item?.profileId ?? item?.id ?? ''),
+            targetName: userName,
+            farmerId: String(item?.userId ?? item?.profileId ?? ''),
+            farmerName: userName,
+            location: item?.phone ?? null,
+            evidenceSummary: item?.bio ?? null,
+            evidenceUrls: [],
+            status: (item?.verificationStatus ?? item?.status ?? 'PENDING') as VerificationReviewStatus,
+            reason: item?.reason ?? null,
+            submittedAt: String(item?.createdAt ?? new Date().toISOString()),
+        };
+    });
 }
 
 export async function resolveAdminVerification(
     verificationId: string,
-    payload: { approve: boolean; reason: string },
+    payload: { approve: boolean; reason: string; targetType?: string },
 ): Promise<VerificationRequestItem> {
+    const roleType =
+        String(payload.targetType ?? 'farmer').toLowerCase() === 'buyer'
+            ? 'buyer'
+            : 'farmer';
     const raw = await bffRequest<
         ApiResponse<VerificationRequestItem> | VerificationRequestItem
-    >(`/admin/verifications/${encodeURIComponent(verificationId)}/resolve`, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+    >(
+        `/admin/role-requests/${roleType}/${encodeURIComponent(verificationId)}`,
+        {
+            method: 'PATCH',
+            body: JSON.stringify({
+                status: payload.approve ? 'APPROVED' : 'REJECTED',
+                reason: payload.reason,
+            }),
+        },
+    );
     return unwrap(raw);
 }
 

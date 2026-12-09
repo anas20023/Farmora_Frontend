@@ -27,7 +27,9 @@ export async function searchCropTypes(
     query?: string,
     signal?: AbortSignal,
 ): Promise<CropTypeCatalogItem[]> {
-    const qs = query?.trim() ? `?q=${encodeURIComponent(query.trim())}` : '';
+    const qs = query?.trim()
+        ? `?search=${encodeURIComponent(query.trim())}&limit=50`
+        : '?limit=50';
     const raw = await bffRequest<
         ApiResponse<CropTypeCatalogItem[]> | CropTypeCatalogItem[]
     >(`/crop-types${qs}`, {
@@ -38,16 +40,101 @@ export async function searchCropTypes(
     return Array.isArray(data) ? data : [];
 }
 
+function mapFrontendStageFromBackend(stage: unknown): CropCycleRecord['stage'] {
+    const s = String(stage ?? 'LAND_PREPARATION').toUpperCase();
+    if (s === 'VEGETATIVE') return 'GROWTH';
+    if (s === 'FRUITING') return 'FRUIT_GRAIN_DEVELOPMENT';
+    if (s === 'HARVEST_READY' || s === 'HARVESTED') return 'HARVEST';
+    return s as CropCycleRecord['stage'];
+}
+
+function normalizeCultivationEvent(rawInput: unknown): CultivationEvent {
+    const ev = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
+    const imageUrls: string[] = Array.isArray(ev.imageUrls) ? ev.imageUrls : [];
+    const rawImages: any[] = Array.isArray(ev.images)
+        ? ev.images
+        : imageUrls.map((url, idx) => ({
+              mediaId: `${ev.id ?? 'img'}-${idx}`,
+              url,
+              purpose: 'CROP_PROGRESS',
+          }));
+
+    return {
+        id: String(ev.id ?? ''),
+        cycleId: String(ev.cycleId ?? ev.cropCycleId ?? ''),
+        stage: mapFrontendStageFromBackend(ev.stage ?? ev.activityType),
+        notes: String(ev.notes ?? ev.description ?? ''),
+        occurredAt: String(ev.occurredAt ?? ev.activityDate ?? ev.createdAt ?? '').slice(0, 10),
+        actorId: ev.actorId,
+        actorName: ev.actorName,
+        publicVisible: Boolean(ev.publicVisible ?? true),
+        images: rawImages,
+    };
+}
+
+function normalizeCropCycleRecord(rawInput: unknown): CropCycleRecord {
+    const c = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
+    const cropType = (c.cropType ?? {}) as Record<string, any>;
+    const plot = (c.plot ?? {}) as Record<string, any>;
+    const farm = (plot.farm ?? {}) as Record<string, any>;
+    const rawEvents: any[] = Array.isArray(c.events)
+        ? c.events
+        : Array.isArray(c.cultivationActivities)
+          ? c.cultivationActivities
+          : [];
+    const statusRaw = String(c.status ?? 'ACTIVE').toUpperCase();
+    const status: CropCycleRecord['status'] =
+        statusRaw === 'COMPLETED'
+            ? 'HARVESTED'
+            : statusRaw === 'CANCELLED'
+              ? 'ARCHIVED'
+              : (statusRaw as CropCycleRecord['status']);
+
+    return {
+        id: String(c.id ?? ''),
+        plotId: String(c.plotId ?? plot.id ?? ''),
+        plotCode: c.plotCode ?? plot.name ?? undefined,
+        farmId: c.farmId ?? farm.id ?? undefined,
+        farmName: c.farmName ?? farm.name ?? undefined,
+        cropId: c.cropId ?? c.cropTypeId ?? cropType.id ?? undefined,
+        cropName: String(c.cropName ?? cropType.name ?? c.name ?? 'Crop'),
+        category: String(c.category ?? cropType.category ?? 'VEGETABLE'),
+        variety: c.variety ?? cropType.variety ?? null,
+        plantingDate: String(c.plantingDate ?? '').slice(0, 10),
+        expectedHarvestDate: String(c.expectedHarvestDate ?? '').slice(0, 10),
+        areaM2: Number(c.areaM2 ?? plot.areaSqm ?? 0) || 0,
+        area: c.area ?? plot.area ?? undefined,
+        areaUnit: c.areaUnit ?? undefined,
+        method: String(c.method ?? 'ORGANIC'),
+        seedInfo: c.seedInfo ?? null,
+        fertilizerInfo: c.fertilizerInfo ?? c.notes ?? null,
+        stage: mapFrontendStageFromBackend(c.stage ?? c.currentStage),
+        status,
+        reservedQuantity: c.reservedQuantity,
+        reservedUnit: c.reservedUnit,
+        harvestRecord: c.harvestRecord ?? null,
+        events: rawEvents.map(normalizeCultivationEvent),
+        createdAt: c.createdAt,
+        updatedAt: c.updatedAt,
+    };
+}
+
 export async function getMyCropCycles(
     filters?: { status?: string; stage?: string; plotId?: string },
     signal?: AbortSignal,
 ): Promise<CropCycleRecord[]> {
     const qs = new URLSearchParams();
     if (filters?.status && filters.status !== 'ALL') {
-        qs.set('status', filters.status);
+        const mappedStatus =
+            filters.status === 'HARVESTED'
+                ? 'COMPLETED'
+                : filters.status === 'ARCHIVED'
+                  ? 'CANCELLED'
+                  : filters.status;
+        qs.set('status', mappedStatus);
     }
     if (filters?.stage && filters.stage !== 'ALL') {
-        qs.set('stage', filters.stage);
+        qs.set('stage', mapBackendStage(filters.stage));
     }
     if (filters?.plotId) {
         qs.set('plotId', filters.plotId);
@@ -62,21 +149,38 @@ export async function getMyCropCycles(
     });
 
     const data = unwrap(raw);
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data) ? data.map(normalizeCropCycleRecord) : [];
 }
 
 export async function createPlotCropCycle(
     plotId: string,
     payload: CreateCropCyclePayload,
 ): Promise<CropCycleRecord> {
+    const notesParts = [
+        payload.method ? `Method: ${payload.method}` : null,
+        payload.seedInfo ? `Seed: ${payload.seedInfo}` : null,
+        payload.fertilizerInfo ? `Inputs: ${payload.fertilizerInfo}` : null,
+        payload.area ? `Area: ${payload.area} ${payload.areaUnit}` : null,
+    ].filter(Boolean);
+
+    const backendPayload = {
+        cropTypeId: payload.cropTypeId,
+        name: payload.variety
+            ? `${payload.cropName} (${payload.variety})`
+            : payload.cropName,
+        plantingDate: payload.plantingDate || undefined,
+        expectedHarvestDate: payload.expectedHarvestDate || undefined,
+        ...(notesParts.length > 0 ? { notes: notesParts.join(' · ') } : {}),
+    };
+
     const raw = await bffRequest<ApiResponse<CropCycleRecord> | CropCycleRecord>(
         `/plots/${encodeURIComponent(plotId)}/crop-cycles`,
         {
             method: 'POST',
-            body: JSON.stringify(payload),
+            body: JSON.stringify(backendPayload),
         },
     );
-    return unwrap(raw);
+    return normalizeCropCycleRecord(unwrap(raw));
 }
 
 export async function getCropCycle(
@@ -90,21 +194,34 @@ export async function getCropCycle(
             signal,
         },
     );
-    return unwrap(raw);
+    return normalizeCropCycleRecord(unwrap(raw));
 }
 
 export async function updateCropCycle(
     cycleId: string,
     payload: UpdateCropCyclePayload,
 ): Promise<CropCycleRecord> {
+    const notesParts = [
+        payload.method ? `Method: ${payload.method}` : null,
+        payload.seedInfo ? `Seed: ${payload.seedInfo}` : null,
+        payload.fertilizerInfo ? `Inputs: ${payload.fertilizerInfo}` : null,
+    ].filter(Boolean);
+
+    const backendPayload: Record<string, unknown> = {
+        ...(payload.expectedHarvestDate
+            ? { expectedHarvestDate: payload.expectedHarvestDate }
+            : {}),
+        ...(notesParts.length > 0 ? { notes: notesParts.join(' · ') } : {}),
+    };
+
     const raw = await bffRequest<ApiResponse<CropCycleRecord> | CropCycleRecord>(
         `/crop-cycles/${encodeURIComponent(cycleId)}`,
         {
             method: 'PATCH',
-            body: JSON.stringify(payload),
+            body: JSON.stringify(backendPayload),
         },
     );
-    return unwrap(raw);
+    return normalizeCropCycleRecord(unwrap(raw));
 }
 
 export async function getCropCycleProgress(
@@ -118,20 +235,37 @@ export async function getCropCycleProgress(
         signal,
     });
     const data = unwrap(raw);
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data) ? data.map(normalizeCultivationEvent) : [];
+}
+
+function mapBackendStage(stage: string): string {
+    const s = stage.toUpperCase();
+    if (s === 'GROWTH') return 'VEGETATIVE';
+    if (s === 'FRUIT_GRAIN_DEVELOPMENT') return 'FRUITING';
+    if (s === 'HARVEST') return 'HARVEST_READY';
+    return s;
 }
 
 export async function addCropCycleProgress(
     cycleId: string,
     payload: CreateProgressEventPayload,
 ): Promise<CultivationEvent> {
+    const backendPayload = {
+        stage: mapBackendStage(payload.stage),
+        ...(payload.occurredAt ? { activityDate: payload.occurredAt } : {}),
+        ...(payload.notes?.trim() ? { description: payload.notes.trim() } : {}),
+        ...(Array.isArray(payload.imageUrls) && payload.imageUrls.length > 0
+            ? { imageUrls: payload.imageUrls }
+            : {}),
+    };
+
     const raw = await bffRequest<
         ApiResponse<CultivationEvent> | CultivationEvent
     >(`/crop-cycles/${encodeURIComponent(cycleId)}/progress`, {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify(backendPayload),
     });
-    return unwrap(raw);
+    return normalizeCultivationEvent(unwrap(raw));
 }
 
 export async function confirmCropCycleHarvest(
