@@ -28,6 +28,8 @@ import {
     OpenDisputeModal,
     ReasonConfirmModal,
 } from '@/features/administration';
+import { OrderDeliveryTrackingCard } from '@/features/delivery';
+import { OrderPaymentReceiptCard } from '@/features/payments-commission';
 import {
     ReviewForm,
     submitOrderFarmerRating,
@@ -506,7 +508,7 @@ export function OrderDetailClient({
                             <div key={item.id} className="py-3 space-y-3">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div className="space-y-1">
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <span className="font-semibold text-sm text-foreground">
                                                 {item.cropName}
                                                 {item.variety
@@ -516,6 +518,20 @@ export function OrderDetailClient({
                                             <StatusBadge
                                                 status={item.listingType}
                                             />
+                                            {item.listingType === 'PREORDER' ? (
+                                                <StatusBadge
+                                                    status={
+                                                        item.harvestConfirmed
+                                                            ? 'HARVESTED'
+                                                            : 'PENDING'
+                                                    }
+                                                    label={
+                                                        item.harvestConfirmed
+                                                            ? 'Harvest Confirmed'
+                                                            : 'Upcoming Pre-Order Crop'
+                                                    }
+                                                />
+                                            ) : null}
                                         </div>
                                         <p className="text-muted">
                                             {item.quantity} {item.unit} @{' '}
@@ -668,6 +684,18 @@ export function OrderDetailClient({
                         </div>
                     </Card.Content>
                 </Card>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <OrderPaymentReceiptCard
+                    orderId={order.id}
+                    viewerRole={viewerRole}
+                    refreshKey={`${order.status}-${order.paymentStatus}`}
+                />
+                <OrderDeliveryTrackingCard
+                    orderId={order.id}
+                    refreshKey={`${order.status}-${order.deliveryStatus}`}
+                />
             </div>
 
             {viewerRole === 'buyer' ? (

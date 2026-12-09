@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Features 07 & 08 — Payments, Commission, Delivery & Pre-Order Oversight (`FR-58`, `FR-59`, `FR-60`, `FR-61`, `FR-62`, `FR-63`):**
+  - Added BFF payments & commission module (`src/features/payments-commission/`) with `OrderPaymentReceiptCard` (`GET /orders/:id/payment`), `FarmerRevenueClient` (`/dashboard/farmer/revenue`), and `AdminCommissionSettingsClient` (`/dashboard/admin/settings` via `GET/PATCH /admin/settings/commission`, basis-point validator, and SRS ৳50,000 preview).
+  - Added BFF delivery & address module (`src/features/delivery/`) with `CustomerAddressesClient` (`/dashboard/buyer/addresses` CRUD via `/addresses`), `OrderDeliveryTrackingCard` (`GET /orders/:id/delivery`), and `AdminDeliveriesClient` (`/dashboard/admin/deliveries` partner registry & assignment/dispatch actions).
+  - Integrated payment receipt and delivery tracking cards into `OrderDetailClient`, added pre-order harvest confirmation status and listing-type chips to `OrdersListClient` and `OrderDetailClient`, and updated `dashboardConfigs` and `DashboardSidebar`.
 - **Feature 10 & Step 1.7 — Reviews, Ratings & Complete Order/Dispute Oversight (`FR-52`, `FR-53`, `FR-54`, `FR-67`):**
   - Added BFF reviews module (`src/features/reviews/`) with `RatingInput`, `RatingSummary`, `ReviewForm`, `ReviewList`, `ListingReviewsSection`, `FarmerRatingsSection`, `MyReviewsClient`, and `ReviewsModerationClient` (`VISIBLE`/`REMOVED` visibility, pagination, and audit-reason moderation).
   - Integrated delivered-order farmer ratings (`POST /orders/:id/farmer-rating`), per-item produce reviews (`POST /orders/:id/items/:itemId/review`), admin delivery transition buttons (`OUT_FOR_DELIVERY` / `DELIVERED`), and participant dispute creation (`POST /disputes` via `OpenDisputeModal`) into `OrderDetailClient`.

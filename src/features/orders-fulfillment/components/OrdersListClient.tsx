@@ -158,6 +158,16 @@ export function OrdersListClient({ viewerRole }: OrdersListClientProps) {
                                         Order #{order.id.slice(0, 8)}
                                     </span>
                                     <StatusBadge status={order.status} />
+                                    {order.listingTypes?.map((lt) => (
+                                        <StatusBadge key={lt} status={lt} />
+                                    ))}
+                                    {order.shortageFlagged ? (
+                                        <StatusBadge
+                                            status="PENDING"
+                                            label="Shortage Flagged"
+                                            tone="warning"
+                                        />
+                                    ) : null}
                                     <StatusBadge
                                         status={order.paymentStatus}
                                         label={`Pay: ${order.paymentStatus}`}
