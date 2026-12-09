@@ -9,21 +9,32 @@ export type ApiListingType = 'HARVESTED' | 'PREORDER';
 export type OrderStatus =
     | 'PLACED'
     | 'CONFIRMED'
+    | 'PROCESSING'
     | 'PREPARING'
     | 'HARVESTED'
     | 'PACKED'
     | 'OUT_FOR_DELIVERY'
     | 'DELIVERED'
     | 'REJECTED'
-    | 'CANCELLED';
+    | 'CANCELLED'
+    | 'REFUNDED';
 
-export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'REFUNDED';
+export type PaymentStatus =
+    | 'PENDING'
+    | 'PAID'
+    | 'SUCCESSFUL'
+    | 'FAILED'
+    | 'REFUNDED'
+    | 'PARTIALLY_REFUNDED';
 
 export type DeliveryStatus =
+    | 'PENDING'
     | 'UNASSIGNED'
     | 'ASSIGNED'
+    | 'DISPATCHED'
     | 'OUT_FOR_DELIVERY'
     | 'DELIVERED'
+    | 'FAILED'
     | 'CANCELLED';
 
 export interface Money {

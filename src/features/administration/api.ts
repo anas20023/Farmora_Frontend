@@ -137,6 +137,37 @@ export async function resolveAdminVerification(
     return unwrap(raw);
 }
 
+function normalizeModerationListing(item: any): ModerationListingItem {
+    const farm = item?.cropCycle?.plot?.farm;
+    const farmerUser = farm?.farmer?.user;
+    const priceMinor =
+        item?.priceMinor !== undefined && item?.priceMinor !== null
+            ? Number(item.priceMinor)
+            : Math.round((Number(item?.pricePerUnit ?? 0) || 0) * 100);
+
+    return {
+        ...item,
+        id: String(item?.id ?? ''),
+        title: String(item?.title ?? 'Untitled Listing'),
+        cropName: String(
+            item?.cropName ?? item?.cropCycle?.cropType?.name ?? item?.title ?? 'Crop',
+        ),
+        farmName: String(item?.farmName ?? farm?.name ?? 'Verified Farm'),
+        farmerName: String(item?.farmerName ?? farmerUser?.name ?? 'Farmer'),
+        listingType: item?.listingType ?? 'IN_STOCK',
+        moderationStatus: String(
+            item?.moderationStatus ?? item?.status ?? 'PENDING_REVIEW',
+        ),
+        priceMinor,
+        unit: String(item?.unit ?? 'kg'),
+        availableQuantity: String(item?.availableQuantity ?? '0'),
+        expectedHarvestDate: item?.expectedHarvestDate
+            ? String(item.expectedHarvestDate).slice(0, 10)
+            : null,
+        moderationReason: item?.moderationReason ?? null,
+    };
+}
+
 export async function getAdminListings(
     params?: {
         status?: ListingModerationStatus | 'ALL';
@@ -168,7 +199,11 @@ export async function getAdminListings(
         signal,
     });
 
-    return normalizePaginated(raw, params?.page ?? 1, params?.limit ?? 20);
+    const pageRes = normalizePaginated(raw, params?.page ?? 1, params?.limit ?? 20);
+    return {
+        ...pageRes,
+        data: pageRes.data.map(normalizeModerationListing),
+    };
 }
 
 export async function moderateAdminListing(
@@ -181,7 +216,7 @@ export async function moderateAdminListing(
         method: 'POST',
         body: JSON.stringify(payload),
     });
-    return unwrap(raw);
+    return normalizeModerationListing(unwrap(raw));
 }
 
 export async function getDisputes(
@@ -310,7 +345,8 @@ export interface AdminKnowledgeDoc {
     sourceUrl?: string | null;
     license?: string | null;
     scope: 'PUBLIC' | 'FARMER' | 'CUSTOMER' | 'ADMIN' | string;
-    status: 'PENDING' | 'APPROVED' | 'REVOKED' | 'FAILED' | string;
+    status?: 'PENDING' | 'APPROVED' | 'REVOKED' | 'FAILED' | string;
+    approvalStatus?: 'PENDING' | 'APPROVED' | 'REVOKED' | 'FAILED' | string;
     content?: string;
     createdAt: string;
     updatedAt?: string;

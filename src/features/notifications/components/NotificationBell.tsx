@@ -20,10 +20,20 @@ export function NotificationBell() {
 
     useEffect(() => {
         const controller = new AbortController();
-        getUnreadNotificationCount(controller.signal)
-            .then((count) => setUnreadCount(count))
-            .catch(() => {});
-        return () => controller.abort();
+        const fetchCount = () => {
+            getUnreadNotificationCount(controller.signal)
+                .then((count) => setUnreadCount(count))
+                .catch(() => {});
+        };
+        fetchCount();
+        const timer = window.setInterval(fetchCount, 30000);
+        const onFocus = () => fetchCount();
+        window.addEventListener('focus', onFocus);
+        return () => {
+            controller.abort();
+            window.clearInterval(timer);
+            window.removeEventListener('focus', onFocus);
+        };
     }, []);
 
     const loadNotifications = async () => {

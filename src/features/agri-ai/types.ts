@@ -13,7 +13,8 @@ export interface AiMessage {
     role: 'USER' | 'ASSISTANT' | 'SYSTEM' | 'user' | 'assistant';
     content: string;
     citations?: AiCitation[];
-    status?: 'ANSWERED' | 'INSUFFICIENT_EVIDENCE' | string;
+    sources?: AiCitation[];
+    status?: 'ANSWERED' | 'INSUFFICIENT_EVIDENCE' | 'DEGRADED' | string;
     disclaimer?: string | null;
     createdAt: string;
 }

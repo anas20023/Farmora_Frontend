@@ -289,23 +289,30 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                                         >
                                             <div className="whitespace-pre-wrap">{msg.content}</div>
                                             {!isUser &&
-                                                Array.isArray(msg.citations) &&
-                                                msg.citations.length > 0 && (
-                                                    <div className="mt-2 pt-2 border-t border-border/60 space-y-1">
-                                                        <div className="text-[10px] font-semibold text-muted flex items-center gap-1">
-                                                            <BookOpen className="size-3" />
-                                                            Sources
-                                                        </div>
-                                                        {msg.citations.map((c, idx) => (
-                                                            <div
-                                                                key={c.id ?? idx}
-                                                                className="text-[11px] text-accent"
-                                                            >
-                                                                {c.title || c.documentId || `Source ${idx + 1}`}
+                                                (() => {
+                                                    const srcList = Array.isArray(msg.sources)
+                                                        ? msg.sources
+                                                        : Array.isArray(msg.citations)
+                                                          ? msg.citations
+                                                          : [];
+                                                    if (srcList.length === 0) return null;
+                                                    return (
+                                                        <div className="mt-2 pt-2 border-t border-border/60 space-y-1">
+                                                            <div className="text-[10px] font-semibold text-muted flex items-center gap-1">
+                                                                <BookOpen className="size-3" />
+                                                                Sources
                                                             </div>
-                                                        ))}
-                                                    </div>
-                                                )}
+                                                            {srcList.map((c, idx) => (
+                                                                <div
+                                                                    key={c.id ?? idx}
+                                                                    className="text-[11px] text-accent"
+                                                                >
+                                                                    {c.title || c.documentId || `Source ${idx + 1}`}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    );
+                                                })()}
                                             {!isUser && msg.disclaimer && (
                                                 <div className="mt-2 flex items-start gap-1 text-[10px] text-muted">
                                                     <AlertCircle className="size-3 shrink-0 mt-0.5" />

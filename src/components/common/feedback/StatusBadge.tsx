@@ -71,7 +71,7 @@ function formatFallbackLabel(status: string): string {
 }
 
 export interface StatusBadgeProps {
-    status: string;
+    status?: string | null;
     label?: string;
     tone?: StatusTone;
     size?: 'sm' | 'md' | 'lg';
@@ -85,7 +85,7 @@ export function StatusBadge({
     size = 'sm',
     className,
 }: StatusBadgeProps) {
-    const normalized = status.toUpperCase();
+    const normalized = String(status ?? 'UNKNOWN').toUpperCase();
     const mapped = STATUS_MAP[normalized];
     const resolvedTone = tone ?? mapped?.tone ?? 'default';
     const resolvedLabel = label ?? mapped?.label ?? formatFallbackLabel(normalized);

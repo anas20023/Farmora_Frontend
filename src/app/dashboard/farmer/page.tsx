@@ -1,254 +1,234 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import { Activity, CheckCircle2, ChevronRight, Cpu, Droplet, Radio, Sun, Thermometer, Tractor, TrendingUp } from "lucide-react";
-import toast from "react-hot-toast";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+    ArrowUpRight,
+    Bot,
+    Loader2,
+    Package,
+    Sprout,
+    Tractor,
+} from 'lucide-react';
+import { getFarmerAnalytics, type AnalyticsReport } from '@/features/analytics';
+import { getFarmerRecommendations, type FarmerRecommendationItem } from '@/features/agri-ai';
+import { getMyFarms } from '@/features/farms-plots/api';
+import type { FarmRecord } from '@/features/farms-plots/types';
+import { getOrders } from '@/features/orders-fulfillment/api';
+import type { OrderListRecord } from '@/features/orders-fulfillment/types';
+import { formatBdtMinor } from '@/lib/api/contracts';
 
 export default function FarmerDashboardPage() {
-  const [selectedPlot, setSelectedPlot] = useState("Plot B-4");
+    const [analytics, setAnalytics] = useState<AnalyticsReport | null>(null);
+    const [farms, setFarms] = useState<FarmRecord[]>([]);
+    const [orders, setOrders] = useState<OrderListRecord[]>([]);
+    const [recs, setRecs] = useState<FarmerRecommendationItem[]>([]);
+    const [loading, setLoading] = useState(true);
 
-  const plots = [
-    {
-      id: "Plot B-4",
-      crop: "Organic Tomatoes",
-      location: "Bogura Valley",
-      moisture: "61%",
-      ec: "1.4 mS/cm",
-      temp: "24.6°C",
-      stage: "Fruiting (Week 7)",
-      harvestIn: "6 days",
-      escrowOrders: "142 kg reserved",
-      image: "/crops/tomatoes.jpg",
-    },
-    {
-      id: "Plot A-1",
-      crop: "Winter Shonagachi Rice",
-      location: "Barind Tech Plot",
-      moisture: "14%",
-      ec: "0.8 mS/cm",
-      temp: "26.1°C",
-      stage: "Grain Fill",
-      harvestIn: "14 days",
-      escrowOrders: "400 kg reserved",
-      image: "/crops/rice.jpg",
-    },
-    {
-      id: "Plot S-9",
-      crop: "Crisp Bell Peppers",
-      location: "Sonargaon Heritage",
-      moisture: "58%",
-      ec: "1.2 mS/cm",
-      temp: "23.8°C",
-      stage: "Flowering",
-      harvestIn: "18 days",
-      escrowOrders: "85 kg reserved",
-      image: "/crops/bell-peppers.jpg",
-    },
-  ];
+    useEffect(() => {
+        const controller = new AbortController();
+        async function load() {
+            setLoading(true);
+            try {
+                const [aRes, fRes, oRes, rRes] = await Promise.allSettled([
+                    getFarmerAnalytics({ groupBy: 'day' }, controller.signal),
+                    getMyFarms(controller.signal),
+                    getOrders({ limit: 5 }, controller.signal),
+                    getFarmerRecommendations({ limit: 4, explain: true }, controller.signal),
+                ]);
+                if (aRes.status === 'fulfilled') setAnalytics(aRes.value);
+                if (fRes.status === 'fulfilled') setFarms(fRes.value);
+                if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
+                if (rRes.status === 'fulfilled') setRecs(rRes.value.items);
+            } finally {
+                setLoading(false);
+            }
+        }
+        load();
+        return () => controller.abort();
+    }, []);
 
-  const current = plots.find((p) => p.id === selectedPlot) || plots[0];
+    const summary = (analytics?.summary ?? analytics ?? {}) as Record<string, any>;
 
-  const handleHarvestReady = () => {
-    toast.success(`Harvest notification dispatched to registered buyers for ${current.crop}! Escrow cold-chain transit initiated.`, {
-      style: {
-        borderRadius: "4px",
-        background: "#0c7866",
-        color: "#ffffff",
-        fontSize: "13px",
-      },
-    });
-  };
-
-  return (
-    <div data-ui="true" className="space-y-8">
-      {/* Title Row */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-6">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
-            Farmer Production Console
-          </h1>
-          <p className="text-sm text-muted">
-            Telemetry node telemetry, active crop stages, and buyer pre-order allocations
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleHarvestReady}
-          className="rounded bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:opacity-90"
-        >
-          Signal Harvest Readiness
-        </button>
-      </div>
-
-      {/* KPI Container (measured typography, not tiles) */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded bg-surface p-6 border border-border">
-        <div>
-          <div className="text-xs font-medium text-muted">Monitored Plots</div>
-          <div className="mt-1 font-display text-2xl font-bold text-foreground">
-            3 Active
-          </div>
-          <div className="text-xs text-accent mt-0.5">All sensors live</div>
-        </div>
-
-        <div>
-          <div className="text-xs font-medium text-muted">Soil Moisture (Average)</div>
-          <div className="mt-1 font-display text-2xl font-bold text-foreground">
-            61.4%
-          </div>
-          <div className="text-xs text-muted mt-0.5">Optimal VWC range</div>
-        </div>
-
-        <div>
-          <div className="text-xs font-medium text-muted">Escrowed Pre-Orders</div>
-          <div className="mt-1 font-display text-2xl font-bold text-foreground">
-            ৳148,500
-          </div>
-          <div className="text-xs text-accent mt-0.5">+18% vs last cycle</div>
-        </div>
-
-        <div>
-          <div className="text-xs font-medium text-muted">Next Harvest Window</div>
-          <div className="mt-1 font-display text-2xl font-bold text-foreground">
-            6 Days
-          </div>
-          <div className="text-xs text-muted mt-0.5">Plot B-4 (Tomatoes)</div>
-        </div>
-      </div>
-
-      {/* Main Grid: Telemetry Details & Crop Selector + Rail */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Main Column (8 cols) */}
-        <div className="space-y-6 lg:col-span-8">
-          {/* Plot Switcher */}
-          <div className="flex items-center gap-2">
-            {plots.map((plot) => (
-              <button
-                key={plot.id}
-                type="button"
-                onClick={() => setSelectedPlot(plot.id)}
-                className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
-                  selectedPlot === plot.id
-                    ? "bg-foreground text-background"
-                    : "bg-surface text-muted hover:text-foreground border border-border"
-                }`}
-              >
-                {plot.id}: {plot.crop}
-              </button>
-            ))}
-          </div>
-
-          {/* Active Plot Telemetry Card */}
-          <div className="rounded bg-surface p-6 text-foreground border border-border">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6">
-              <div className="flex items-center gap-3">
-                <div className="relative size-12 shrink-0 overflow-hidden rounded bg-muted/20">
-                  <Image src={current.image} alt={current.crop} fill className="object-cover" />
-                </div>
+    return (
+        <div data-ui="true" className="space-y-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border">
                 <div>
-                  <h3 className="font-display text-xl font-bold">{current.crop}</h3>
-                  <p className="text-xs text-muted">{current.location} · {current.stage}</p>
+                    <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
+                        Farmer Production Console
+                    </h1>
+                    <p className="text-sm text-muted">
+                        Manage your verified farms, crop cycles, listings, and incoming buyer orders
+                    </p>
                 </div>
-              </div>
 
-              <div className="text-right">
-                <div className="text-xs font-medium text-muted">Pre-Order Reservation</div>
-                <div className="font-display text-lg font-bold text-accent">{current.escrowOrders}</div>
-              </div>
+                <div className="flex flex-wrap gap-2">
+                    <Link
+                        href="/dashboard/farmer/agri-ai"
+                        className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-surface-secondary"
+                    >
+                        <Bot className="size-3.5 text-accent" />
+                        <span>AgriAI Assistant</span>
+                    </Link>
+                    <Link
+                        href="/dashboard/farmer/listings/new"
+                        className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:opacity-90"
+                    >
+                        <span>New Listing</span>
+                        <ArrowUpRight className="size-3.5" />
+                    </Link>
+                </div>
             </div>
 
-            {/* In-Soil Real-time Telemetry Metrics */}
-            <div className="mt-6 grid grid-cols-3 gap-4">
-              <div className="rounded bg-surface-secondary p-4">
-                <div className="flex items-center gap-1.5 text-xs text-muted">
-                  <Droplet className="size-3.5 text-accent" />
-                  <span>Soil Moisture</span>
+            {loading ? (
+                <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted">
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Loading farmer console...</span>
                 </div>
-                <div className="mt-1.5 font-display text-2xl font-bold text-foreground">
-                  {current.moisture}
-                </div>
-                <div className="text-[11px] text-muted mt-0.5">Target: 55-65%</div>
-              </div>
+            ) : (
+                <>
+                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded border border-border bg-surface p-6">
+                        <div>
+                            <div className="text-xs font-medium text-muted">Registered Farms</div>
+                            <div className="mt-1 font-display text-2xl font-bold text-foreground">
+                                {Number(summary.totalFarms ?? farms.length)}
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-xs font-medium text-muted">Active Listings</div>
+                            <div className="mt-1 font-display text-2xl font-bold text-foreground">
+                                {Number(summary.activeListings ?? 0)}
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-xs font-medium text-muted">Orders Received</div>
+                            <div className="mt-1 font-display text-2xl font-bold text-foreground">
+                                {Number(summary.totalOrders ?? orders.length)}
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-xs font-medium text-muted">Net Revenue</div>
+                            <div className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                                {summary.netRevenueMinor !== undefined
+                                    ? formatBdtMinor(Number(summary.netRevenueMinor))
+                                    : summary.totalRevenueMinor !== undefined
+                                      ? formatBdtMinor(Number(summary.totalRevenueMinor))
+                                      : '৳0'}
+                            </div>
+                        </div>
+                    </div>
 
-              <div className="rounded bg-surface-secondary p-4">
-                <div className="flex items-center gap-1.5 text-xs text-muted">
-                  <Activity className="size-3.5 text-accent" />
-                  <span>EC Salinity</span>
-                </div>
-                <div className="mt-1.5 font-display text-2xl font-bold text-foreground">
-                  {current.ec}
-                </div>
-                <div className="text-[11px] text-muted mt-0.5">Mineral balanced</div>
-              </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="rounded border border-border bg-surface p-5 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h2 className="font-display text-base font-bold text-foreground flex items-center gap-2">
+                                    <Tractor className="size-4 text-accent" />
+                                    <span>Your Farms</span>
+                                </h2>
+                                <Link
+                                    href="/dashboard/farmer/farms"
+                                    className="text-xs font-semibold text-accent hover:underline"
+                                >
+                                    Manage farms
+                                </Link>
+                            </div>
+                            {farms.length === 0 ? (
+                                <p className="text-xs text-muted py-4">
+                                    No farms registered yet. Add your first farm to start tracking crops.
+                                </p>
+                            ) : (
+                                <div className="divide-y divide-border/60 text-xs">
+                                    {farms.map((farm) => (
+                                        <Link
+                                            key={farm.id}
+                                            href={`/dashboard/farmer/farms/${encodeURIComponent(farm.id)}`}
+                                            className="flex items-center justify-between py-2.5 hover:bg-surface-secondary/40 px-2 rounded"
+                                        >
+                                            <div>
+                                                <div className="font-semibold text-foreground">
+                                                    {farm.name}
+                                                </div>
+                                                <div className="text-muted">
+                                                    {farm.location} · {farm.soilType}
+                                                </div>
+                                            </div>
+                                            <span className="text-accent font-medium">
+                                                {farm.verificationStatus}
+                                            </span>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
 
-              <div className="rounded bg-surface-secondary p-4">
-                <div className="flex items-center gap-1.5 text-xs text-muted">
-                  <Thermometer className="size-3.5 text-amber-600" />
-                  <span>Root Temp</span>
-                </div>
-                <div className="mt-1.5 font-display text-2xl font-bold text-foreground">
-                  {current.temp}
-                </div>
-                <div className="text-[11px] text-muted mt-0.5">Optimal growth</div>
-              </div>
-            </div>
+                        <div className="rounded border border-border bg-surface p-5 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h2 className="font-display text-base font-bold text-foreground flex items-center gap-2">
+                                    <Package className="size-4 text-accent" />
+                                    <span>Recent Incoming Orders</span>
+                                </h2>
+                                <Link
+                                    href="/dashboard/farmer/orders"
+                                    className="text-xs font-semibold text-accent hover:underline"
+                                >
+                                    View all
+                                </Link>
+                            </div>
+                            {orders.length === 0 ? (
+                                <p className="text-xs text-muted py-4">
+                                    No incoming orders yet.
+                                </p>
+                            ) : (
+                                <div className="divide-y divide-border/60 text-xs">
+                                    {orders.map((o) => (
+                                        <Link
+                                            key={o.id}
+                                            href={`/dashboard/farmer/orders/${encodeURIComponent(o.id)}`}
+                                            className="flex items-center justify-between py-2.5 hover:bg-surface-secondary/40 px-2 rounded"
+                                        >
+                                            <div>
+                                                <div className="font-semibold text-foreground">
+                                                    #{o.id.slice(0, 8)}
+                                                </div>
+                                                <div className="text-muted">
+                                                    {o.customerName || 'Buyer'} · {o.status}
+                                                </div>
+                                            </div>
+                                            <div className="font-semibold text-foreground">
+                                                {formatBdtMinor(o.total?.amountMinor ?? 0)}
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
-            {/* AI Crop Recommendation */}
-            <div className="mt-6 rounded bg-surface-secondary p-4 border border-rule">
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent">
-                <Cpu className="size-4" />
-                <span>AgriAI Growth Optimization</span>
-              </div>
-              <p className="mt-2 text-xs text-muted leading-relaxed">
-                Soil volumetric water content is steady. Sugar Brix synthesis indicates peak flavor maturity in 6 days. Maintain current drip irrigation cadence of 2.4L/bed at dawn.
-              </p>
-            </div>
-          </div>
+                    {recs.length > 0 && (
+                        <div className="rounded border border-border bg-surface p-5 space-y-3">
+                            <h2 className="font-display text-base font-bold text-foreground flex items-center gap-2">
+                                <Sprout className="size-4 text-accent" />
+                                <span>AgriAI Planning Recommendations</span>
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                {recs.map((rec, i) => (
+                                    <div
+                                        key={rec.id ?? i}
+                                        className="rounded border border-border/60 bg-surface-secondary/30 p-3 space-y-1"
+                                    >
+                                        {rec.title && (
+                                            <div className="font-semibold text-foreground">
+                                                {rec.title}
+                                            </div>
+                                        )}
+                                        <p className="text-muted">{rec.recommendation}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </>
+            )}
         </div>
-
-        {/* Rail Column (4 cols) */}
-        <div className="space-y-6 lg:col-span-4">
-          <div className="rounded bg-surface p-5 text-foreground border border-border">
-            <h4 className="font-display text-base font-bold text-foreground pb-3">
-              Incoming Batch Orders
-            </h4>
-
-            <div className="mt-4 space-y-3 text-xs">
-              <div className="rounded bg-surface-secondary p-3">
-                <div className="flex justify-between font-semibold text-foreground">
-                  <span>Agrifood Logistics Dhaka</span>
-                  <span className="text-accent">৳52,000</span>
-                </div>
-                <div className="mt-1 text-muted">800 kg · Winter Rice · Escrow Locked</div>
-                <div className="mt-2 text-[11px] text-muted">Delivery Target: Nov 12</div>
-              </div>
-
-              <div className="rounded bg-surface-secondary p-3">
-                <div className="flex justify-between font-semibold text-foreground">
-                  <span>Green Basket Retail</span>
-                  <span className="text-accent">৳18,200</span>
-                </div>
-                <div className="mt-1 text-muted">280 kg · Organic Tomatoes · Escrow Locked</div>
-                <div className="mt-2 text-[11px] text-muted">Delivery Target: Nov 04</div>
-              </div>
-
-              <div className="rounded bg-surface-secondary p-3">
-                <div className="flex justify-between font-semibold text-foreground">
-                  <span>Bengal Fresh Wholesale</span>
-                  <span className="text-accent">৳22,000</span>
-                </div>
-                <div className="mt-1 text-muted">200 kg · Bell Peppers · Escrow Locked</div>
-                <div className="mt-2 text-[11px] text-muted">Delivery Target: Nov 16</div>
-              </div>
-            </div>
-
-            <div className="mt-4 pt-3 text-center">
-              <span className="text-xs text-muted">Escrow funds released 2h post delivery receipt</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+    );
 }

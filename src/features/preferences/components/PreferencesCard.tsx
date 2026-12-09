@@ -13,11 +13,18 @@ import {
 const CROP_CATEGORIES = [
     'CEREAL',
     'PULSE',
-    'VEGETABLE',
-    'FRUIT',
     'OILSEED',
-    'SPICE',
     'TUBER',
+    'FIBER',
+    'SUGAR_CROP',
+    'VEGETABLE',
+    'LEAFY_VEGETABLE',
+    'FRUIT',
+    'SPICE',
+    'BEVERAGE',
+    'INDUSTRIAL',
+    'COMMERCIAL',
+    'OTHER',
 ];
 
 const DIVISIONS = [

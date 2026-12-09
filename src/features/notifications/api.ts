@@ -32,13 +32,19 @@ export async function listNotifications(
     );
 
     const payload = unwrap<any>(raw);
-    const items: NotificationItem[] = Array.isArray(payload)
+    const rawItems: any[] = Array.isArray(payload)
         ? payload
         : Array.isArray(payload?.items)
           ? payload.items
           : Array.isArray(payload?.notifications)
             ? payload.notifications
             : [];
+
+    const items: NotificationItem[] = rawItems.map((n) => ({
+        ...n,
+        isRead: Boolean(n.isRead ?? n.readAt),
+        message: n.message ?? n.body ?? null,
+    }));
 
     const unreadCount = Number(
         payload?.unreadCount ??

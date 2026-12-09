@@ -175,7 +175,9 @@ export default function AdminAiKnowledgePage() {
                             <BookOpen className="size-4 text-accent" />
                             <span>Knowledge Documents ({docs.length})</span>
                         </div>
-                        {docs.map((doc) => (
+                        {docs.map((doc) => {
+                            const docStatus = doc.approvalStatus ?? doc.status ?? 'PENDING';
+                            return (
                             <div
                                 key={doc.id}
                                 className="rounded border border-border bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
@@ -185,11 +187,11 @@ export default function AdminAiKnowledgePage() {
                                         {doc.title}
                                     </div>
                                     <div className="text-muted mt-0.5">
-                                        Scope: {doc.scope} · Status: {doc.status}
+                                        Scope: {doc.scope} · Status: {docStatus}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    {doc.status !== 'APPROVED' && (
+                                    {docStatus !== 'APPROVED' && (
                                         <button
                                             type="button"
                                             onClick={() => handleModerate(doc.id, 'APPROVE')}
@@ -199,7 +201,7 @@ export default function AdminAiKnowledgePage() {
                                             <span>Approve</span>
                                         </button>
                                     )}
-                                    {doc.status === 'APPROVED' && (
+                                    {docStatus === 'APPROVED' && (
                                         <button
                                             type="button"
                                             onClick={() => handleModerate(doc.id, 'REVOKE')}
@@ -211,7 +213,8 @@ export default function AdminAiKnowledgePage() {
                                     )}
                                 </div>
                             </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </>
             )}
