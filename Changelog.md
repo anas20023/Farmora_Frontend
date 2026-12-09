@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Feature 11 — Analytics & Sustainability (`FR-48`, `FR-49`, `FR-50`, `FR-51`):**
+  - Added BFF analytics & SDG indicators module (`src/features/analytics-sustainability/`) with `DateRangeFilter`, `MetricCard` (distinguishing `No data` from `0`), `AccessibleDataTable`, `BarChartCard` (with chart/table view toggle), `FarmerAnalyticsClient`, `CustomerAnalyticsClient`, `AdminAnalyticsClient`, and `SustainabilityAnalyticsClient` (`MEASURED`/`PROXY`/`UNAVAILABLE` labels, unit-separated tables, and confirmed yield history without synthetic predictions).
+  - Added `/dashboard/farmer/analytics`, `/dashboard/buyer/analytics`, `/dashboard/admin/analytics`, and `/dashboard/admin/sustainability` routes and updated `dashboardConfigs` and `DashboardSidebar`.
 - **Feature 09 — In-App Notifications (`FR-55`, `FR-57`):**
   - Added BFF notifications module (`src/features/notifications/`) with `useNotificationUnreadCount` (30-second REST polling paused on hidden tabs, refetch on window focus, abort on `401`/unmount, and cross-mutation refresh event bus), `NotificationBell` popover, and `NotificationsClient` paginated inbox with `All`/`Unread Only` filters and `Mark read` / `Mark All Read` controls.
   - Added role-authorized notification link resolution (`resolveNotificationHref`) across buyer, farmer, and admin targets.
