@@ -29,6 +29,7 @@ import {
     ReasonConfirmModal,
 } from '@/features/administration';
 import { OrderDeliveryTrackingCard } from '@/features/delivery';
+import { dispatchNotificationsRefresh } from '@/features/notifications';
 import { OrderPaymentReceiptCard } from '@/features/payments-commission';
 import {
     ReviewForm,
@@ -87,6 +88,7 @@ export function OrderDetailClient({
         try {
             const updated = await acceptOrder(order.id);
             setData(updated);
+            dispatchNotificationsRefresh();
             toast.success('Order accepted and confirmed.');
         } catch (err) {
             toast.error(
@@ -103,6 +105,7 @@ export function OrderDetailClient({
         try {
             const updated = await updateOrderStatus(order.id, targetStatus);
             setData(updated);
+            dispatchNotificationsRefresh();
             toast.success(`Order status updated to ${targetStatus}.`);
         } catch (err) {
             toast.error(
@@ -140,6 +143,7 @@ export function OrderDetailClient({
                 );
             }
             setData(updated);
+            dispatchNotificationsRefresh();
             setReasonModal(null);
         } catch (err) {
             toast.error(

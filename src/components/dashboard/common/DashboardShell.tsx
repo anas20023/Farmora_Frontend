@@ -16,7 +16,7 @@ export default async function DashboardShell({ children }: DashboardShellProps) 
   const role = session?.user.role?.toLowerCase() as DashboardRole | undefined;
   const config = role ? dashboardConfigs[role] : undefined;
 
-  if (!config) return null;
+  if (!config || !role) return null;
   return (
     <div data-ui="true" className="flex min-h-svh bg-background text-foreground">
       <DashboardSidebar config={config} />
@@ -26,6 +26,7 @@ export default async function DashboardShell({ children }: DashboardShellProps) 
             <p className="text-sm font-semibold">{config.label} Dashboard</p>
           </div>
           <DashboardHeaderActions
+            viewerRole={role}
             userName={session?.user.name}
             userImage={session?.user.image}
           />

@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Feature 09 — In-App Notifications (`FR-55`, `FR-57`):**
+  - Added BFF notifications module (`src/features/notifications/`) with `useNotificationUnreadCount` (30-second REST polling paused on hidden tabs, refetch on window focus, abort on `401`/unmount, and cross-mutation refresh event bus), `NotificationBell` popover, and `NotificationsClient` paginated inbox with `All`/`Unread Only` filters and `Mark read` / `Mark All Read` controls.
+  - Added role-authorized notification link resolution (`resolveNotificationHref`) across buyer, farmer, and admin targets.
+  - Integrated `NotificationBell` into `DashboardHeaderActions` / `DashboardShell`, added `/dashboard/buyer/notifications`, `/dashboard/farmer/notifications`, and `/dashboard/admin/notifications` routes, updated `dashboardConfigs` and `DashboardSidebar`, and triggered notification refreshes after order lifecycle mutations.
 - **Features 07 & 08 — Payments, Commission, Delivery & Pre-Order Oversight (`FR-58`, `FR-59`, `FR-60`, `FR-61`, `FR-62`, `FR-63`):**
   - Added BFF payments & commission module (`src/features/payments-commission/`) with `OrderPaymentReceiptCard` (`GET /orders/:id/payment`), `FarmerRevenueClient` (`/dashboard/farmer/revenue`), and `AdminCommissionSettingsClient` (`/dashboard/admin/settings` via `GET/PATCH /admin/settings/commission`, basis-point validator, and SRS ৳50,000 preview).
   - Added BFF delivery & address module (`src/features/delivery/`) with `CustomerAddressesClient` (`/dashboard/buyer/addresses` CRUD via `/addresses`), `OrderDeliveryTrackingCard` (`GET /orders/:id/delivery`), and `AdminDeliveriesClient` (`/dashboard/admin/deliveries` partner registry & assignment/dispatch actions).
