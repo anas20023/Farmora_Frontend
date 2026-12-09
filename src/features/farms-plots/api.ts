@@ -409,3 +409,31 @@ export async function uploadMedia(
         purpose,
     };
 }
+
+export async function deleteFarmerFarm(farmId: string): Promise<void> {
+    await bffRequest(`/farmer/farms/${encodeURIComponent(farmId)}`, {
+        method: 'DELETE',
+    });
+}
+
+export async function deleteFarmerPlot(plotId: string): Promise<void> {
+    await bffRequest(`/farmer/plots/${encodeURIComponent(plotId)}`, {
+        method: 'DELETE',
+    });
+}
+
+export async function getMediaUploadAuth(
+    signal?: AbortSignal,
+): Promise<Record<string, any>> {
+    const raw = await bffRequest<ApiResponse<Record<string, any>> | Record<string, any>>(
+        '/media/auth',
+        { method: 'GET', signal },
+    );
+    return unwrap(raw);
+}
+
+export async function deleteMediaFile(fileId: string): Promise<void> {
+    await bffRequest(`/media/${encodeURIComponent(fileId)}`, {
+        method: 'DELETE',
+    });
+}

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { getVerifiedFarmsDirectoryData } from "@/lib/verified-farms-directory-data";
 import VerifiedFarmsClient from "@/components/verified-farms/VerifiedFarmsClient";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Verified Farms | Farmora · Bangladesh Agricultural Network",
   description:
-    "Discover trusted farmers and explore verified agricultural farms across Bangladesh. Direct from field to wholesale market with audited transparency, soil certification, and IoT telemetry.",
+    "Discover trusted farmers and explore verified agricultural farms across Bangladesh. Direct from field to wholesale market with admin verification and transparent crop lifecycle tracking.",
 };
 
 /**

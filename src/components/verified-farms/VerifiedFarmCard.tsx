@@ -143,24 +143,30 @@ export default function VerifiedFarmCard({
             </div>
 
             {/* Quick Contact Icons */}
-            <div className="flex items-center gap-1 shrink-0">
-              <a
-                href={`tel:${farm.farmer.phone}`}
-                aria-label={`Call ${farm.farmer.farmerName}`}
-                title={`Call ${farm.farmer.phone}`}
-                className="flex size-7 items-center justify-center rounded border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
-              >
-                <Phone className="size-3.5" />
-              </a>
-              <a
-                href={`mailto:${farm.farmer.email}`}
-                aria-label={`Email ${farm.farmer.farmerName}`}
-                title={`Email ${farm.farmer.email}`}
-                className="flex size-7 items-center justify-center rounded border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
-              >
-                <Mail className="size-3.5" />
-              </a>
-            </div>
+            {(farm.farmer.phone || farm.farmer.email) && (
+              <div className="flex items-center gap-1 shrink-0">
+                {farm.farmer.phone && (
+                  <a
+                    href={`tel:${farm.farmer.phone}`}
+                    aria-label={`Call ${farm.farmer.farmerName}`}
+                    title={`Call ${farm.farmer.phone}`}
+                    className="flex size-7 items-center justify-center rounded border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <Phone className="size-3.5" />
+                  </a>
+                )}
+                {farm.farmer.email && (
+                  <a
+                    href={`mailto:${farm.farmer.email}`}
+                    aria-label={`Email ${farm.farmer.farmerName}`}
+                    title={`Email ${farm.farmer.email}`}
+                    className="flex size-7 items-center justify-center rounded border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <Mail className="size-3.5" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Farmer Short Bio */}

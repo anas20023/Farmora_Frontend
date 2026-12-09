@@ -274,3 +274,194 @@ export async function getAdminAuditEvents(
     });
     return normalizePaginated(raw, params?.page ?? 1, params?.limit ?? 25);
 }
+
+export async function appendDisputeMessage(
+    disputeId: string,
+    message: string,
+): Promise<unknown> {
+    const raw = await bffRequest<ApiResponse<unknown> | unknown>(
+        `/disputes/${encodeURIComponent(disputeId)}/messages`,
+        {
+            method: 'POST',
+            body: JSON.stringify({ message }),
+        },
+    );
+    return unwrap(raw);
+}
+
+export async function getAdminAiMetrics(
+    params?: { from?: string; to?: string },
+    signal?: AbortSignal,
+): Promise<Record<string, any>> {
+    const qs = new URLSearchParams();
+    if (params?.from) qs.set('from', params.from);
+    if (params?.to) qs.set('to', params.to);
+    const query = qs.toString();
+    const raw = await bffRequest<ApiResponse<Record<string, any>> | Record<string, any>>(
+        `/admin/ai/metrics${query ? `?${query}` : ''}`,
+        { method: 'GET', signal },
+    );
+    return unwrap(raw);
+}
+
+export interface AdminKnowledgeDoc {
+    id: string;
+    title: string;
+    sourceUrl?: string | null;
+    license?: string | null;
+    scope: 'PUBLIC' | 'FARMER' | 'CUSTOMER' | 'ADMIN' | string;
+    status: 'PENDING' | 'APPROVED' | 'REVOKED' | 'FAILED' | string;
+    content?: string;
+    createdAt: string;
+    updatedAt?: string;
+}
+
+export async function listAdminKnowledge(
+    params?: { status?: string; scope?: string; page?: number; limit?: number },
+    signal?: AbortSignal,
+): Promise<Paginated<AdminKnowledgeDoc>> {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.scope) qs.set('scope', params.scope);
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const query = qs.toString();
+    const raw = await bffRequest<
+        Paginated<AdminKnowledgeDoc> | ApiResponse<AdminKnowledgeDoc[]> | AdminKnowledgeDoc[]
+    >(`/admin/knowledge${query ? `?${query}` : ''}`, { method: 'GET', signal });
+    return normalizePaginated(raw, params?.page ?? 1, params?.limit ?? 20);
+}
+
+export async function createAdminKnowledge(payload: {
+    title: string;
+    sourceUrl?: string | null;
+    license?: string | null;
+    scope?: 'PUBLIC' | 'FARMER' | 'CUSTOMER' | 'ADMIN';
+    content: string;
+}): Promise<AdminKnowledgeDoc> {
+    const raw = await bffRequest<ApiResponse<AdminKnowledgeDoc> | AdminKnowledgeDoc>(
+        '/admin/knowledge',
+        {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        },
+    );
+    return unwrap(raw);
+}
+
+export async function approveAdminKnowledge(
+    id: string,
+    payload: { action: 'APPROVE' | 'REVOKE'; reason?: string },
+): Promise<AdminKnowledgeDoc> {
+    const raw = await bffRequest<ApiResponse<AdminKnowledgeDoc> | AdminKnowledgeDoc>(
+        `/admin/knowledge/${encodeURIComponent(id)}/approve`,
+        {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        },
+    );
+    return unwrap(raw);
+}
+
+export interface CommissionSettings {
+    rateBps: number;
+    deliveryFeeMinor: number;
+    reason?: string | null;
+    updatedAt?: string;
+}
+
+export async function getCommissionSettings(
+    signal?: AbortSignal,
+): Promise<CommissionSettings> {
+    const raw = await bffRequest<ApiResponse<CommissionSettings> | CommissionSettings>(
+        '/admin/settings/commission',
+        { method: 'GET', signal },
+    );
+    return unwrap(raw);
+}
+
+export async function updateCommissionSettings(payload: {
+    rateBps?: number;
+    deliveryFeeMinor?: number;
+    reason?: string;
+}): Promise<CommissionSettings> {
+    const raw = await bffRequest<ApiResponse<CommissionSettings> | CommissionSettings>(
+        '/admin/settings/commission',
+        {
+            method: 'PATCH',
+            body: JSON.stringify(payload),
+        },
+    );
+    return unwrap(raw);
+}
+
+export interface AdminDeliveryRecord {
+    id: string;
+    orderId: string;
+    status: string;
+    partnerName?: string | null;
+    partnerContact?: string | null;
+    trackingNumber?: string | null;
+    deliveryNote?: string | null;
+    updatedAt?: string;
+    createdAt?: string;
+    order?: {
+        id: string;
+        orderNumber?: string;
+        status?: string;
+    };
+}
+
+export async function listAdminDeliveries(
+    params?: { status?: string; trackingNumber?: string; page?: number; limit?: number },
+    signal?: AbortSignal,
+): Promise<Paginated<AdminDeliveryRecord>> {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.trackingNumber) qs.set('trackingNumber', params.trackingNumber);
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const query = qs.toString();
+    const raw = await bffRequest<
+        Paginated<AdminDeliveryRecord> | ApiResponse<AdminDeliveryRecord[]> | AdminDeliveryRecord[]
+    >(`/admin/deliveries${query ? `?${query}` : ''}`, { method: 'GET', signal });
+    return normalizePaginated(raw, params?.page ?? 1, params?.limit ?? 20);
+}
+
+export async function assignAdminDelivery(
+    id: string,
+    payload: {
+        partnerName: string;
+        partnerContact?: string;
+        trackingNumber: string;
+        deliveryNote?: string;
+    },
+): Promise<AdminDeliveryRecord> {
+    const raw = await bffRequest<ApiResponse<AdminDeliveryRecord> | AdminDeliveryRecord>(
+        `/admin/deliveries/${encodeURIComponent(id)}/assign`,
+        {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        },
+    );
+    return unwrap(raw);
+}
+
+export async function updateAdminDeliveryStatus(
+    id: string,
+    payload: {
+        targetStatus: string;
+        trackingNumber?: string;
+        deliveryNote?: string;
+        reason?: string;
+    },
+): Promise<AdminDeliveryRecord> {
+    const raw = await bffRequest<ApiResponse<AdminDeliveryRecord> | AdminDeliveryRecord>(
+        `/admin/deliveries/${encodeURIComponent(id)}/status`,
+        {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        },
+    );
+    return unwrap(raw);
+}

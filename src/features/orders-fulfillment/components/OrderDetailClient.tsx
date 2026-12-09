@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Card } from '@heroui/react';
 import {
@@ -36,7 +36,9 @@ import {
 } from '@/features/reviews';
 import {
     acceptOrder,
+    getOrderDelivery,
     getOrderDetail,
+    getOrderPaymentBreakdown,
     rejectOrder,
     requestOrderCancellation,
     resolveOrderCancellation,
@@ -65,6 +67,19 @@ export function OrderDetailClient({
         null,
     );
     const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
+    const [deliveryInfo, setDeliveryInfo] = useState<Record<string, any> | null>(null);
+    const [paymentInfo, setPaymentInfo] = useState<Record<string, any> | null>(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        getOrderDelivery(orderId, controller.signal)
+            .then((d) => setDeliveryInfo(d))
+            .catch(() => {});
+        getOrderPaymentBreakdown(orderId, controller.signal)
+            .then((p) => setPaymentInfo(p))
+            .catch(() => {});
+        return () => controller.abort();
+    }, [orderId]);
     const [reasonModal, setReasonModal] = useState<
         | { kind: 'reject' }
         | { kind: 'cancel' }
@@ -779,6 +794,66 @@ export function OrderDetailClient({
                 onClose={() => setIsDisputeModalOpen(false)}
                 onCreated={() => refetch()}
             />
+
+            {(deliveryInfo || paymentInfo) && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {deliveryInfo && (
+                        <Card variant="default" className="border border-border bg-surface">
+                            <Card.Header className="px-5 pt-4 pb-2">
+                                <Card.Title className="text-sm font-semibold text-foreground flex items-center gap-2">
+                                    <Truck className="size-4 text-accent" />
+                                    Delivery Tracking
+                                </Card.Title>
+                            </Card.Header>
+                            <Card.Content className="px-5 pb-4 text-xs space-y-1.5 text-muted">
+                                <div>
+                                    Status:{' '}
+                                    <strong className="text-foreground">
+                                        {String(deliveryInfo.status ?? 'PENDING')}
+                                    </strong>
+                                </div>
+                                {deliveryInfo.partnerName && (
+                                    <div>
+                                        Partner:{' '}
+                                        <strong className="text-foreground">
+                                            {String(deliveryInfo.partnerName)}
+                                        </strong>
+                                    </div>
+                                )}
+                                {deliveryInfo.trackingNumber && (
+                                    <div>
+                                        Tracking #:{' '}
+                                        <strong className="font-mono text-foreground">
+                                            {String(deliveryInfo.trackingNumber)}
+                                        </strong>
+                                    </div>
+                                )}
+                            </Card.Content>
+                        </Card>
+                    )}
+
+                    {paymentInfo && (
+                        <Card variant="default" className="border border-border bg-surface">
+                            <Card.Header className="px-5 pt-4 pb-2">
+                                <Card.Title className="text-sm font-semibold text-foreground">
+                                    Payment &amp; Commission Breakdown
+                                </Card.Title>
+                            </Card.Header>
+                            <Card.Content className="px-5 pb-4 text-xs space-y-1.5 text-muted">
+                                {Object.entries(paymentInfo)
+                                    .filter(([, v]) => typeof v !== 'object')
+                                    .slice(0, 8)
+                                    .map(([k, v]) => (
+                                        <div key={k} className="flex justify-between">
+                                            <span>{k}</span>
+                                            <strong className="text-foreground">{String(v)}</strong>
+                                        </div>
+                                    ))}
+                            </Card.Content>
+                        </Card>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

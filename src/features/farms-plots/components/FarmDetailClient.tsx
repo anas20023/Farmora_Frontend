@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { Button, Card } from '@heroui/react';
 import {
     ArrowLeft,
@@ -12,6 +13,7 @@ import {
     Plus,
     ShieldCheck,
     Sprout,
+    Trash2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
@@ -22,6 +24,7 @@ import {
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
 import {
+    deleteFarmerFarm,
     getFarmPlots,
     getMyFarm,
     submitFarmVerification,
@@ -36,10 +39,27 @@ interface FarmDetailClientProps {
 }
 
 export function FarmDetailClient({ farmId }: FarmDetailClientProps) {
+    const router = useRouter();
     const [isEditingFarm, setIsEditingFarm] = useState(false);
     const [isAddingPlot, setIsAddingPlot] = useState(false);
     const [isSubmittingVerification, setIsSubmittingVerification] =
         useState(false);
+    const [isDeletingFarm, setIsDeletingFarm] = useState(false);
+
+    const handleDeleteFarm = async () => {
+        if (!window.confirm('Delete this farm? This action cannot be undone.')) {
+            return;
+        }
+        setIsDeletingFarm(true);
+        try {
+            await deleteFarmerFarm(farmId);
+            toast.success('Farm deleted');
+            router.push('/dashboard/farmer/farms');
+        } catch (err: any) {
+            toast.error(err?.message || 'Failed to delete farm');
+            setIsDeletingFarm(false);
+        }
+    };
 
     const fetchFarm = useCallback(
         (signal: AbortSignal) => getMyFarm(farmId, signal),
@@ -169,6 +189,17 @@ export function FarmDetailClient({ farmId }: FarmDetailClientProps) {
                             </span>
                         </Button>
                     ) : null}
+
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        isDisabled={isDeletingFarm}
+                        onPress={handleDeleteFarm}
+                        className="text-danger border-danger/30 hover:bg-danger/10 gap-1.5"
+                    >
+                        <Trash2 className="size-3.5" />
+                        <span>{isDeletingFarm ? 'Deleting…' : 'Delete Farm'}</span>
+                    </Button>
                 </div>
             </div>
 

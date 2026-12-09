@@ -229,35 +229,41 @@ export default function FarmDetailsModal({
                   </div>
 
                   {/* Direct Contact Action Group */}
-                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
-                    <a
-                      href={`tel:${farm.farmer.phone}`}
-                      className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent hover:text-accent cursor-pointer"
-                    >
-                      <Phone className="size-3.5" />
-                      <span>{farm.farmer.phone}</span>
-                    </a>
+                  {(farm.farmer.phone || farm.farmer.email || farm.farmer.whatsapp) && (
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                      {farm.farmer.phone && (
+                        <a
+                          href={`tel:${farm.farmer.phone}`}
+                          className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent hover:text-accent cursor-pointer"
+                        >
+                          <Phone className="size-3.5" />
+                          <span>{farm.farmer.phone}</span>
+                        </a>
+                      )}
 
-                    <a
-                      href={`mailto:${farm.farmer.email}`}
-                      className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent hover:text-accent cursor-pointer"
-                    >
-                      <Mail className="size-3.5" />
-                      <span>Email</span>
-                    </a>
+                      {farm.farmer.email && (
+                        <a
+                          href={`mailto:${farm.farmer.email}`}
+                          className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent hover:text-accent cursor-pointer"
+                        >
+                          <Mail className="size-3.5" />
+                          <span>Email</span>
+                        </a>
+                      )}
 
-                    {farm.farmer.whatsapp && (
-                      <a
-                        href={`https://wa.me/${farm.farmer.whatsapp.replace(/[^0-9]/g, "")}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition-colors hover:bg-emerald-500/20"
-                      >
-                        <MessageCircle className="size-3.5" />
-                        <span>WhatsApp</span>
-                      </a>
-                    )}
-                  </div>
+                      {farm.farmer.whatsapp && (
+                        <a
+                          href={`https://wa.me/${farm.farmer.whatsapp.replace(/[^0-9]/g, "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                        >
+                          <MessageCircle className="size-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Farmer Bio */}
@@ -356,13 +362,18 @@ export default function FarmDetailsModal({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted">
-                  Showing detailed plot records for {farm.name}. All plots are GPS-tagged and soil-monitored.
+                  Showing registered plot records for {farm.name}.
                 </p>
                 <span className="text-xs font-semibold text-accent">
-                  {farm.plots.length} Active Plots
+                  {farm.plots.length > 0 ? farm.plots.length : farm.activePlotsCount} Active Plots
                 </span>
               </div>
 
+              {farm.plots.length === 0 ? (
+                <div className="rounded border border-dashed border-border bg-surface-secondary/30 p-6 text-center text-xs text-muted">
+                  This verified farm has {farm.activePlotsCount} registered plot(s). Open the full farm profile to view published listings and details.
+                </div>
+              ) : (
               <div className="space-y-3">
                 {farm.plots.map((plot) => (
                   <div
@@ -431,6 +442,7 @@ export default function FarmDetailsModal({
                   </div>
                 ))}
               </div>
+              )}
             </div>
           )}
 
@@ -509,6 +521,18 @@ export default function FarmDetailsModal({
             >
               Close
             </Button>
+
+            <Link
+              href={`/farms/${encodeURIComponent(farm.id)}`}
+              onClick={() => {
+                setActiveTab("overview");
+                onClose();
+              }}
+              className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-secondary"
+            >
+              <span>Full Farm Page</span>
+              <ArrowUpRight className="size-3" />
+            </Link>
 
             <Link
               href={marketplaceUrl}

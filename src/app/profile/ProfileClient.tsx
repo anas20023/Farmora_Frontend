@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { PreferencesCard } from "@/features/preferences/components/PreferencesCard";
 import {
   Avatar,
   Button,
@@ -732,6 +733,8 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
                 </div>
               </Card.Content>
             </Card>
+
+            <PreferencesCard />
           </div>
         )}
 

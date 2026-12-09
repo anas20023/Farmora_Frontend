@@ -1,16 +1,17 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@heroui/react';
-import { Scale, X } from 'lucide-react';
+import { Scale, Send, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import {
     LoadingSkeleton,
     RetryableError,
     StatusBadge,
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
-import { getDisputeDetail } from '@/features/administration/api';
+import { appendDisputeMessage, getDisputeDetail } from '@/features/administration/api';
 
 interface DisputeThreadModalProps {
     disputeId: string | null;
@@ -49,6 +50,24 @@ function DisputeThreadModalBody({
         [disputeId],
     );
     const { data: dispute, isLoading, error, refetch } = useBffQuery(fetcher);
+    const [replyText, setReplyText] = useState('');
+    const [sendingReply, setSendingReply] = useState(false);
+
+    const handleSendReply = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!replyText.trim() || sendingReply) return;
+        setSendingReply(true);
+        try {
+            await appendDisputeMessage(disputeId, replyText.trim());
+            setReplyText('');
+            toast.success('Reply posted to dispute');
+            refetch();
+        } catch (err: any) {
+            toast.error(err?.message || 'Failed to post reply');
+        } finally {
+            setSendingReply(false);
+        }
+    };
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -201,6 +220,31 @@ function DisputeThreadModalBody({
                                     ))}
                                 </ol>
                             </div>
+                        ) : null}
+
+                        {dispute.status !== 'RESOLVED' &&
+                        String(dispute.status) !== 'REJECTED' ? (
+                            <form
+                                onSubmit={handleSendReply}
+                                className="flex items-center gap-2 pt-2 border-t border-border/60"
+                            >
+                                <input
+                                    type="text"
+                                    value={replyText}
+                                    onChange={(e) => setReplyText(e.target.value)}
+                                    placeholder="Add a message to this dispute..."
+                                    className="flex-1 rounded border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:border-accent focus:outline-none"
+                                />
+                                <Button
+                                    type="submit"
+                                    size="sm"
+                                    isDisabled={sendingReply || !replyText.trim()}
+                                    className="bg-accent text-accent-foreground text-xs font-semibold gap-1"
+                                >
+                                    <Send className="size-3" />
+                                    <span>{sendingReply ? 'Sending...' : 'Reply'}</span>
+                                </Button>
+                            </form>
                         ) : null}
                     </div>
                 )}

@@ -243,3 +243,36 @@ export async function resolveOrderCancellation(
     );
     return normalizeOrderDetail(unwrap(raw));
 }
+
+export async function getOrderDelivery(
+    orderId: string,
+    signal?: AbortSignal,
+): Promise<Record<string, any>> {
+    const raw = await bffRequest<ApiResponse<Record<string, any>> | Record<string, any>>(
+        `/orders/${encodeURIComponent(orderId)}/delivery`,
+        { method: 'GET', signal },
+    );
+    return unwrap(raw);
+}
+
+export async function getOrderPaymentBreakdown(
+    orderId: string,
+    signal?: AbortSignal,
+): Promise<Record<string, any>> {
+    const raw = await bffRequest<ApiResponse<Record<string, any>> | Record<string, any>>(
+        `/orders/${encodeURIComponent(orderId)}/payment`,
+        { method: 'GET', signal },
+    );
+    return unwrap(raw);
+}
+
+export async function getPaymentById(
+    paymentId: string,
+    signal?: AbortSignal,
+): Promise<Record<string, any>> {
+    const raw = await bffRequest<ApiResponse<Record<string, any>> | Record<string, any>>(
+        `/payments/${encodeURIComponent(paymentId)}`,
+        { method: 'GET', signal },
+    );
+    return unwrap(raw);
+}

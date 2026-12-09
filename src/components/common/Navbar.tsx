@@ -22,6 +22,7 @@ import Image from 'next/image';
 import RoleApplicationDialog from '@/components/role-application/RoleApplicationDialog';
 import { useRoleApplicationStatus } from '@/components/role-application/RoleApplicationStatus';
 import type { ApplicableRole } from '@/lib/api/role-applications';
+import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 
 const navigation = [
     { label: 'Browse Marketplace', href: '/marketplace' },
@@ -160,6 +161,8 @@ export default function Navbar() {
                             <Moon className="size-4" />
                         )}
                     </button>
+
+                    {user && <NotificationBell />}
 
                     {user ? (
                         <Popover>

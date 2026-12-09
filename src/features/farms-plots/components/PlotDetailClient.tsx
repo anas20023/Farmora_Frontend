@@ -1,9 +1,11 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { Card } from '@heroui/react';
-import { ArrowLeft, Calendar, Sprout } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Button, Card } from '@heroui/react';
+import { ArrowLeft, Calendar, Sprout, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import {
     ForbiddenState,
     LoadingSkeleton,
@@ -11,7 +13,7 @@ import {
     StatusBadge,
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
-import { getMyFarm, getPlot } from '@/features/farms-plots/api';
+import { deleteFarmerPlot, getMyFarm, getPlot } from '@/features/farms-plots/api';
 import { formatAreaM2 } from '@/features/farms-plots/schemas';
 import { PlotForm } from './PlotForm';
 
@@ -21,6 +23,21 @@ interface PlotDetailClientProps {
 }
 
 export function PlotDetailClient({ farmId, plotId }: PlotDetailClientProps) {
+    const router = useRouter();
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const handleDeletePlot = async () => {
+        if (!window.confirm('Delete this plot?')) return;
+        setIsDeleting(true);
+        try {
+            await deleteFarmerPlot(plotId);
+            toast.success('Plot deleted');
+            router.push(`/dashboard/farmer/farms/${farmId}`);
+        } catch (err: any) {
+            toast.error(err?.message || 'Failed to delete plot');
+            setIsDeleting(false);
+        }
+    };
     const fetchFarm = useCallback(
         (signal: AbortSignal) => getMyFarm(farmId, signal),
         [farmId],
@@ -155,6 +172,19 @@ export function PlotDetailClient({ farmId, plotId }: PlotDetailClientProps) {
                     farmQuery.refetch();
                 }}
             />
+
+            <div className="flex justify-end">
+                <Button
+                    size="sm"
+                    variant="outline"
+                    isDisabled={isDeleting}
+                    onPress={handleDeletePlot}
+                    className="text-danger border-danger/30 hover:bg-danger/10 gap-1.5"
+                >
+                    <Trash2 className="size-3.5" />
+                    <span>{isDeleting ? 'Deleting…' : 'Delete Plot'}</span>
+                </Button>
+            </div>
         </div>
     );
 }

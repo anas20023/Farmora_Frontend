@@ -147,3 +147,18 @@ export async function confirmCropCycleHarvest(
     );
     return unwrap(raw);
 }
+
+export async function createCropType(payload: {
+    name: string;
+    category: string;
+    standardUnit?: string;
+    defaultCycleDays?: number;
+}): Promise<CropTypeCatalogItem> {
+    const raw = await bffRequest<
+        ApiResponse<CropTypeCatalogItem> | CropTypeCatalogItem
+    >('/crop-types', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
+    return unwrap(raw);
+}

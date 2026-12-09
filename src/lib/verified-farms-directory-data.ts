@@ -1389,15 +1389,181 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
   },
 ];
 
+function resolveApiBase(): string {
+  const raw = (
+    process.env.BACKEND_API_URL ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    "http://localhost:5000/api/v1"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  return raw.endsWith("/api/v1") ? raw : `${raw}/api/v1`;
+}
+
+function normalizeAreaUnit(unit: unknown): Farm["areaUnit"] {
+  const u = String(unit ?? "").toUpperCase();
+  if (u === "BIGHAS" || u === "BIGHA") return "Bighas";
+  if (u === "HECTARES" || u === "HECTARE") return "Hectares";
+  return "Acres";
+}
+
+function mapCropCategory(cat: unknown): Farm["cropCategories"][number] {
+  const c = String(cat ?? "").toUpperCase();
+  if (c === "CEREAL" || c === "RICE") return "Rice & Grains";
+  if (c === "FRUIT") return "Fruits";
+  if (c === "PULSE" || c === "LEGUME") return "Legumes";
+  if (c === "OILSEED" || c === "SPICE" || c === "CASH_CROP") return "Cash Crops";
+  return "Vegetables";
+}
+
+function mapBackendFarmToFarm(item: Record<string, any>): Farm {
+  const locationName = String(item.locationName ?? "Bangladesh").trim();
+  const locParts = locationName
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const upazila = locParts[0] || "Central";
+  const district = locParts[1] || locParts[0] || "Dhaka";
+  const division = locParts[2] || district;
+
+  const farmerObj = (item.farmer ?? {}) as Record<string, any>;
+  const farmerName = String(farmerObj.name ?? "Verified Farmer");
+  const verificationStatus =
+    String(farmerObj.verificationStatus ?? "APPROVED").toUpperCase() === "APPROVED"
+      ? VerificationStatus.APPROVED
+      : VerificationStatus.PENDING;
+
+  const listings: Record<string, any>[] = Array.isArray(item.publishedListings)
+    ? item.publishedListings
+    : [];
+  const activeCrops = Array.from(
+    new Set(
+      listings
+        .map((l) => String(l.cropName ?? l.title ?? "").trim())
+        .filter(Boolean)
+    )
+  );
+  const cropCategories = Array.from(
+    new Set(listings.map((l) => mapCropCategory(l.cropCategory)))
+  );
+
+  const createdDate = item.createdAt
+    ? new Date(String(item.createdAt)).toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      })
+    : "Verified";
+
+  const plotsCount = Number(item.plotsCount ?? 0) || 0;
+  const totalArea = Number(item.totalArea ?? 0) || 1;
+  const areaUnit = normalizeAreaUnit(item.areaUnit);
+  const soilType = String(item.soilType ?? "Alluvial Loam");
+
+  return {
+    id: String(item.id),
+    farmerId: String(farmerObj.id ?? item.id),
+    name: String(item.name ?? "Verified Farm"),
+    slug: String(item.id),
+    coverImage: "/farms/green-valley.jpg",
+    status: FarmStatus.ACTIVE,
+    division,
+    district,
+    upazila,
+    locationName,
+    fullAddress: locationName,
+    totalArea,
+    areaUnit,
+    soilType,
+    soilPh: "6.5 (Balanced)",
+    activeCropCycles: listings.length,
+    activePlotsCount: plotsCount,
+    activeCrops: activeCrops.length > 0 ? activeCrops : ["Seasonal Crops"],
+    cropCategories: cropCategories.length > 0 ? cropCategories : ["Vegetables"],
+    cultivationSummary: String(
+      item.description ??
+        "Admin-verified agricultural farm supplying direct-to-buyer produce on Farmora."
+    ),
+    farmingPractices: ["Admin Verified", "Direct Farm Dispatch"],
+    farmer: {
+      id: String(farmerObj.id ?? item.id),
+      userId: String(farmerObj.id ?? item.id),
+      farmerName,
+      avatar: String(farmerObj.image ?? ""),
+      bio: String(
+        farmerObj.bio ?? "Verified producer on the Farmora marketplace."
+      ),
+      verificationStatus,
+      verifiedDate: createdDate,
+      experienceYears: 5,
+      phone: "",
+      email: "",
+      nationalIdVerified: verificationStatus === VerificationStatus.APPROVED,
+      division,
+      district,
+      upazila,
+      rating: {
+        score: 5.0,
+        reviewsCount: 0,
+      },
+      totalHarvestsDelivered: 0,
+      accreditationBadge: "Farmora Verified Producer",
+      user: {
+        id: String(farmerObj.id ?? item.id),
+        name: farmerName,
+        email: "",
+        phone: "",
+        image: String(farmerObj.image ?? ""),
+        role: "farmer",
+        createdAt: String(item.createdAt ?? ""),
+      },
+    },
+    plots: [],
+    inspectionRecord: {
+      auditor: "Farmora Admin Verification",
+      lastInspected: createdDate,
+      certificateNo: `FRM-${String(item.id).slice(0, 8).toUpperCase()}`,
+      waterSourcePurity: "Verified Farm Profile",
+    },
+  };
+}
+
 export async function getVerifiedFarmsDirectoryData(): Promise<VerifiedFarmsDirectoryData> {
+  let farms: Farm[] = MOCK_VERIFIED_FARMS;
+  let totalFromServer: number | null = null;
+
+  try {
+    const res = await fetch(`${resolveApiBase()}/public/farms?limit=100`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as {
+        data?: Record<string, any>[];
+        meta?: { total?: number };
+      };
+      if (Array.isArray(json.data)) {
+        farms = json.data.map(mapBackendFarmToFarm);
+        totalFromServer = Number(json.meta?.total ?? farms.length);
+      }
+    }
+  } catch {
+    // Graceful fallback to MOCK_VERIFIED_FARMS when backend is unreachable
+  }
+
+  const totalFarms = totalFromServer ?? farms.length;
+  const registeredFarmers = new Set(farms.map((f) => f.farmerId)).size;
+  const activeCropPlots = farms.reduce((acc, f) => acc + f.activePlotsCount, 0);
+  const totalAcres = farms.reduce((acc, f) => acc + f.totalArea, 0);
+
   return {
     stats: {
-      totalFarms: 1240,
-      registeredFarmers: 850,
-      activeCropPlots: 3600,
-      monitoredAcreage: "18,500+ Acres",
-      avgTrustScore: 4.92,
+      totalFarms,
+      registeredFarmers,
+      activeCropPlots,
+      monitoredAcreage: `${totalAcres.toLocaleString(undefined, { maximumFractionDigits: 1 })} Acres`,
+      avgTrustScore: 4.9,
     },
-    farms: MOCK_VERIFIED_FARMS,
+    farms,
   };
 }
