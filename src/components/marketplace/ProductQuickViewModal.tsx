@@ -19,6 +19,7 @@ import {
   Droplets,
   Activity,
   ArrowRight,
+  Calendar,
 } from "lucide-react";
 import { Button } from "@heroui/react";
 import type { ProductListing } from "@/types/marketplace";
@@ -276,8 +277,8 @@ function ProductQuickViewModalBody({
                         : "text-muted hover:text-foreground"
                     }`}
                   >
-                    <Cpu className="size-3.5" />
-                    IoT Soil Telemetry
+                    <Activity className="size-3.5" />
+                    Crop Cycle & Harvest
                   </button>
                 )}
                 <button
@@ -351,41 +352,31 @@ function ProductQuickViewModalBody({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="rounded border border-border bg-surface-secondary/40 p-2.5">
-                        <div className="flex items-center gap-1 text-[10px] text-muted mb-1">
-                          <Droplets className="size-3 text-sky-500" />
-                          Soil Moisture
-                        </div>
-                        <div className="font-semibold text-xs text-foreground">
-                          {listing.cropCycle.currentSoilMoisture || "62% Optimal"}
-                        </div>
-                      </div>
-
-                      <div className="rounded border border-border bg-surface-secondary/40 p-2.5">
-                        <div className="flex items-center gap-1 text-[10px] text-muted mb-1">
-                          <Thermometer className="size-3 text-amber-500" />
-                          Canopy Temp
-                        </div>
-                        <div className="font-semibold text-xs text-foreground">
-                          {listing.cropCycle.currentCanopyTemp || "23.5°C"}
-                        </div>
-                      </div>
-
+                    <div className="grid grid-cols-2 gap-2">
                       <div className="rounded border border-border bg-surface-secondary/40 p-2.5">
                         <div className="flex items-center gap-1 text-[10px] text-muted mb-1">
                           <Layers className="size-3 text-emerald-500" />
-                          Soil pH
+                          Current Growth Stage
                         </div>
                         <div className="font-semibold text-xs text-foreground">
-                          {listing.cropCycle.currentPh || "6.6 (Neutral)"}
+                          {listing.cropCycle.stageName}
+                        </div>
+                      </div>
+
+                      <div className="rounded border border-border bg-surface-secondary/40 p-2.5">
+                        <div className="flex items-center gap-1 text-[10px] text-muted mb-1">
+                          <Calendar className="size-3 text-accent" />
+                          Expected Harvest
+                        </div>
+                        <div className="font-semibold text-xs text-foreground">
+                          {listing.estimatedDeliveryWindow}
                         </div>
                       </div>
                     </div>
 
                     <div className="rounded bg-accent/5 border border-accent/20 p-2.5 text-[11px] text-muted">
                       <strong className="text-foreground">Current Cultivation Stage: </strong>
-                      {listing.cropCycle.stageName}. Sensor probes broadcast continuous hourly moisture and nitrogen readings directly to Farmora telemetry servers.
+                      {listing.cropCycle.stageName}. Tracked and updated directly by the verified farmer in Farmora.
                     </div>
                   </div>
                 )}
@@ -500,7 +491,7 @@ function ProductQuickViewModalBody({
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted text-center pt-1">
                 <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>
-                  Payments held in Farmora escrow until delivery inspection and moisture confirmation.
+                  Payments held in Farmora escrow until delivery inspection and buyer confirmation.
                 </span>
               </div>
             </div>

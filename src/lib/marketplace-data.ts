@@ -27,7 +27,7 @@ export const MOCK_PRODUCT_LISTINGS: ProductListing[] = [
     title: "Vine-Ripened Organic Tomatoes",
     slug: "vine-ripened-organic-tomatoes-bogura",
     shortDescription: "Plump, sun-ripened Roma variety with high lycopene, cultivated using drip irrigation and organic compost.",
-    description: "Sustainably grown in the fertile silt of the Karatoya basin, these Roma-variant tomatoes are nurtured with organic vermicompost and monitored 24/7 by smart IoT soil probes. Optimal Brix sweetness and firm pulp make them ideal for commercial food services, sauce production, and premium retail distribution.",
+    description: "Sustainably grown in the fertile silt of the Karatoya basin, these Roma-variant tomatoes are nurtured with organic vermicompost and tracked through verified Farmora crop lifecycle stages. Optimal Brix sweetness and firm pulp make them ideal for commercial food services, sauce production, and premium retail distribution.",
     cropTypeId: "crop-type-tomato",
     cropType: {
       id: "crop-type-tomato",
@@ -91,7 +91,7 @@ export const MOCK_PRODUCT_LISTINGS: ProductListing[] = [
       {
         id: "img-tm-3",
         url: "https://images.unsplash.com/photo-1546470427-0d4db154ceb7?auto=format&fit=crop&w=800&q=80",
-        alt: "Farmer inspecting tomato foliage with soil sensors",
+        alt: "Farmer inspecting organic tomato foliage in the field",
         isPrimary: false,
         order: 3,
       },
@@ -130,12 +130,12 @@ export const MOCK_PRODUCT_LISTINGS: ProductListing[] = [
         authorRole: "WHOLESALER",
         authorLocation: "Chattogram",
         rating: 5,
-        comment: "The IoT telemetry matches delivery quality spot-on. Escrow release was smooth after receiving our 400kg lot.",
+        comment: "Harvest quality matched the verified farm specs spot-on. Escrow release was smooth after receiving our 400kg lot.",
         createdAt: "2026-10-25",
         verifiedPurchase: true,
       },
     ],
-    tags: ["Organic Certified", "IoT Monitored", "Export Grade", "Drip Irrigated"],
+    tags: ["Organic Certified", "Verified Farm", "Export Grade", "Drip Irrigated"],
     specs: {
       grade: "Grade A",
       packaging: "Ventilated 20kg food-safe crates",
@@ -240,7 +240,7 @@ export const MOCK_PRODUCT_LISTINGS: ProductListing[] = [
         verifiedPurchase: true,
       },
     ],
-    tags: ["Aged Rice", "Long Grain", "IoT Silo Storage", "Aromatic"],
+    tags: ["Aged Rice", "Long Grain", "Grade A Storage", "Aromatic"],
     specs: {
       grade: "Export Quality",
       packaging: "50kg double-laminated moisture bags",

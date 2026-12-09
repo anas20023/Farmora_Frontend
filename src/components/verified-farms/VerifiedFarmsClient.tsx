@@ -186,7 +186,7 @@ export default function VerifiedFarmsClient({
       <VerifiedFarmsHeader />
 
       {/* 2. Hero Banner with Stats and Visual Presentation */}
-      <VerifiedFarmsHero stats={stats} />
+      {/* <VerifiedFarmsHero stats={stats} /> */}
 
       {/* 3. Main Directory Content: Filter Bar & Farm Grid */}
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
@@ -282,7 +282,7 @@ export default function VerifiedFarmsClient({
                   Are you an agricultural producer seeking verification?
                 </h4>
                 <p className="mt-1 text-xs text-muted max-w-2xl leading-relaxed">
-                  Join the Farmora verified network. Our agronomists conduct soil spectroscopic analysis, verify water source purity, and deploy solar IoT telemetry nodes to showcase your farm to wholesale buyers nationwide.
+                  Join the Farmora verified network. Our admins review farm profiles, verify plot locations and documentation, and connect your harvests directly to wholesale buyers nationwide.
                 </p>
               </div>
             </div>

@@ -633,7 +633,7 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
                       <span>Unlock Operations Dashboard</span>
                     </div>
                     <p className="text-xs text-muted mt-1 max-w-xl">
-                      Standard user accounts do not have active farming or bulk procurement logs. Apply for a Farmer or Buyer role to begin managing crops, sensor telemetry, or wholesale orders.
+                      Standard user accounts do not have active farming or bulk procurement logs. Apply for a Farmer or Buyer role to begin managing crops, harvest pre-orders, or wholesale orders.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

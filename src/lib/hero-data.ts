@@ -9,7 +9,7 @@ export async function getHeroData(): Promise<HeroData> {
   return {
     telemetryPill: {
       dotActive: true,
-      text: "240 IoT Sensor Nodes Telemetry Active • Rajshahi • Bogura • Narayanganj",
+      text: "Verified Farms & Harvest Windows Active • Rajshahi • Bogura • Narayanganj",
     },
     pipelineBadge: {
       text: "Direct Farm-to-Enterprise Pipeline",
@@ -20,7 +20,7 @@ export async function getHeroData(): Promise<HeroData> {
       line2: "powered by intelligence.",
     },
     description:
-      "Connect directly with verified local farmers. Track soil telemetry, pre-order upcoming harvests, and experience transparent agriculture backed by smart IoT & AgriAI.",
+      "Connect directly with verified local farmers. Track crop growth stages, pre-order upcoming harvests, and experience transparent agriculture backed by farm verification & AgriAI.",
     primaryAction: {
       label: "Browse Marketplace",
       href: "#marketplace",
@@ -29,10 +29,10 @@ export async function getHeroData(): Promise<HeroData> {
     },
     secondaryAction: {
       label: "Join as Farmer",
-      badge: "Free IoT kit",
+      badge: "Verified Farms",
       href: "/register",
       variant: "secondary",
-      ariaLabel: "Join Farmora as a producer and claim a free IoT kit",
+      ariaLabel: "Join Farmora as a verified producer",
     },
     quickStats: [
       {
@@ -48,21 +48,21 @@ export async function getHeroData(): Promise<HeroData> {
       {
         id: "verified",
         value: "100%",
-        label: "Soil sensor verified",
+        label: "Admin verified farms",
       },
     ],
     preview: {
       imageSrc: "/images/hero-farm-iot.jpg",
-      imageAlt: "Solar-powered IoT field telemetry probe in vegetable farm rows",
+      imageAlt: "Verified vegetable farm plots ready for harvest allocation",
       plot: {
         title: "Plot B-4 • Organic Tomatoes",
-        moisture: "61%",
+        moisture: "Flowering",
         status: "Optimal",
       },
       alert: {
-        badge: "AGRIAI ALERT",
+        badge: "AGRIAI INSIGHT",
         title: "Harvest in 6 Days",
-        subtitle: "Sugar Brix index: 4.8",
+        subtitle: "Pre-order allocation open",
       },
       reservation: {
         currencySymbol: "৳",
@@ -106,7 +106,7 @@ export async function getHeroData(): Promise<HeroData> {
         icon: "iot",
         secondaryBadge: { type: "dot" },
         value: "100%",
-        label: "Transparent Soil & IoT Data",
+        label: "Verified Farm & Crop Logs",
       },
     ],
   };

@@ -310,19 +310,6 @@ export default function MarketplaceFilters({
                 <ShieldCheck className="size-3.5 text-emerald-500" />
                 <span>Organic</span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => onOnlyIotVerifiedChange(!onlyIotVerified)}
-                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  onlyIotVerified
-                    ? "border-accent bg-accent/10 text-accent font-semibold"
-                    : "border-border bg-surface-secondary/40 text-muted hover:text-foreground"
-                }`}
-              >
-                <Cpu className="size-3.5 text-accent" />
-                <span>IoT Probes</span>
-              </button>
             </div>
 
             {/* Reset Actions if active */}
@@ -469,21 +456,6 @@ export default function MarketplaceFilters({
                   onClick={() => onOnlyOrganicChange(false)}
                   className="hover:text-foreground"
                   aria-label="Remove organic filter"
-                >
-                  <X className="size-3" />
-                </button>
-              </Chip.Label>
-            </Chip>
-          )}
-          {onlyIotVerified && (
-            <Chip color="accent" variant="soft" size="sm">
-              <Chip.Label className="flex items-center gap-1 text-[11px]">
-                IoT Monitored
-                <button
-                  type="button"
-                  onClick={() => onOnlyIotVerifiedChange(false)}
-                  className="hover:text-foreground"
-                  aria-label="Remove IoT filter"
                 >
                   <X className="size-3" />
                 </button>

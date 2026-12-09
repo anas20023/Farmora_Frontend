@@ -31,7 +31,7 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
     farmingPractices: [
       "100% Chemical-Free",
       "Solar Drip Irrigation",
-      "IoT Soil Telemetry",
+      "Crop Lifecycle Tracking",
       "Pheromone Trap IPM",
     ],
     farmer: {
@@ -169,7 +169,7 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
       },
     ],
     inspectionRecord: {
-      auditor: "DAE Quality Control Board & Farmora IoT Telemetry Lab",
+      auditor: "DAE Quality Control Board & Farmora Verification Team",
       lastInspected: "October 02, 2026",
       certificateNo: "DAE-BGR-ORG-2026-0814",
       waterSourcePurity: "Karatoya Aquifer: 0.00 ppm chemical run-off detected",
@@ -323,11 +323,11 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
     activeCrops: ["Sweet Bell Peppers", "Thai Super Sweet Guavas", "High-Protein Lentils", "Amrapali Mangoes"],
     cropCategories: ["Fruits", "Vegetables", "Legumes"],
     cultivationSummary:
-      "Pioneering Dutch micro-drip fertigation and integrated sensor mesh across high-terrace red clay soils, setting the national benchmark for precision water conservation.",
+      "Pioneering Dutch micro-drip fertigation and structured plot management across high-terrace red clay soils, setting the national benchmark for precision water conservation.",
     farmingPractices: [
-      "100% Sensor Automated",
+      "Scheduled Micro-Drip",
       "Dutch Fertigation System",
-      "Weather Station IoT Nodes",
+      "Plot-Level Crop Tracking",
       "Rainwater Harvesting Reservoirs",
     ],
     farmer: {
@@ -351,7 +351,7 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
         reviewsCount: 215,
       },
       totalHarvestsDelivered: 156,
-      accreditationBadge: "Smart Agro IoT Master Certification #104",
+      accreditationBadge: "Smart Agro Master Certification #104",
       user: {
         id: "user-farhana",
         name: "Dr. Farhana Yasmin",
@@ -384,7 +384,7 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
             stage: "Crop Monitoring",
             date: "Nov 13, 2026",
             status: "Completed",
-            description: "Maintained greenhouse temp at 24.5°C and relative humidity at 68% via sensor triggers.",
+            description: "Maintained greenhouse temp at 24.5°C and relative humidity at 68% through daily manual checks.",
           },
           {
             id: "act-bt-2",
@@ -672,7 +672,7 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
         cultivationStatus: "Active Maturation",
         progressPercent: 86,
         healthScore: "99% High Purity",
-        irrigationType: "AWD Tube-Well with IoT Water Sensor",
+        irrigationType: "AWD Tube-Well Scheduled Irrigation",
         recentActivities: [
           {
             id: "act-mh-1",
@@ -882,11 +882,11 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
     activeCrops: ["Diamant Seed Potatoes", "Savoy Cabbage", "Garlic", "Sweet Corn"],
     cropCategories: ["Vegetables", "Cash Crops"],
     cultivationSummary:
-      "Leading Northern potato and winter bulb seed farm operating precision sandy loam ridge tillage, AWD moisture sensors, and export-grade certified virus-free tubers.",
+      "Leading Northern potato and winter bulb seed farm operating precision sandy loam ridge tillage, AWD moisture conservation, and export-grade certified virus-free tubers.",
     farmingPractices: [
       "Virus-Free Foundation Seed",
       "Ridge & Furrow Moisture Lock",
-      "Solar IoT Soil Probes",
+      "Verified Plot Logs",
       "Straw Mulch Frost Shield",
     ],
     farmer: {
@@ -1227,7 +1227,7 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
         recentActivities: [
           {
             id: "act-nr-1",
-            title: "Soil Salinity EC Sensor Reading",
+            title: "Soil Salinity Lab Check",
             stage: "Crop Monitoring",
             date: "Nov 11, 2026",
             status: "Completed",
@@ -1367,7 +1367,7 @@ export const MOCK_VERIFIED_FARMS: Farm[] = [
         cultivationStatus: "Harvest Ready",
         progressPercent: 90,
         healthScore: "99% High Yield",
-        irrigationType: "Automated Drip with Sensors",
+        irrigationType: "Scheduled Drip Irrigation",
         recentActivities: [
           {
             id: "act-gp-2",

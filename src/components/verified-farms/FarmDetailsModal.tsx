@@ -302,7 +302,7 @@ export default function FarmDetailsModal({
                       <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                       {farm.status}
                     </p>
-                    <span className="text-[10px] text-muted">IoT Nodes Reporting</span>
+                    <span className="text-[10px] text-muted">Active Farm Profile</span>
                   </div>
                 </div>
               </div>

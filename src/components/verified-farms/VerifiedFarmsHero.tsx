@@ -58,7 +58,7 @@ export default function VerifiedFarmsHero({
 
             {/* Body */}
             <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-              Connect directly with trusted farmers whose soil biology, irrigation purity, and active crop cycles have been physically audited and continuously verified through Farmora&apos;s field inspection and IoT telemetry standards.
+              Connect directly with trusted farmers whose farm profiles, plot locations, and active crop cycles have been verified through Farmora&apos;s onboarding and quality standards.
             </p>
 
             {/* CTAs */}
@@ -129,7 +129,7 @@ export default function VerifiedFarmsHero({
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded border border-border bg-surface shadow-xl">
                 <Image
                   src="/images/hero-farm-iot.jpg"
-                  alt="Verified smart farm in Bangladesh with IoT sensor telemetry"
+                  alt="Verified agricultural farm in Bangladesh"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -143,7 +143,7 @@ export default function VerifiedFarmsHero({
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                   </span>
-                  <span>Live Telemetry Gateways Active</span>
+                  <span>Verified Farms Active</span>
                 </div>
 
                 {/* Bottom Image Overlay Card */}

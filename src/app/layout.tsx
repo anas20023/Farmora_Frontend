@@ -3,8 +3,8 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
 export const metadata: Metadata = {
-  title: "Farmora · Smart Agriculture Marketplace & IoT Telemetry",
-  description: "Direct-to-buyer agricultural commerce powered by real-time soil telemetry, IoT sensor monitoring, and ML harvest predictions.",
+  title: "Farmora · Direct Agriculture Marketplace & Farm Verification",
+  description: "Direct-to-buyer agricultural commerce powered by verified farms, crop cycle tracking, harvest pre-orders, and AgriAI guidance.",
 };
 
 export default function RootLayout({

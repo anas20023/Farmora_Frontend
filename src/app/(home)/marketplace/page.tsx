@@ -5,11 +5,11 @@ import MarketplaceClient from "@/components/marketplace/MarketplaceClient";
 export const metadata: Metadata = {
   title: "Browse Marketplace · Direct Agricultural Commodities | Farmora",
   description:
-    "Procure verified agricultural harvests directly from farmers in Bangladesh. Access real-time IoT soil telemetry, advance pre-orders, and guaranteed BDT escrow commerce.",
+    "Procure verified agricultural harvests directly from farmers in Bangladesh. Access transparent crop cycle tracking, advance pre-orders, and guaranteed BDT escrow commerce.",
   keywords: [
     "Bangladesh agriculture marketplace",
     "direct farm produce",
-    "IoT farm telemetry",
+    "verified farm harvests",
     "pre-order crops",
     "organic vegetables",
     "aromatic rice",
@@ -46,7 +46,6 @@ export default async function MarketplacePage({
     harvestFrom: firstParam(resolvedParams.harvestFrom) ?? "",
     harvestTo: firstParam(resolvedParams.harvestTo) ?? "",
     organic: firstParam(resolvedParams.organic) === "1",
-    iot: firstParam(resolvedParams.iot) === "1",
     sort: firstParam(resolvedParams.sort) ?? "POPULARITY",
     page: firstParam(resolvedParams.page),
   };

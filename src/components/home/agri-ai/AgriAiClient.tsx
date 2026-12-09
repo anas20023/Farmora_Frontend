@@ -2,7 +2,7 @@
 
 import type { AgriAiSectionData } from "@/types/agri-ai";
 import TelemetryDashboardCard from "./TelemetryDashboardCard";
-import { Cpu, Radio, ShieldCheck } from "lucide-react";
+import { Sprout, TrendingUp } from "lucide-react";
 
 interface AgriAiClientProps {
   data: AgriAiSectionData;
@@ -13,7 +13,7 @@ export default function AgriAiClient({ data }: AgriAiClientProps) {
 
   return (
     <section
-      id="telemetry"
+      id="agri-ai"
       aria-labelledby="agri-ai-title"
       className="relative w-full bg-background py-16 sm:py-24"
     >
@@ -42,27 +42,27 @@ export default function AgriAiClient({ data }: AgriAiClientProps) {
             <div className="mt-8 space-y-4 w-full">
               <div className="rounded bg-surface p-4 border border-border">
                 <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
-                  <Radio className="size-4 text-accent" />
-                  <span>Calibrated In-Soil Probes</span>
+                  <Sprout className="size-4 text-accent" />
+                  <span>Grounded Agronomy RAG</span>
                 </div>
                 <p className="mt-1 text-xs text-muted leading-relaxed">
-                  Sub-surface volumetric water content (VWC) and mineral salinity measured at 15cm and 45cm root depths.
+                  Region-aware guidance for crop selection, irrigation timing, pest prevention, and soil preparation across Bangladesh.
                 </p>
               </div>
 
               <div className="rounded bg-surface p-4 border border-border">
                 <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
-                  <Cpu className="size-4 text-accent" />
-                  <span>Ensemble Microclimate ML</span>
+                  <TrendingUp className="size-4 text-accent" />
+                  <span>Crop Cycle & Harvest Planning</span>
                 </div>
                 <p className="mt-1 text-xs text-muted leading-relaxed">
-                  Predicts localized disease susceptibility, thermal degree hours, and optimal harvest windows.
+                  Tracks growth milestones from seeding to harvest readiness so farmers and buyers align on supply windows.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Live Telemetry Dashboard */}
+          {/* Right Column: AgriAI Hub Overview */}
           <div className="w-full lg:col-span-7">
             <TelemetryDashboardCard
               station={station}

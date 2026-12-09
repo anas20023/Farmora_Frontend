@@ -11,7 +11,7 @@ export async function getFooterData(): Promise<FooterData> {
       primaryName: "Farmora .",
       secondaryName: "Farmora",
       description:
-        "Direct farm-to-enterprise agricultural exchange powered by IoT edge monitoring, satellite soil analytics, and transparent digital contracts across Bangladesh.",
+        "Direct farm-to-buyer agricultural exchange powered by verified farm profiles, crop lifecycle tracking, and transparent digital commerce across Bangladesh.",
     },
     badges: [
       {
@@ -23,10 +23,10 @@ export async function getFooterData(): Promise<FooterData> {
       },
       {
         id: "iot-telemetry",
-        label: "IoT Active Telemetry",
+        label: "Crop Lifecycle Tracking",
         icon: "signal",
-        stat: "4,820 live edge sensors",
-        tooltip: "Continuous real-time soil moisture, temperature, and canopy telemetry.",
+        stat: "100% stage-verified batches",
+        tooltip: "Transparent cultivation logs, growth stages, and harvest windows updated by farmers.",
       },
       {
         id: "bdt-escrow",
@@ -40,21 +40,21 @@ export async function getFooterData(): Promise<FooterData> {
       {
         title: "MARKETPLACE",
         links: [
-          { label: "Grain & Paddy Batches", href: "#marketplace-grains" },
-          { label: "Seasonal Vegetables", href: "#marketplace-vegetables" },
-          { label: "Certified Organic Pulses", href: "#marketplace-pulses" },
-          { label: "Export Quality Spices", href: "#marketplace-spices" },
-          { label: "Wholesale Pre-orders", href: "#marketplace-pre-orders" },
+          { label: "Grain & Paddy Batches", href: "/marketplace?category=grains" },
+          { label: "Seasonal Vegetables", href: "/marketplace?category=vegetables" },
+          { label: "Certified Organic Pulses", href: "/marketplace?category=pulses" },
+          { label: "Export Quality Spices", href: "/marketplace?category=spices" },
+          { label: "Wholesale Pre-orders", href: "/marketplace" },
         ],
       },
       {
         title: "FARMER TOOLS",
         links: [
-          { label: "AgriAI Yield Prediction", href: "#tools-yield-prediction" },
-          { label: "Soil Moisture Sensors", href: "#tools-soil-moisture" },
-          { label: "Micro-Climate Stations", href: "#tools-micro-climate" },
-          { label: "Fair Price Indexing", href: "#tools-price-indexing" },
-          { label: "Harvest Smart Contracts", href: "#tools-smart-contracts" },
+          { label: "AgriAI Crop Assistant", href: "/dashboard/farmer/agri-ai" },
+          { label: "Crop Cycle Tracking", href: "/dashboard/farmer/crops" },
+          { label: "Farm & Plot Management", href: "/dashboard/farmer/farms" },
+          { label: "Pre-Order Allocations", href: "/dashboard/farmer/preorders" },
+          { label: "Direct Order Fulfillment", href: "/dashboard/farmer/orders" },
         ],
       },
       {

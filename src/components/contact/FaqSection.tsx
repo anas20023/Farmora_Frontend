@@ -26,7 +26,7 @@ const CATEGORY_TABS: Array<{ id: FaqCategory; label: string; icon: typeof HelpCi
   { id: "verification", label: "Farm Verification", icon: ShieldCheck },
   { id: "delivery", label: "Cold-Chain Delivery", icon: Truck },
   { id: "payments", label: "Payments & Invoicing", icon: CreditCard },
-  { id: "telemetry", label: "IoT Sensors", icon: Radio },
+  { id: "telemetry", label: "AgriAI & Crops", icon: Radio },
 ];
 
 export default function FaqSection({ faqs }: FaqSectionProps) {
@@ -70,7 +70,7 @@ export default function FaqSection({ faqs }: FaqSectionProps) {
             Frequently Asked Questions
           </h2>
           <p className="mt-1.5 text-xs text-[#527061] sm:text-sm dark:text-emerald-200/75">
-            Transparent answers regarding ordering escrow, farm audits, IoT sensor setups, and guaranteed deliveries.
+            Transparent answers regarding ordering escrow, farm verification, AgriAI guidance, and guaranteed deliveries.
           </p>
         </div>
 

@@ -197,7 +197,7 @@ export default function PreOrderModal({
                   <span className="font-medium text-foreground">৳{crop.price} / {unitLabel}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted">Quality & Moisture Verification</span>
+                  <span className="text-muted">Farm & Quality Verification</span>
                   <span className="font-medium text-accent">Verified</span>
                 </div>
                 <div className="flex justify-between pt-2 font-display text-base font-bold">

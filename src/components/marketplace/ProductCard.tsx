@@ -83,7 +83,7 @@ export default function ProductCard({
               </Chip>
             )}
 
-            {/* Quality & IoT badges */}
+            {/* Quality & verification badges */}
             <div className="flex items-center gap-1">
               {listing.organicCertified && (
                 <span
@@ -91,14 +91,6 @@ export default function ProductCard({
                   className="rounded bg-emerald-600/90 text-white p-1 shadow-2xs backdrop-blur-xs"
                 >
                   <ShieldCheck className="size-3.5" />
-                </span>
-              )}
-              {listing.farm.iotEnabled && (
-                <span
-                  title="IoT Sensor Monitored Soil & Canopy"
-                  className="rounded bg-accent/90 text-white p-1 shadow-2xs backdrop-blur-xs"
-                >
-                  <Cpu className="size-3.5" />
                 </span>
               )}
             </div>

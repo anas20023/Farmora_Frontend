@@ -3,7 +3,7 @@ import type { HowItWorksData } from "@/types/how-it-works";
 /**
  * Server-side data provider for the "How Farmora Works" section.
  * Supplies operational pipeline descriptions, stage indicators,
- * telemetry cadence guarantees, and verified trade highlights.
+ * crop lifecycle guarantees, and verified trade highlights.
  */
 export async function getHowItWorksData(): Promise<HowItWorksData> {
   return {
@@ -14,7 +14,7 @@ export async function getHowItWorksData(): Promise<HowItWorksData> {
         line2: "to Verified Gate",
       },
       description:
-        "Bridging rural growers with commercial food buyers through continuous IoT telemetry, verifiable crop lifecycle stages, and cold-chain routing.",
+        "Bridging rural growers with commercial food buyers through admin farm verification, verifiable crop lifecycle stages, and direct harvest allocation.",
       activeCycle: "Active Cycle: Winter Harvest",
     },
     steps: [
@@ -22,46 +22,46 @@ export async function getHowItWorksData(): Promise<HowItWorksData> {
         id: "stage-sown",
         stepNumber: "Sown",
         icon: "sensor",
-        title: "Soil Monitoring & Seeding",
+        title: "Plot Registration & Seeding",
         description:
-          "Probes record volumetric moisture, electrical conductivity, and temperature directly from plot soil beds every 15 minutes.",
+          "Verified farmers register plots, log crop varieties, and track growth stages from seeding through vegetative and flowering milestones.",
         footerLeft: {
           icon: "clock",
-          text: "15-min sensor ping",
+          text: "Stage-by-stage logs",
         },
         footerRight: "Plot-Level Precision",
         tooltipDetail:
-          "Solar sensor nodes monitor volumetric water content (VWC), electrical conductivity, and leaf canopy thermal index.",
+          "Farmers update crop growth stages, expected harvest windows, and cultivation notes directly from their Farmora dashboard.",
       },
       {
         id: "stage-inspected",
         stepNumber: "Inspected",
         icon: "store",
-        title: "AgriAI Yield & Health Analysis",
+        title: "AgriAI Guidance & Pre-Orders",
         description:
-          "Machine learning models evaluate canopy growth, predict harvest dates with 94%+ confidence, and open direct batch reservations.",
+          "Grounded AgriAI recommendations help farmers optimize crop planning while buyers reserve upcoming harvest batches with transparent pricing.",
         footerLeft: {
           icon: "shield",
           text: "Verified Escrow",
         },
         footerRight: "Zero Brokerage",
         tooltipDetail:
-          "Payments locked securely in regulated escrow until buyer receives and inspects batch telemetry receipts.",
+          "Payments are held securely in regulated BDT settlement until buyer receives and confirms the harvest batch.",
       },
       {
         id: "stage-delivered",
         stepNumber: "Delivered",
         icon: "delivery",
-        title: "Precision Harvest & Cold Transit",
+        title: "Direct Harvest & Dispatch",
         description:
-          "Crops harvested at peak Brix maturity and dispatched within 24 hours in temperature-controlled routing with cryptographic batch verification.",
+          "Crops are harvested at peak maturity and dispatched directly from verified farms with clear batch traceability and order status tracking.",
         footerLeft: {
           icon: "qr",
-          text: "QR Batch Trace",
+          text: "Batch Traceability",
         },
-        footerRight: "Peak Crispness",
+        footerRight: "Farm-Fresh Delivery",
         tooltipDetail:
-          "Every delivery crate is stamped with a cryptographic QR hash showing harvest timestamp, GPS origin, and transit cold-chain log.",
+          "Every order tracks its origin farm, harvest batch, weight allocation, and delivery confirmation status.",
       },
     ],
   };

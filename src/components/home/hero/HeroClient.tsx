@@ -28,7 +28,7 @@ export default function HeroClient({ data }: HeroClientProps) {
 
     const handleReserveConfirm = () => {
         toast.success(
-            `Escrow batch initiated: ${reserveKg}kg of ${selectedCrop} reserved (৳${totalEst}). Guaranteed soil telemetry SLA.`,
+            `Pre-order batch initiated: ${reserveKg}kg of ${selectedCrop} reserved (৳${totalEst}). Protected by verified farm escrow.`,
             {
                 duration: 4500,
                 style: {
@@ -46,22 +46,22 @@ export default function HeroClient({ data }: HeroClientProps) {
         {
             title: 'Organic Tomatoes',
             cluster: 'Bogura Green Valley',
-            fact: 'Moisture 61% · Harvest in 6 days',
+            fact: 'Flowering Stage · Harvest in 6 days',
             price: '৳65/kg',
             img: '/crops/tomatoes.jpg',
             bg: 'var(--field-clay)',
             ink: 'var(--field-clay-ink)',
-            tag: 'Telemetry Active',
+            tag: 'Verified Farm',
         },
         {
-            title: 'IoT Probe Node #240',
-            cluster: 'Solar Gateway LTE',
-            fact: 'NPK 42-18-35 · pH 6.4',
-            price: 'Telemetry Live',
-            img: '/images/hero-farm-iot.jpg',
+            title: 'Dinajpur Cauliflowers',
+            cluster: 'North Bengal Cooperative',
+            fact: 'Curd Development · Grade A',
+            price: '৳45/kg',
+            img: '/crops/cauliflower.jpg',
             bg: 'var(--field-slate)',
             ink: 'var(--field-slate-ink)',
-            tag: 'Hardware Specimen',
+            tag: 'Harvest Ready',
         },
         {
             title: 'Barind Winter Rice',
@@ -76,7 +76,7 @@ export default function HeroClient({ data }: HeroClientProps) {
         {
             title: 'Crisp Bell Peppers',
             cluster: 'Sonargaon Heritage',
-            fact: 'Brix 5.2 · Organic Compost',
+            fact: 'Organic Compost · Direct Dispatch',
             price: '৳110/kg',
             img: '/crops/bell-peppers.jpg',
             bg: 'var(--field-spruce)',
@@ -84,7 +84,6 @@ export default function HeroClient({ data }: HeroClientProps) {
             tag: 'Grade A Export',
         },
     ];
-    console.log(data)
     return (
         <section className="relative w-full overflow-hidden bg-background">
             {/* Split 50/50 stage */}
@@ -95,16 +94,16 @@ export default function HeroClient({ data }: HeroClientProps) {
                         <div className="mb-8 flex items-center gap-2">
                             <span className="inline-block size-2.5 rounded-full bg-accent" />
                             <span className="text-xs font-medium text-muted">
-                                240 Soil Telemetry Nodes Active · Bogura & Dinajpur
+                                Verified Farms & Active Harvests · Bogura & Dinajpur
                             </span>
                         </div>
 
                         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-tight text-foreground">
-                            Transparent Soil, Direct Harvest.
+                            Verified Farms, Direct Harvest.
                         </h1>
 
                         <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-muted">
-                            Reserve monitored crops directly from verified growers in Bogura, Dinajpur, and Sonargaon. Backed by real-time IoT soil probes, AI yield confidence, and escrow batch guarantees.
+                            Reserve verified crops directly from local growers in Bogura, Dinajpur, and Sonargaon. Backed by admin farm verification, crop lifecycle tracking, and BDT escrow guarantees.
                         </p>
 
                         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -118,10 +117,10 @@ export default function HeroClient({ data }: HeroClientProps) {
                             </button>
 
                             <a
-                                href="#telemetry"
+                                href="#agri-ai"
                                 className="inline-flex items-center gap-2 rounded border border-border bg-surface px-6 py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-secondary"
                             >
-                                <span>Inspect Telemetry</span>
+                                <span>Explore AgriAI</span>
                             </a>
                         </div>
                     </div>
@@ -138,7 +137,7 @@ export default function HeroClient({ data }: HeroClientProps) {
                         </div>
                         <div>
                             <div className="font-display text-2xl font-bold text-foreground">100%</div>
-                            <div className="text-xs text-muted">Soil sensor verified</div>
+                            <div className="text-xs text-muted">Admin verified farms</div>
                         </div>
                     </div>
                 </div>
@@ -149,7 +148,7 @@ export default function HeroClient({ data }: HeroClientProps) {
                         <span className="text-xs font-semibold text-muted">
                             Catalogue Specimens ({specimens.length})
                         </span>
-                        <span className="text-xs text-muted">Click to inspect node</span>
+                        <span className="text-xs text-muted">Click to inspect batch</span>
                     </div>
 
                     {/* Staggered specimen mosaic */}
@@ -287,7 +286,7 @@ export default function HeroClient({ data }: HeroClientProps) {
                                     <span className="font-medium text-foreground">৳{pricePerKg} / kg</span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-muted">Telemetry SLA & Cold-Chain Escrow</span>
+                                    <span className="text-muted">Verified Farm & Escrow Protection</span>
                                     <span className="font-medium text-accent">Included (0% markup)</span>
                                 </div>
                                 <div className="flex justify-between pt-2 font-display text-base font-bold">

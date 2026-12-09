@@ -7,11 +7,11 @@ import { getContactPageData } from "@/lib/contact-data";
 export const metadata: Metadata = {
   title: "Contact Us & Regional Field Support | Farmora",
   description:
-    "Get in touch with Farmora's agronomists, IoT field engineers, and enterprise trade desks across Dhaka, Bogura, and Jashore hubs. 24/7 farmer hotline & verified escrow protection.",
+    "Get in touch with Farmora's agronomists, grower onboarding teams, and trade desks across Dhaka, Bogura, and Jashore hubs. Farmer support & verified escrow protection.",
   openGraph: {
     title: "Contact Us & Regional Field Support | Farmora Agritech",
     description:
-      "Direct farm-to-enterprise agricultural support, 0 ৳ deposit IoT edge telemetry sensors, and digital escrow assistance across all 64 districts in Bangladesh.",
+      "Direct farm-to-buyer agricultural support, farm verification onboarding, and BDT escrow assistance across all 64 districts in Bangladesh.",
     siteName: "Farmora",
   },
 };

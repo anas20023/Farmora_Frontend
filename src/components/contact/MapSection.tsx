@@ -52,7 +52,7 @@ export default function MapSection({
               </h3>
             </div>
             <p className="mt-0.5 text-xs text-[#527061] dark:text-emerald-200/70">
-              Select an agricultural hub to view active telemetry infrastructure and physical location
+              Select an agricultural hub to view regional coverage and physical location
             </p>
           </div>
 
@@ -135,7 +135,7 @@ export default function MapSection({
                   <div className="mt-2.5 flex items-center justify-between border-t border-[#edf4ef] pt-2 text-[11px] dark:border-emerald-900/40">
                     <span className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300">
                       <Radio className="size-3 text-emerald-600 dark:text-emerald-400 animate-pulse" />
-                      {selectedOffice.activeSensorsMonitored} Live Field Nodes
+                      {selectedOffice.activeSensorsMonitored} Verified Partner Farms
                     </span>
 
                     <button

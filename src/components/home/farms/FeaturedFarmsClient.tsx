@@ -51,7 +51,7 @@ export default function FeaturedFarmsClient({
             </p>
 
             <div className="mt-6 text-xs text-muted">
-              All plots undergo quarterly soil spectroscopic testing and operate solar-powered IoT gateways.
+              All partner farms are verified by Farmora administrators and maintain transparent crop lifecycle records.
             </div>
           </div>
         </div>

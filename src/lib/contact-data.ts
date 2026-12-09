@@ -14,12 +14,12 @@ export async function getContactPageData(): Promise<ContactPageData> {
         line2: "Grower Care, & Enterprise Hubs.",
       },
       description:
-        "Whether you are an enterprise buyer scheduling large-scale crop contracts, a grower seeking telemetry sensor installation, or an institutional partner exploring our digital escrow — our regional field teams are ready to assist across all 64 districts.",
+        "Whether you are a wholesale buyer scheduling crop pre-orders, a grower applying for farm verification, or a partner exploring our BDT settlement workflow — our regional teams are ready to assist across all 64 districts.",
       stats: [
         { value: "< 15 min", label: "Average Farmer Hotline Response" },
         { value: "64 Districts", label: "On-the-ground Field Coverage" },
         { value: "100%", label: "Bangladesh Bank Compliant Escrow" },
-        { value: "4,800+", label: "Active IoT Telemetry Nodes" },
+        { value: "1,240+", label: "Verified Farms & Plots" },
       ],
     },
     phones: [
@@ -39,11 +39,11 @@ export async function getContactPageData(): Promise<ContactPageData> {
         badge: "Wholesale & Contract Farming",
       },
       {
-        title: "Emergency IoT Field Telemetry",
+        title: "Agronomy & Harvest Support",
         number: "+8801711009988",
         displayNumber: "+880 1711-009988",
-        availability: "24/7 Rapid Incident Dispatch",
-        badge: "Hardware & Sensor Offline Alerts",
+        availability: "Daily Harvest & Dispatch Coordination",
+        badge: "Crop Cycle & Logistics Desk",
       },
     ],
     emails: [
@@ -54,9 +54,9 @@ export async function getContactPageData(): Promise<ContactPageData> {
         responseTime: "Within 2 hours",
       },
       {
-        department: "Farmer Onboarding & IoT Sensor Kits",
+        department: "Farmer Onboarding & Farm Verification",
         email: "growers@farmora.com",
-        purpose: "Soil testing requests, 0 ৳ deposit telemetry sensors, and harvest scheduling.",
+        purpose: "Farmer role verification, plot registration, and harvest pre-order setup.",
         responseTime: "Same-day response",
       },
       {
@@ -86,10 +86,10 @@ export async function getContactPageData(): Promise<ContactPageData> {
       friday: {
         days: "Friday",
         hours: "Automated Systems Only",
-        status: "24/7 Digital Escrow & IoT Edge Monitoring Active",
+        status: "24/7 Digital Escrow & Order Tracking Active",
       },
       timezone: "Bangladesh Standard Time (BST, UTC+6)",
-      note: "Live IoT field sensors transmit telemetry 24 hours a day, 365 days a year without downtime.",
+      note: "Online marketplace orders, pre-orders, and AgriAI guidance remain available 24/7 year-round.",
     },
     offices: [
       {
@@ -177,7 +177,7 @@ export async function getContactPageData(): Promise<ContactPageData> {
         category: "ordering",
         question: "How does Farmora's digital escrow protect institutional buyers and smallholders?",
         answer:
-          "When an order or pre-order batch is placed, buyer funds are securely deposited into a Bangladesh Bank-regulated digital escrow account. Funds are never released to the farmer until the buyer receives the delivery, verifies the batch temperature cold-chain log, and confirms that moisture/purity parameters match the pre-order contract specifications. If a batch fails quality checks, escrow automatically initiates an instant refund.",
+          "When an order or pre-order batch is placed, buyer funds are securely held in a Bangladesh Bank-regulated digital escrow flow. Funds are released to the farmer only after the buyer receives the delivery and confirms that produce grade and quantity match the order specifications. If a batch fails quality checks, escrow initiates a refund.",
         highlight: "100% Capital Protection & Quality Guarantee",
       },
       {
@@ -185,56 +185,56 @@ export async function getContactPageData(): Promise<ContactPageData> {
         category: "ordering",
         question: "Can buyers pre-order unharvested crops to lock in wholesale prices?",
         answer:
-          "Yes. Farmora allows institutional buyers, food processors, and supermarket chains to reserve entire harvest allotments 30 to 90 days ahead of maturity. Our ML price hedging projections help both parties lock in fair, index-based rates that protect against seasonal volatility and middlemen exploitation.",
+          "Yes. Farmora allows institutional buyers, food processors, and wholesale purchasers to reserve harvest allotments ahead of maturity. Verified farmers publish expected harvest windows and unit pricing so buyers can lock in reliable supply.",
         highlight: "Guaranteed Pre-Harvest Allotments",
       },
       {
         id: "faq-verification-1",
         category: "verification",
-        question: "How are farms and soil health verified before listing on Farmora?",
+        question: "How are farms and growers verified before listing on Farmora?",
         answer:
-          "Every farm undergoes a rigorous 4-step verification protocol conducted by Farmora agronomists: (1) GPS boundary verification and satellite land audit, (2) on-site chemical pesticide and heavy metal residue laboratory tests, (3) calibration of soil pH and organic matter composition, and (4) installation of tamper-proof solar IoT telemetry probes. Only farms passing all checks receive the 'Farmora Verified' badge.",
-        highlight: "Independent Agronomist Audits & Lab Testing",
+          "Every farmer and farm undergoes verification by Farmora administrators: (1) identity and role verification, (2) farm location, acreage, and plot registration review, and (3) ongoing order fulfillment and buyer rating tracking. Verified farms receive the 'Farmora Verified' badge.",
+        highlight: "Admin Verification & Plot Audits",
       },
       {
         id: "faq-verification-2",
         category: "verification",
         question: "What standards are required for Certified Organic crop badges?",
         answer:
-          "Farms designated as Organic must provide continuous zero-synthetic-fertilizer telemetry records for a minimum of 3 consecutive crop cycles, along with third-party certification aligned with Bangladesh Good Agricultural Practices (B-GAP) and regional organic oversight standards.",
-        highlight: "B-GAP & 3-Cycle Residual Audits",
+          "Farms designated as Organic must maintain documented zero-synthetic-fertilizer cultivation logs across consecutive crop cycles, along with alignment to Bangladesh Good Agricultural Practices (B-GAP) and regional organic oversight standards.",
+        highlight: "B-GAP & Organic Cultivation Standards",
       },
       {
         id: "faq-delivery-1",
         category: "delivery",
         question: "What are the harvest-to-doorstep delivery timelines across divisions?",
         answer:
-          "Produce is harvested exactly at physiological maturity during pre-calculated transpiration windows. Our cold-chain transit fleet delivers perishables to Dhaka metropolitan hubs within 12 to 18 hours of harvest, and inter-division routes (such as Rajshahi to Chittagong) within 24 hours under active 4°C to 12°C climate-controlled monitoring.",
-        highlight: "Under 24-Hour Transpiration-Guaranteed Logistics",
+          "Produce is harvested at maturity and dispatched directly from verified farms. Local deliveries to Dhaka metropolitan hubs typically arrive within 12 to 18 hours of harvest, and inter-division routes within 24 hours.",
+        highlight: "Fast Farm-to-Buyer Dispatch",
       },
       {
         id: "faq-delivery-2",
         category: "delivery",
-        question: "How does cryptographic QR batch tracing work on delivery crates?",
+        question: "How does batch tracing work on Farmora orders?",
         answer:
-          "Every shipping crate features a scannable tamper-proof QR code. Scanning reveals the specific GPS plot origin, farmer identity, harvest timestamp, soil sensor telemetry history during ripening, and vehicle transit temperature data.",
-        highlight: "Farm-to-Fork Cryptographic Batch Trace",
+          "Every order and pre-order batch links directly to the verified farm, plot origin, crop cycle stage history, and harvest window logged by the producer on Farmora.",
+        highlight: "Farm-to-Buyer Batch Traceability",
       },
       {
         id: "faq-payments-1",
         category: "payments",
         question: "What payment methods are supported for retail and commercial orders?",
         answer:
-          "Farmora supports corporate bank BEFTN/NPSB transfers, RTGS real-time gross settlement for bulk orders, corporate debit/credit cards, and regional MFS (bKash, Nagad, Rocket) for smallholder transactions, all seamlessly routed through our licensed escrow gateway.",
-        highlight: "BEFTN, RTGS, Corporate Cards & MFS Supported",
+          "Farmora supports bank transfers, corporate debit/credit cards, and regional MFS (bKash, Nagad, Rocket) for transactions, all routed through our protected BDT checkout flow.",
+        highlight: "Bank Transfer, Cards & MFS Supported",
       },
       {
         id: "faq-telemetry-1",
         category: "telemetry",
-        question: "How do farmers qualify for the 0 ৳ deposit IoT edge sensor kit?",
+        question: "How does AgriAI support farmers without requiring field hardware?",
         answer:
-          "Any registered grower with at least 1 acre of active vegetable or grain cultivation who commits to transparent marketplace batch allocations qualifies for our subsidized IoT sensor deployment. Our field engineering team installs the solar sensor array at zero upfront cost.",
-        highlight: "0 ৳ Upfront Deposit for Qualified Growers",
+          "AgriAI uses grounded agronomy knowledge and your farm's crop cycle inputs (crop type, planting date, region, and growth stage) to provide tailored crop planning, pest guidance, and harvest recommendations directly in the dashboard.",
+        highlight: "Included Free for All Verified Farmers",
       },
     ],
   };

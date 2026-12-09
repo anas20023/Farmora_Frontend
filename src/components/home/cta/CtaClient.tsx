@@ -38,7 +38,7 @@ export default function CtaClient({ data }: CtaClientProps) {
           <div className="relative hidden md:block md:col-span-3 overflow-hidden rounded bg-surface-secondary">
             <Image
               src="/images/hero-farm-iot.jpg"
-              alt="Farm telemetry probe in plot"
+              alt="Verified farm plot in Bangladesh"
               fill
               className="object-cover"
             />
@@ -76,7 +76,7 @@ export default function CtaClient({ data }: CtaClientProps) {
                 onClick={() => setIsTermsOpen(true)}
                 className="text-xs font-semibold underline underline-offset-4 opacity-90 hover:opacity-100"
               >
-                Review Escrow & IoT Terms
+                Review Escrow & Grower Terms
               </button>
             </div>
           </div>

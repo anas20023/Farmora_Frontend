@@ -16,29 +16,6 @@ export default function MarketplaceHero({ stats }: MarketplaceHeroProps) {
   return (
     <section className="relative border-b border-border bg-surface/50 backdrop-blur-sm">
       {/* Subtle top indicator bar */}
-      {/* <div className="border-b border-border/60 bg-surface-secondary/60 px-4 py-2 text-xs text-muted">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-            </span>
-            <span className="font-medium text-foreground">Live Telemetry & Escrow Grid:</span>
-            <span>240 IoT Sensor Probes Active across 12 Farming Districts</span>
-          </div>
-          <div className="flex items-center gap-4 text-xs">
-            <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-              <ShieldCheck className="size-3.5" />
-              BDT Escrow Protected
-            </span>
-            <span className="hidden sm:inline text-muted">•</span>
-            <span className="hidden sm:flex items-center gap-1">
-              <Cpu className="size-3.5 text-accent" />
-              IoT Harvest Monitoring
-            </span>
-          </div>
-        </div>
-      </div> */}
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -52,7 +29,7 @@ export default function MarketplaceHero({ stats }: MarketplaceHeroProps) {
             </h1>
             <p className="text-sm sm:text-base text-muted leading-relaxed">
               Procure certified farm harvests directly from verified producers in Bangladesh.
-              Order ready-to-dispatch lots or lock in future crop allocations with transparent soil telemetry and BDT escrow guarantee.
+              Order ready-to-dispatch lots or lock in future crop allocations with verified farm origin and BDT escrow guarantee.
             </p>
           </div>
 

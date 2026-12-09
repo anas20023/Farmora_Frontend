@@ -248,7 +248,7 @@ export default function InfoCardsGrid({
                     </span>
                     <span className="flex items-center gap-1 text-[11px] font-medium text-[#527061] dark:text-emerald-300/70">
                       <Radio className="size-3 text-emerald-600 dark:text-emerald-400" />
-                      {office.activeSensorsMonitored} Nodes
+                      {office.activeSensorsMonitored} Verified Farms
                     </span>
                   </div>
 

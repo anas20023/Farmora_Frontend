@@ -42,10 +42,10 @@ const ROLE_OPTIONS: Array<{
   {
     id: "farmer",
     label: "Farmer / Producer",
-    badge: "IoT Sensors & Farm Verification",
+    badge: "Crop Cycles & Farm Verification",
     icon: Sprout,
     placeholder:
-      "Tell us about your cultivation acreage, crop varieties (e.g., Boro rice, tomatoes), location (Upazila & District), and if you need an IoT sensor kit installed...",
+      "Tell us about your cultivation acreage, crop varieties (e.g., Boro rice, tomatoes), location (Upazila & District), and your farm verification or listing inquiry...",
   },
   {
     id: "general",
@@ -59,10 +59,10 @@ const ROLE_OPTIONS: Array<{
 
 const QUICK_SUBJECTS = [
   "Bulk Crop Pre-Order Contract",
-  "0 ৳ Deposit IoT Sensor Installation",
-  "Farmora Verification & Soil Audit",
+  "Farmer Role & Farm Verification",
+  "Plot Registration & Crop Cycle Setup",
   "Escrow Settlement & Payout Query",
-  "Cold-Chain Logistics Schedule",
+  "Direct Harvest Logistics Schedule",
 ];
 
 export default function ContactFormCard() {

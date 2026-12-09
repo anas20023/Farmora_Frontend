@@ -73,13 +73,13 @@ export default function FarmProfileModal({
           </p>
         )}
 
-        {/* Live IoT Node Readings */}
+        {/* Farm & Crop Cycle Overview */}
         <div className="mt-5 rounded bg-surface-secondary p-4 border border-rule">
           <div className="flex items-center justify-between pb-2">
             <div className="flex items-center gap-2">
               <Radio className="size-4 text-accent" />
               <span className="text-xs font-bold text-foreground">
-                Plot Telemetry Node
+                Verified Plot Overview
               </span>
             </div>
             <span className="text-xs font-medium text-accent">
@@ -89,15 +89,15 @@ export default function FarmProfileModal({
 
           <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
             <div className="rounded bg-surface p-2.5">
-              <span className="text-muted block">Soil Moisture</span>
+              <span className="text-muted block">Crop Stage</span>
               <span className="font-display text-lg font-bold text-foreground">
                 {farm.telemetry.soilMoisture}
               </span>
             </div>
             <div className="rounded bg-surface p-2.5">
-              <span className="text-muted block">Canopy Temperature</span>
+              <span className="text-muted block">Soil Profile</span>
               <span className="font-display text-lg font-bold text-foreground">
-                {farm.telemetry.canopyTemp || "24.6°C"}
+                {farm.telemetry.soilPh}
               </span>
             </div>
           </div>

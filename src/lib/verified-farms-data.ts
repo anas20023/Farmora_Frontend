@@ -10,7 +10,7 @@ export async function getVerifiedFarmsData(): Promise<FeaturedFarmsSectionData> 
     overline: "AUDITED AGRICULTURAL PARTNERS",
     title: "Featured Verified Farms",
     description:
-      "Every farm is physically inspected, soil-tested, and equipped with telemetry nodes for full transparency.",
+      "Every farm is admin-verified, plot-mapped, and tracked through transparent crop lifecycle stages.",
     viewAllLink: {
       label: "View All 1,240+ Verified Farms",
       href: "/farms",
@@ -34,9 +34,9 @@ export async function getVerifiedFarmsData(): Promise<FeaturedFarmsSectionData> 
         activeHarvests: "Tomatoes, Broccoli, Cabbage",
         telemetry: {
           sensorCount: 6,
-          statusText: "6 Sensors Online",
+          statusText: "6 Active Plots",
           lastUpdated: "2 mins ago",
-          soilMoisture: "38% Optimal",
+          soilMoisture: "Flowering Stage",
           soilPh: "6.6 Balanced",
           canopyTemp: "24.5°C",
         },
@@ -44,7 +44,7 @@ export async function getVerifiedFarmsData(): Promise<FeaturedFarmsSectionData> 
         farmerName: "Tariqul Islam & Family",
         inspectionDate: "October 02, 2026",
         description:
-          "Specializes in organic certified winter brassicas and vine tomatoes using solar-powered sub-surface drip irrigation and real-time nutrient telemetry in the Karatoya river basin.",
+          "Specializes in organic certified winter brassicas and vine tomatoes using sub-surface drip irrigation and structured crop cycle tracking in the Karatoya river basin.",
         batches: [
           {
             id: "batch-gv-1",
@@ -87,9 +87,9 @@ export async function getVerifiedFarmsData(): Promise<FeaturedFarmsSectionData> 
         activeHarvests: "Miniket Rice, Winter Gourds",
         telemetry: {
           sensorCount: 4,
-          statusText: "4 Sensors Online",
+          statusText: "4 Active Plots",
           lastUpdated: "Just now",
-          soilMoisture: "44% Moist",
+          soilMoisture: "Grain Fill",
           soilPh: "6.9 Optimal",
           canopyTemp: "26.1°C",
         },
@@ -122,7 +122,7 @@ export async function getVerifiedFarmsData(): Promise<FeaturedFarmsSectionData> 
         district: "Rajshahi",
         acreage: "15 Acres",
         badge: {
-          label: "IoT Full-Coverage",
+          label: "Verified Orchard",
           iconName: "iot",
         },
         rating: {
@@ -133,9 +133,9 @@ export async function getVerifiedFarmsData(): Promise<FeaturedFarmsSectionData> 
         activeHarvests: "Guavas, Bell Peppers, Pulses",
         telemetry: {
           sensorCount: 10,
-          statusText: "10 Sensors Online",
+          statusText: "10 Active Plots",
           lastUpdated: "1 min ago",
-          soilMoisture: "32% Controlled",
+          soilMoisture: "Harvest Ready",
           soilPh: "5.8 Acidic Loam",
           canopyTemp: "25.0°C",
         },
@@ -143,7 +143,7 @@ export async function getVerifiedFarmsData(): Promise<FeaturedFarmsSectionData> 
         farmerName: "Dr. Farhana Yasmin",
         inspectionDate: "October 08, 2026",
         description:
-          "Precision-agriculture model orchard utilizing Dutch micro-drip fertigation, sensor mesh telemetry nodes, and integrated pest management in the high Barind tract.",
+          "Precision-agriculture model orchard utilizing Dutch micro-drip fertigation, structured crop stage logs, and integrated pest management in the high Barind tract.",
         batches: [
           {
             id: "batch-bt-1",

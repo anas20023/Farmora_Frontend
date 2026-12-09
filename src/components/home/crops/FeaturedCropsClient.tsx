@@ -54,7 +54,7 @@ export default function FeaturedCropsClient({
             </h2>
 
             <p className="mt-4 text-base text-muted max-w-[32ch] leading-relaxed">
-              {description} Each batch is linked directly to in-soil IoT sensors and verifiable harvest windows.
+              {description} Each batch is linked directly to verified farms and clear harvest windows.
             </p>
 
             <div className="mt-8 hidden lg:block pt-6 text-xs text-muted">

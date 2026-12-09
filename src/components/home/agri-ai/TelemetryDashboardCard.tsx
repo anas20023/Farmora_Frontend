@@ -24,7 +24,7 @@ export default function TelemetryDashboardCard({
     setTimeout(() => {
       setIsRefreshing(false);
       toast.success(
-        `Telemetry stream synced: ${currentStation.shortName} · Soil moisture 61% · Optimal`,
+        `Crop cycle & advisory synced: ${currentStation.shortName} · On Track`,
         {
           duration: 3000,
           style: {
@@ -40,7 +40,7 @@ export default function TelemetryDashboardCard({
 
   const handleSwitchStation = (newStation: AgriAiStationData) => {
     setCurrentStation(newStation);
-    toast.success(`Connected to telemetry node: ${newStation.stationId}`, {
+    toast.success(`Switched to agricultural hub: ${newStation.stationId}`, {
       duration: 2500,
       style: {
         borderRadius: "4px",
@@ -66,7 +66,7 @@ export default function TelemetryDashboardCard({
             </span>
           </div>
           <div className="text-xs text-muted mt-1">
-            Firmware {currentStation.firmwareVersion} · Solar Battery {currentStation.solarBatteryPercent}% · Solar PV Active
+            {currentStation.location} · {currentStation.firmwareVersion} · Verified Hub
           </div>
         </div>
 
@@ -121,11 +121,11 @@ export default function TelemetryDashboardCard({
           <div className="flex items-center gap-2">
             <Cpu className="size-4 text-accent" />
             <span className="font-display text-base font-bold text-foreground">
-              AgriAI Real-time Advisory
+              AgriAI Grounded Advisory
             </span>
           </div>
           <span className="text-xs font-semibold text-accent">
-            {currentStation.advisory.confidence} ML Confidence
+            {currentStation.advisory.confidence}
           </span>
         </div>
 
@@ -143,7 +143,7 @@ export default function TelemetryDashboardCard({
       <div className="mt-4 flex items-start gap-2 text-xs text-muted">
         <ShieldAlert className="size-4 shrink-0 text-muted" />
         <span>
-          Telemetry readings are calibrated at 15-minute intervals. Agricultural decisions should take into account localized weather forecasts.
+          Recommendations are generated from Farmora agronomy knowledge and farmer-logged crop cycle stages.
         </span>
       </div>
     </div>

@@ -96,7 +96,7 @@ export default function MetricCard({ metric }: MetricCardProps) {
         {cardContent}
       </Tooltip.Trigger>
       <Tooltip.Content className="max-w-xs rounded-xl border border-[#cbe6d4] bg-white p-2.5 text-xs text-[#1e4e37] dark:border-emerald-800/60 dark:bg-[#102319] dark:text-emerald-100">
-        <p className="font-semibold text-emerald-900 dark:text-emerald-200">{label} Sensor Node</p>
+        <p className="font-semibold text-emerald-900 dark:text-emerald-200">{label}</p>
         <p className="mt-1 text-gray-600 dark:text-gray-300">{tooltipInfo}</p>
       </Tooltip.Content>
     </Tooltip>
