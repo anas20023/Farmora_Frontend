@@ -34,10 +34,13 @@ async function backendRequest<T>(
     path: string,
     init: { method: 'POST' | 'PATCH'; body?: unknown },
 ): Promise<T> {
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, '');
-    if (!baseUrl) {
+    const rawBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, '');
+    if (!rawBaseUrl) {
         throw new Error("The domain service is not configured.");
     }
+    const baseUrl = rawBaseUrl.endsWith('/api/v1')
+        ? rawBaseUrl
+        : `${rawBaseUrl}/api/v1`;
 
     const requestHeaders = await headers();
     const session = await getValidatedServerSession(requestHeaders);
@@ -52,7 +55,7 @@ async function backendRequest<T>(
         name: session.user.name,
     });
 
-    const response = await fetch(`${baseUrl}/api/v1${path}`, {
+    const response = await fetch(`${baseUrl}${path}`, {
         method: init.method,
         headers: {
             'Content-Type': 'application/json',
@@ -66,8 +69,13 @@ async function backendRequest<T>(
     const payload = await response.json().catch(() => null);
 
     if (!response.ok) {
+        const body = payload as {
+            message?: string;
+            error?: { message?: string } | string;
+        } | null;
         const message =
-            (payload as { message?: string } | null)?.message ??
+            body?.message ??
+            (typeof body?.error === 'string' ? body.error : body?.error?.message) ??
             "The request could not be completed.";
         throw new Error(message);
     }
@@ -210,7 +218,7 @@ export async function approveRoleRequestAction(
         // 2. Let the backend approve the profile and record the audit trail.
         await backendRequest(
             '/admin/role-requests/' + type + '/' + encodeURIComponent(profileId),
-            { method: 'PATCH', body: { status: 'APPROVED' } },
+            { method: 'PATCH', body: { action: 'APPROVE' } },
         );
 
         revalidatePath("/dashboard/admin/verification");
@@ -232,7 +240,7 @@ export async function rejectRoleRequestAction(
     try {
         await backendRequest(
             '/admin/role-requests/' + type + '/' + encodeURIComponent(profileId),
-            { method: 'PATCH', body: { status: 'REJECTED', rejectionReason: reason } },
+            { method: 'PATCH', body: { action: 'REJECT', rejectionReason: reason } },
         );
 
         revalidatePath("/dashboard/admin/verification");

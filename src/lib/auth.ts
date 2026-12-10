@@ -23,13 +23,6 @@ export const auth = betterAuth({
     },
     user: {
         additionalFields: {
-            role: {
-                type: 'string',
-                required: true,
-                defaultValue: 'user',
-                input: true, // Set to true if the field can be passed during sign-up
-                returned: true, // Set to true if it should be returned in API responses
-            },
             wished_role: {
                 type: 'string',
                 required: true,
