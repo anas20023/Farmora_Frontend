@@ -3,7 +3,7 @@
 import { Skeleton } from '@heroui/react';
 
 export interface LoadingSkeletonProps {
-    variant?: 'cards' | 'table' | 'detail' | 'list';
+    variant?: 'cards' | 'table' | 'detail' | 'list' | 'dashboard' | 'charts';
     count?: number;
     label?: string;
 }
@@ -90,6 +90,93 @@ export function LoadingSkeleton({
                         <Skeleton className="h-8 w-20 shrink-0 rounded" />
                     </div>
                 ))}
+                <span className="sr-only">{label}</span>
+            </div>
+        );
+    }
+
+    if (variant === 'dashboard') {
+        return (
+            <div
+                role="status"
+                aria-busy="true"
+                aria-label={label}
+                className="space-y-6"
+            >
+                {/* Metric strip */}
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded border border-border bg-surface p-6">
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <div key={index} className="space-y-2">
+                            <Skeleton className="h-3 w-24 rounded" />
+                            <Skeleton className="h-7 w-16 rounded" />
+                        </div>
+                    ))}
+                </div>
+
+                {/* Chart row */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {Array.from({ length: 2 }).map((_, index) => (
+                        <div
+                            key={index}
+                            className="rounded border border-border bg-surface p-5 space-y-4"
+                        >
+                            <Skeleton className="h-4 w-40 rounded" />
+                            <Skeleton className="h-56 w-full rounded-md" />
+                        </div>
+                    ))}
+                </div>
+
+                {/* List row */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {Array.from({ length: 2 }).map((_, index) => (
+                        <div
+                            key={index}
+                            className="rounded border border-border bg-surface p-5 space-y-3"
+                        >
+                            <Skeleton className="h-4 w-44 rounded" />
+                            {Array.from({ length: 3 }).map((__, rowIndex) => (
+                                <div
+                                    key={rowIndex}
+                                    className="flex items-center justify-between gap-4 py-2"
+                                >
+                                    <div className="space-y-1.5 flex-1">
+                                        <Skeleton className="h-3.5 w-40 rounded" />
+                                        <Skeleton className="h-3 w-56 rounded" />
+                                    </div>
+                                    <Skeleton className="h-4 w-16 shrink-0 rounded" />
+                                </div>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+
+                <span className="sr-only">{label}</span>
+            </div>
+        );
+    }
+
+    if (variant === 'charts') {
+        return (
+            <div
+                role="status"
+                aria-busy="true"
+                aria-label={label}
+                className="space-y-6"
+            >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <div
+                            key={index}
+                            className="rounded border border-border bg-surface p-5 space-y-4"
+                        >
+                            <div className="flex items-center justify-between">
+                                <Skeleton className="h-4 w-36 rounded" />
+                                <Skeleton className="h-3 w-20 rounded" />
+                            </div>
+                            <Skeleton className="h-52 w-full rounded-md" />
+                        </div>
+                    ))}
+                </div>
                 <span className="sr-only">{label}</span>
             </div>
         );

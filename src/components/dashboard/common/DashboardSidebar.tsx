@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BarChart3, ChevronLeft, ChevronRight, ClipboardCheck, Heart, History, LayoutDashboard, Menu, Package, Scale, ShieldCheck, ShoppingCart, Sprout, Star, UserCheck, UserRoundSearch, Users, Wheat, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCheck, Heart, History, LayoutDashboard, Menu, Package, Scale, ShieldCheck, ShoppingCart, Sprout, Star, UserCheck, UserRoundSearch, Users, Wheat, X } from "lucide-react";
 import type { DashboardConfig } from "@/config/dashboard";
 
 type DashboardSidebarProps = { config: DashboardConfig };
@@ -18,7 +18,6 @@ const navigationIcons = {
   Listings: ClipboardCheck,
   Disputes: Scale,
   "Audit Log": History,
-  Analytics: BarChart3,
   Orders: Package,
   Reviews: Star,
   Cart: ShoppingCart,

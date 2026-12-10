@@ -12,6 +12,7 @@ import {
     unbanUserAction,
 } from '@/actions/admin-users';
 import { SYSTEM_ROLES, type SystemRole } from '@/lib/api/contracts';
+import { ConfirmModal } from '@/components/common/feedback';
 import {
     ChevronLeft,
     ChevronRight,
@@ -61,6 +62,12 @@ export default function UserManagementClient({
     const [passwordUser, setPasswordUser] = useState<ListedUser | null>(null);
     const [newPassword, setNewPassword] = useState('');
     const [isActing, setIsActing] = useState(false);
+    const [pendingAction, setPendingAction] = useState<
+        | { kind: 'ban'; user: ListedUser }
+        | { kind: 'unban'; user: ListedUser }
+        | { kind: 'delete'; user: ListedUser }
+        | null
+    >(null);
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
     const navigate = (changes: Record<string, string>) => {
@@ -111,6 +118,63 @@ export default function UserManagementClient({
         setNewPassword('');
         setPasswordUser(null);
     };
+
+    const handlePendingAction = async (reason: string) => {
+        const pending = pendingAction;
+        if (!pending) return;
+
+        if (pending.kind === 'ban') {
+            await runAction(() =>
+                banUserAction(pending.user.id, reason.trim() || undefined),
+            );
+        } else if (pending.kind === 'unban') {
+            await runAction(() => unbanUserAction(pending.user.id));
+        } else {
+            await runAction(() => deleteUserAction(pending.user.id));
+        }
+
+        setPendingAction(null);
+    };
+
+    const pendingModal = (() => {
+        if (!pendingAction) return null;
+
+        if (pendingAction.kind === 'ban') {
+            return {
+                title: `Suspend ${pendingAction.user.email}?`,
+                description:
+                    'The account is banned immediately: sessions are revoked and marketplace access is blocked. The reason is recorded in the audit log.',
+                confirmLabel: 'Suspend account',
+                tone: 'danger' as const,
+                reasonLabel: 'Suspension reason',
+                reasonPlaceholder:
+                    'Describe the policy violation that justifies this suspension...',
+                requireReason: true,
+            };
+        }
+
+        if (pendingAction.kind === 'unban') {
+            return {
+                title: `Reinstate ${pendingAction.user.email}?`,
+                description:
+                    'The ban is lifted and the account regains full access. This change is recorded in the audit log.',
+                confirmLabel: 'Reinstate account',
+                tone: 'accent' as const,
+                reasonLabel: undefined,
+                requireReason: false,
+            };
+        }
+
+        return {
+            title: `Permanently delete ${pendingAction.user.email}?`,
+            description:
+                'This permanently removes the account and its linked records. This action cannot be undone.',
+            confirmLabel: 'Delete permanently',
+            tone: 'danger' as const,
+            reasonLabel: undefined,
+            requireReason: false,
+        };
+    })();
 
     return (
         <div className="space-y-6">
@@ -280,31 +344,19 @@ export default function UserManagementClient({
                                             <button
                                                 type="button"
                                                 disabled={isActing}
-                                                onClick={() => {
-                                                    if (user.banned) {
-                                                        runAction(() =>
-                                                            unbanUserAction(
-                                                                user.id,
-                                                            ),
-                                                        );
-                                                        return;
-                                                    }
-
-                                                    const reason =
-                                                        window.prompt(
-                                                            `Reason for suspending ${user.email}?`,
-                                                            'Violation of Farmora terms and conditions',
-                                                        );
-                                                    if (reason === null) return;
-
-                                                    runAction(() =>
-                                                        banUserAction(
-                                                            user.id,
-                                                            reason.trim() ||
-                                                                undefined,
-                                                        ),
-                                                    );
-                                                }}
+                                                onClick={() =>
+                                                    setPendingAction(
+                                                        user.banned
+                                                            ? {
+                                                                  kind: 'unban',
+                                                                  user,
+                                                              }
+                                                            : {
+                                                                  kind: 'ban',
+                                                                  user,
+                                                              },
+                                                    )
+                                                }
                                                 className="rounded-md border border-border p-2 text-muted hover:text-foreground"
                                                 title={
                                                     user.banned
@@ -330,18 +382,12 @@ export default function UserManagementClient({
                                             <button
                                                 type="button"
                                                 disabled={isActing}
-                                                onClick={() => {
-                                                    if (
-                                                        window.confirm(
-                                                            `Permanently delete ${user.email}? This cannot be undone.`,
-                                                        )
-                                                    )
-                                                        runAction(() =>
-                                                            deleteUserAction(
-                                                                user.id,
-                                                            ),
-                                                        );
-                                                }}
+                                                onClick={() =>
+                                                    setPendingAction({
+                                                        kind: 'delete',
+                                                        user,
+                                                    })
+                                                }
                                                 className="rounded-md border border-danger/40 p-2 text-danger hover:bg-danger/10"
                                                 title="Delete user">
                                                 <Trash2 className="size-4" />
@@ -427,6 +473,21 @@ export default function UserManagementClient({
                         </div>
                     </form>
                 </div>
+            ) : null}
+
+            {pendingModal ? (
+                <ConfirmModal
+                    isOpen
+                    title={pendingModal.title}
+                    description={pendingModal.description}
+                    confirmLabel={pendingModal.confirmLabel}
+                    tone={pendingModal.tone}
+                    reasonLabel={pendingModal.reasonLabel}
+                    requireReason={pendingModal.requireReason}
+                    isSubmitting={isActing}
+                    onClose={() => setPendingAction(null)}
+                    onConfirm={handlePendingAction}
+                />
             ) : null}
         </div>
     );

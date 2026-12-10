@@ -117,6 +117,8 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
     { pattern: /^\/ai\/conversations$/, methods: ['GET', 'POST'], auth: 'required' },
     { pattern: new RegExp(`^/ai/conversations/${UUID_OR_ID}$`), methods: ['GET', 'DELETE'], auth: 'required' },
     { pattern: new RegExp(`^/ai/conversations/${UUID_OR_ID}/messages$`), methods: ['POST'], auth: 'required' },
+    // Weather-grounded farmer advisory (forecast + crop cycle → do / don't)
+    { pattern: /^\/ai\/advisory$/, methods: ['GET'], auth: 'required' },
 
     // Admin
     { pattern: /^\/admin\/users$/, methods: ['GET'], auth: 'required' },

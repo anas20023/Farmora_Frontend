@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, Loader2, RefreshCw } from 'lucide-react';
+import { BarChart3, RefreshCw } from 'lucide-react';
+import { LoadingSkeleton } from '@/components/common/feedback';
 import {
     getAdminAnalytics,
     getCustomerAnalytics,
@@ -573,10 +574,10 @@ export function OverviewAnalytics({ role }: { role: OverviewRole }) {
             ) : null}
 
             {loading ? (
-                <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted">
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Loading analytics...</span>
-                </div>
+                <LoadingSkeleton
+                    variant="charts"
+                    label="Loading analytics charts"
+                />
             ) : !hasReport ? (
                 <ChartEmptyState message="Analytics are unavailable right now." />
             ) : role === 'farmer' && farmerReport ? (

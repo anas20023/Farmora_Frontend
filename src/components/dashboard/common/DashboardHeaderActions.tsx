@@ -4,6 +4,7 @@ import { Avatar, Button } from "@heroui/react";
 import { LogOut } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import DashboardThemeToggle from "@/components/dashboard/common/DashboardThemeToggle";
+import { NotificationBell } from "@/features/notifications";
 
 interface DashboardHeaderActionsProps {
   userName?: string | null;
@@ -19,7 +20,10 @@ export default function DashboardHeaderActions({
 
   return (
     <div className="flex flex-row justify-between items-center gap-4">
-      <DashboardThemeToggle />
+      <div className="flex items-center gap-1">
+        <DashboardThemeToggle />
+        <NotificationBell />
+      </div>
       <Avatar className="rounded-full">
         <Avatar.Image alt={displayName} src={userImage || ""} />
         <Avatar.Fallback>{initials}</Avatar.Fallback>

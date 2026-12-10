@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
     ArrowUpRight,
-    Loader2,
     Package,
     ShoppingBag,
     Sparkles,
 } from 'lucide-react';
+import { LoadingSkeleton } from '@/components/common/feedback';
 import { OverviewAnalytics } from '@/features/analytics/components/OverviewAnalytics';
 import { getCustomerRecommendations, type CustomerRecommendationItem } from '@/features/agri-ai';
 import { getOrders } from '@/features/orders-fulfillment/api';
@@ -64,10 +64,10 @@ export default function BuyerDashboardPage() {
             </div>
 
             {loading ? (
-                <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted">
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Loading buyer dashboard...</span>
-                </div>
+                <LoadingSkeleton
+                    variant="dashboard"
+                    label="Loading buyer dashboard"
+                />
             ) : (
                 <>
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded border border-border bg-surface p-6">

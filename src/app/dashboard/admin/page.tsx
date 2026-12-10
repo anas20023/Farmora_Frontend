@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-    BarChart3,
     Bot,
-    Loader2,
     Percent,
     ShieldCheck,
     Truck,
     Users,
 } from 'lucide-react';
+import { LoadingSkeleton } from '@/components/common/feedback';
 import { OverviewAnalytics } from '@/features/analytics/components/OverviewAnalytics';
 import {
     getAdminVerifications,
@@ -65,10 +64,10 @@ export default function AdminDashboardPage() {
             </div>
 
             {loading ? (
-                <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted">
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Loading platform operations...</span>
-                </div>
+                <LoadingSkeleton
+                    variant="dashboard"
+                    label="Loading platform operations"
+                />
             ) : (
                 <>
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded border border-border bg-surface p-6">

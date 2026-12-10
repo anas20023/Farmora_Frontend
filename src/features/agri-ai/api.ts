@@ -6,6 +6,7 @@ import type {
     CustomerRecommendationItem,
     FarmerRecommendationItem,
 } from './types';
+import type { FarmerAdvisory } from './types/advisory';
 
 function unwrap<T>(payload: ApiResponse<T> | T): T {
     if (
@@ -153,4 +154,34 @@ export async function getFarmerRecommendations(
             ? data.items
             : [];
     return { items, raw: data };
+}
+
+/**
+ * Fetches the weather-grounded farmer advisory.
+ *
+ * `coordinates` is the browser-reported location. When omitted the backend
+ * falls back to the farm's saved coordinates.
+ */
+export async function getFarmerAdvisory(
+    params?: {
+        farmId?: string;
+        coordinates?: { latitude: number; longitude: number };
+        days?: number;
+    },
+    signal?: AbortSignal,
+): Promise<FarmerAdvisory> {
+    const qs = new URLSearchParams();
+    if (params?.farmId) qs.set('farmId', params.farmId);
+    if (params?.coordinates) {
+        qs.set('latitude', String(params.coordinates.latitude));
+        qs.set('longitude', String(params.coordinates.longitude));
+    }
+    if (params?.days) qs.set('days', String(params.days));
+    const query = qs.toString();
+
+    const res = await bffRequest<ApiResponse<FarmerAdvisory> | FarmerAdvisory>(
+        `/ai/advisory${query ? `?${query}` : ''}`,
+        { method: 'GET', signal },
+    );
+    return unwrap(res);
 }

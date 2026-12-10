@@ -27,6 +27,7 @@ import {
     type CustomerRecommendationItem,
     type FarmerRecommendationItem,
 } from '@/features/agri-ai';
+import { FarmerAdvisoryPanel } from './FarmerAdvisoryPanel';
 
 interface AgriAiWorkspaceProps {
     role: 'farmer' | 'buyer';
@@ -212,6 +213,13 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                     <span>New Conversation</span>
                 </button>
             </div>
+
+            {/* Weather-grounded advisory (farmers only) */}
+            {role === 'farmer' ? (
+                <div className="rounded border border-border bg-surface p-5">
+                    <FarmerAdvisoryPanel />
+                </div>
+            ) : null}
 
             {/* Main Grid: Chat + Recommendations */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
