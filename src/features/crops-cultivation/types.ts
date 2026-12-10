@@ -97,6 +97,7 @@ export interface CreateCropCyclePayload {
     method: CultivationMethod | string;
     seedInfo?: string;
     fertilizerInfo?: string;
+    imageUrls?: string[];
 }
 
 export interface UpdateCropCyclePayload {
@@ -104,6 +105,7 @@ export interface UpdateCropCyclePayload {
     method?: CultivationMethod | string;
     seedInfo?: string;
     fertilizerInfo?: string;
+    imageUrls?: string[];
 }
 
 export interface CreateProgressEventPayload {

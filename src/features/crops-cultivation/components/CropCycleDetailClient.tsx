@@ -12,7 +12,7 @@ import {
     StatusBadge,
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
-import { formatAreaM2 } from '@/features/farms-plots';
+import { formatAreaM2, MediaUploader, type MediaAsset } from '@/features/farms-plots';
 import {
     getCropCycle,
     getCropCycleProgress,
@@ -38,6 +38,7 @@ export function CropCycleDetailClient({ cycleId }: CropCycleDetailClientProps) {
     const [editMethod, setEditMethod] = useState('');
     const [editSeedInfo, setEditSeedInfo] = useState('');
     const [editFertilizerInfo, setEditFertilizerInfo] = useState('');
+    const [editImages, setEditImages] = useState<MediaAsset[]>([]);
     const [isSavingMeta, setIsSavingMeta] = useState(false);
 
     const fetchCycle = useCallback(
@@ -61,6 +62,7 @@ export function CropCycleDetailClient({ cycleId }: CropCycleDetailClientProps) {
         setEditMethod(cycle.method);
         setEditSeedInfo(cycle.seedInfo ?? '');
         setEditFertilizerInfo(cycle.fertilizerInfo ?? '');
+        setEditImages([]);
         setIsEditingMetadata((prev) => !prev);
     };
 
@@ -80,8 +82,10 @@ export function CropCycleDetailClient({ cycleId }: CropCycleDetailClientProps) {
                 method: editMethod || undefined,
                 seedInfo: editSeedInfo.trim() || undefined,
                 fertilizerInfo: editFertilizerInfo.trim() || undefined,
+                imageUrls: editImages.map((image) => image.url).filter(Boolean),
             });
             cycleQuery.setData(updated);
+            await progressQuery.refetch();
             setIsEditingMetadata(false);
             toast.success('Cultivation metadata updated.');
         } catch (err) {
@@ -255,6 +259,14 @@ export function CropCycleDetailClient({ cycleId }: CropCycleDetailClientProps) {
                                     />
                                 </div>
                             </div>
+                            <MediaUploader
+                                purpose="CROP_PROGRESS"
+                                maxFiles={1}
+                                label="Replace crop photo"
+                                helperText="Optional. Select a new photo to add it as the current crop image. Leave empty to keep the existing photo."
+                                value={editImages}
+                                onChange={setEditImages}
+                            />
                             <div className="flex justify-end">
                                 <Button
                                     type="submit"

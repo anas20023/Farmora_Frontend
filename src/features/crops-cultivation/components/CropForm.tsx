@@ -7,8 +7,10 @@ import toast from 'react-hot-toast';
 import {
     AREA_UNIT_LABELS,
     formatAreaM2,
+    MediaUploader,
     toSquareMeters,
     type AreaUnit,
+    type MediaAsset,
 } from '@/features/farms-plots';
 import { useBffQuery } from '@/hooks/useBffQuery';
 import {
@@ -53,6 +55,7 @@ export function CropForm({
     const [method, setMethod] = useState<CultivationMethod>('ORGANIC');
     const [seedInfo, setSeedInfo] = useState('');
     const [fertilizerInfo, setFertilizerInfo] = useState('');
+    const [images, setImages] = useState<MediaAsset[]>([]);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -127,6 +130,7 @@ export function CropForm({
                 method,
                 seedInfo: seedInfo.trim() || undefined,
                 fertilizerInfo: fertilizerInfo.trim() || undefined,
+                imageUrls: images.map((image) => image.url).filter(Boolean),
             });
             toast.success(`Crop cycle started on ${plotCode}.`);
             onSuccess(created);
@@ -441,6 +445,15 @@ export function CropForm({
                             />
                         </div>
                     </div>
+
+                    <MediaUploader
+                        purpose="CROP_PROGRESS"
+                        maxFiles={1}
+                        label="Crop photo"
+                        helperText="Add an identifying crop photo now. You can replace it later from Edit Crop."
+                        value={images}
+                        onChange={setImages}
+                    />
 
                     <div className="flex justify-end gap-2 pt-3 border-t border-border/60">
                         {onCancel ? (

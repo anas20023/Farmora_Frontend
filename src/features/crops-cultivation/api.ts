@@ -50,7 +50,14 @@ function mapFrontendStageFromBackend(stage: unknown): CropCycleRecord['stage'] {
 
 function normalizeCultivationEvent(rawInput: unknown): CultivationEvent {
     const ev = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
-    const imageUrls: string[] = Array.isArray(ev.imageUrls) ? ev.imageUrls : [];
+    const description = String(ev.notes ?? ev.description ?? '');
+    const storedImageLine = description.match(/(?:^|\n)Images:\s*([\s\S]+)$/)?.[1];
+    const imageUrls: string[] = Array.isArray(ev.imageUrls)
+        ? ev.imageUrls.map(String)
+        : storedImageLine
+          ? storedImageLine.split(',').map((url) => url.trim()).filter(Boolean)
+          : [];
+    const notes = description.replace(/\nImages:\s*[\s\S]+$/, '').trim();
     const rawImages: any[] = Array.isArray(ev.images)
         ? ev.images
         : imageUrls.map((url, idx) => ({
@@ -63,7 +70,7 @@ function normalizeCultivationEvent(rawInput: unknown): CultivationEvent {
         id: String(ev.id ?? ''),
         cycleId: String(ev.cycleId ?? ev.cropCycleId ?? ''),
         stage: mapFrontendStageFromBackend(ev.stage ?? ev.activityType),
-        notes: String(ev.notes ?? ev.description ?? ''),
+        notes,
         occurredAt: String(ev.occurredAt ?? ev.activityDate ?? ev.createdAt ?? '').slice(0, 10),
         actorId: ev.actorId,
         actorName: ev.actorName,
@@ -171,6 +178,7 @@ export async function createPlotCropCycle(
         plantingDate: payload.plantingDate || undefined,
         expectedHarvestDate: payload.expectedHarvestDate || undefined,
         ...(notesParts.length > 0 ? { notes: notesParts.join(' · ') } : {}),
+        ...(payload.imageUrls?.length ? { imageUrls: payload.imageUrls } : {}),
     };
 
     const raw = await bffRequest<ApiResponse<CropCycleRecord> | CropCycleRecord>(
@@ -212,6 +220,7 @@ export async function updateCropCycle(
             ? { expectedHarvestDate: payload.expectedHarvestDate }
             : {}),
         ...(notesParts.length > 0 ? { notes: notesParts.join(' · ') } : {}),
+        ...(payload.imageUrls?.length ? { imageUrls: payload.imageUrls } : {}),
     };
 
     const raw = await bffRequest<ApiResponse<CropCycleRecord> | CropCycleRecord>(
