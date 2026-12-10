@@ -23,13 +23,16 @@ import {
 } from 'lucide-react';
 import {
     adminGetRoleRequests,
-    adminReviewRoleRequest,
-    adminVerifyFarmer,
     type RoleRequest,
     type RoleRequestType,
     type RoleRequestQueryStatus,
     type VerificationStatus,
 } from '@/lib/api/admin';
+import {
+    approveRoleRequestAction,
+    rejectRoleRequestAction,
+} from '@/actions/admin-users';
+import { normalizeSystemRole, type SystemRole } from '@/lib/api/contracts';
 
 // ─── local helpers ────────────────────────────────────────────────────────────
 
@@ -66,14 +69,39 @@ function ActionDialog({ request, onClose, onDone }: ActionDialogProps) {
         if (!decision) return;
         setLoading(true);
         try {
-            await adminReviewRoleRequest(request.type, request.profileId, {
-                status: decision,
-                reason: reason.trim() || undefined,
-            });
+            const trimmedReason = reason.trim() || undefined;
 
-            // For farmer approvals also push the verification status
-            if (request.type === 'farmer' && decision === 'APPROVED') {
-                await adminVerifyFarmer(request.profileId, { status: 'APPROVED' });
+            if (decision === 'APPROVED') {
+                // Better Auth's admin plugin owns `user.role`, so the role is
+                // applied through the plugin before the backend records the
+                // profile approval and the audit trail.
+                //
+                // The role granted is the one the account applied for
+                // (`wished_role`), which the backend treats as authoritative
+                // when it approves the application.
+                const role = normalizeSystemRole(
+                    request.user.wished_role ?? request.type,
+                ) as SystemRole;
+                const result = await approveRoleRequestAction(
+                    request.type,
+                    request.profileId,
+                    request.user.id,
+                    role,
+                );
+                if (!result.ok) {
+                    toast.error(result.message);
+                    return;
+                }
+            } else {
+                const result = await rejectRoleRequestAction(
+                    request.type,
+                    request.profileId,
+                    trimmedReason,
+                );
+                if (!result.ok) {
+                    toast.error(result.message);
+                    return;
+                }
             }
 
             toast.success(

@@ -1,8 +1,6 @@
 import { bffRequest } from '@/lib/api/bff-client';
-import type { ApiResponse, DomainRole, Paginated } from '@/lib/api/contracts';
+import type { ApiResponse, Paginated } from '@/lib/api/contracts';
 import type {
-    AdminAccountStatus,
-    AdminDomainUser,
     AuditEventRecord,
     DisputeRecord,
     DisputeStatus,
@@ -43,59 +41,6 @@ function normalizePaginated<T>(
         return { data: list, meta };
     }
     return { data: [], meta: { page, limit, total: 0 } };
-}
-
-export async function getAdminDomainUsers(
-    params?: {
-        page?: number;
-        limit?: number;
-        role?: DomainRole | 'ALL';
-        status?: AdminAccountStatus | 'ALL';
-    },
-    signal?: AbortSignal,
-): Promise<Paginated<AdminDomainUser>> {
-    const qs = new URLSearchParams();
-    if (params?.page) qs.set('page', String(params.page));
-    if (params?.limit) qs.set('limit', String(params.limit));
-    if (params?.role && params.role !== 'ALL') qs.set('role', params.role);
-    if (params?.status && params.status !== 'ALL') {
-        qs.set('status', params.status);
-    }
-    const query = qs.toString();
-
-    const raw = await bffRequest<
-        Paginated<AdminDomainUser> | ApiResponse<AdminDomainUser[]> | AdminDomainUser[]
-    >(`/admin/users${query ? `?${query}` : ''}`, { method: 'GET', signal });
-
-    return normalizePaginated(raw, params?.page ?? 1, params?.limit ?? 20);
-}
-
-export async function updateAdminUserStatus(
-    userId: string,
-    payload: { status: AdminAccountStatus; reason: string },
-): Promise<AdminDomainUser> {
-    const raw = await bffRequest<ApiResponse<AdminDomainUser> | AdminDomainUser>(
-        `/admin/users/${encodeURIComponent(userId)}/status`,
-        {
-            method: 'PATCH',
-            body: JSON.stringify(payload),
-        },
-    );
-    return unwrap(raw);
-}
-
-export async function updateAdminUserRole(
-    userId: string,
-    payload: { role: DomainRole; reason: string },
-): Promise<AdminDomainUser> {
-    const raw = await bffRequest<ApiResponse<AdminDomainUser> | AdminDomainUser>(
-        `/admin/users/${encodeURIComponent(userId)}/role`,
-        {
-            method: 'PATCH',
-            body: JSON.stringify(payload),
-        },
-    );
-    return unwrap(raw);
 }
 
 export async function getAdminVerifications(
@@ -475,12 +420,29 @@ export interface AdminDeliveryRecord {
     partnerContact?: string | null;
     trackingNumber?: string | null;
     deliveryNote?: string | null;
+    dispatchedAt?: string | null;
+    deliveredAt?: string | null;
     updatedAt?: string;
     createdAt?: string;
     order?: {
         id: string;
         orderNumber?: string;
         status?: string;
+        paymentStatus?: string | null;
+        farmerName?: string | null;
+        farmerId?: string | null;
+        customer?: { id: string; name?: string | null } | null;
+    };
+    /**
+     * Authoritative backend readiness. The UI MUST NOT duplicate delivery
+     * transition rules locally.
+     */
+    readiness?: {
+        allowedTargetStatuses: string[];
+        canDispatch: boolean;
+        canComplete: boolean;
+        blockedReason: string | null;
+        blockedMessage: string | null;
     };
 }
 

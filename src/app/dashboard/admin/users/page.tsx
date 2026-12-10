@@ -1,6 +1,6 @@
 import UserManagementClient, { type ListedUser } from "@/components/dashboard/admin/UserManagementClient";
-import { DomainUsersClient } from "@/features/administration";
 import { getAdminUsers } from "@/lib/admin-user-query";
+import { normalizeSystemRole } from "@/lib/api/contracts";
 
 const PAGE_SIZE = 10;
 
@@ -34,7 +34,7 @@ export default async function UserManagement({ searchParams }: PageProps<"/dashb
     email: user.email,
     image: user.image,
     username: user.username,
-    role: user.role || "user",
+    role: normalizeSystemRole(user.role),
     wishedRole: user.wished_role,
     emailVerified: user.emailVerified,
     banned: user.banned,
@@ -42,11 +42,6 @@ export default async function UserManagement({ searchParams }: PageProps<"/dashb
   }));
 
   return (
-    <div className="space-y-10">
-      <UserManagementClient users={users} total={result.total} page={page} pageSize={PAGE_SIZE} search={search} filter={filter} filterValue={filterValue} />
-      <div className="border-t border-border pt-8">
-        <DomainUsersClient />
-      </div>
-    </div>
+    <UserManagementClient users={users} total={result.total} page={page} pageSize={PAGE_SIZE} search={search} filter={filter} filterValue={filterValue} />
   );
 }

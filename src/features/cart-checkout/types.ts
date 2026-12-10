@@ -112,10 +112,21 @@ export interface CheckoutSession {
     orders: CheckoutCreatedOrderRef[];
 }
 
+/**
+ * Outcome of a simulated payment attempt.
+ *
+ * This is a request-level outcome, NOT the persisted backend `PaymentStatus`
+ * enum. `SUCCESS` maps to the persisted status `PAID`; `FAIL` maps to `FAILED`.
+ */
+export type PaymentOutcome = 'SUCCESS' | 'FAIL';
+
 export interface SimulatedPaymentResult {
     checkoutId: string;
     paymentId: string;
+    /** Persisted backend payment status (PAID | FAILED | PENDING | ...). */
     paymentStatus: PaymentStatus;
+    /** Request-level simulated outcome. */
+    outcome: PaymentOutcome;
     state: CheckoutSessionState;
     orders: CheckoutCreatedOrderRef[];
     message?: string;

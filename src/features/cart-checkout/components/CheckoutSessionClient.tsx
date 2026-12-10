@@ -30,6 +30,7 @@ import {
     createIdempotencyKey,
     formatRemainingHoldTime,
 } from '@/features/cart-checkout/schemas';
+import type { PaymentOutcome } from '@/features/cart-checkout/types';
 
 interface CheckoutSessionClientProps {
     checkoutId: string;
@@ -61,10 +62,10 @@ export function CheckoutSessionClient({
         return () => window.clearInterval(intervalId);
     }, [session]);
 
-    const handleSimulatePayment = async (outcome: 'SUCCESSFUL' | 'FAILED') => {
+    const handleSimulatePayment = async (outcome: PaymentOutcome) => {
         setIsPaying(true);
         const idemKey =
-            outcome === 'SUCCESSFUL'
+            outcome === 'SUCCESS'
                 ? successIdemKeyRef.current
                 : failIdemKeyRef.current;
 
@@ -74,7 +75,7 @@ export function CheckoutSessionClient({
                 outcome,
                 idemKey,
             );
-            if (result.paymentStatus === 'SUCCESSFUL') {
+            if (result.outcome === 'SUCCESS') {
                 toast.success('Simulated payment succeeded and orders were created!');
             } else {
                 toast.error(
@@ -329,7 +330,7 @@ export function CheckoutSessionClient({
                                     size="md"
                                     isDisabled={isPaying || isCancelling}
                                     onPress={() =>
-                                        handleSimulatePayment('SUCCESSFUL')
+                                        handleSimulatePayment('SUCCESS')
                                     }
                                     className="w-full bg-accent text-accent-foreground hover:bg-accent-hover font-semibold gap-2"
                                 >
@@ -346,7 +347,7 @@ export function CheckoutSessionClient({
                                     size="sm"
                                     isDisabled={isPaying || isCancelling}
                                     onPress={() =>
-                                        handleSimulatePayment('FAILED')
+                                        handleSimulatePayment('FAIL')
                                     }
                                     className="w-full text-danger border-danger/30 hover:bg-danger/10 gap-2"
                                 >

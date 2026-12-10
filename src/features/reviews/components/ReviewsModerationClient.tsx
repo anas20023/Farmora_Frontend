@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@heroui/react';
-import { ShieldAlert, Star, Trash2 } from 'lucide-react';
+import { CheckCircle2, ShieldAlert, Star, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
     EmptyState,
@@ -14,23 +14,22 @@ import {
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
 import { ReasonConfirmModal } from '@/features/administration';
-import { getAdminReviews, removeAdminReview } from '@/features/reviews/api';
+import { getAdminReviews, approveAdminReview, removeAdminReview } from '@/features/reviews/api';
 import { formatReviewKindLabel } from '@/features/reviews/schemas';
 import type {
+    AdminReviewRecord,
     ReviewKind,
-    ReviewRecord,
     ReviewStatus,
 } from '@/features/reviews/types';
 
 export function ReviewsModerationClient() {
     const [kindFilter, setKindFilter] = useState<ReviewKind | 'ALL'>('ALL');
     const [statusFilter, setStatusFilter] = useState<ReviewStatus | 'ALL'>(
-        'VISIBLE',
+        'PENDING',
     );
     const [page, setPage] = useState(1);
-    const [selectedReview, setSelectedReview] = useState<ReviewRecord | null>(
-        null,
-    );
+    const [selectedReview, setSelectedReview] =
+        useState<AdminReviewRecord | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const fetcher = useCallback(
@@ -67,6 +66,22 @@ export function ReviewsModerationClient() {
         }
     };
 
+    const handleApprove = async (review: AdminReviewRecord) => {
+        setIsSubmitting(true);
+        try {
+            await approveAdminReview(review.id);
+            toast.success('Review approved and published.');
+            setSelectedReview(null);
+            refetch();
+        } catch (err) {
+            toast.error(
+                err instanceof Error ? err.message : 'Unable to approve review.',
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     return (
         <div className="space-y-6">
             <div className="pb-2 border-b border-border/60">
@@ -74,7 +89,9 @@ export function ReviewsModerationClient() {
                     Review Moderation
                 </h1>
                 <p className="text-sm text-muted">
-                    Inspect customer ratings and soft-remove abusive or policy-violating reviews with recorded audit reasons.
+                    Approve pending reviews so they become publicly readable, or
+                    soft-remove abusive or policy-violating reviews with recorded
+                    audit reasons.
                 </p>
             </div>
 
@@ -119,7 +136,9 @@ export function ReviewsModerationClient() {
                         }}
                         className="rounded border border-border bg-background px-2.5 py-1.5 text-foreground focus:border-accent focus:outline-none"
                     >
-                        <option value="VISIBLE">Visible</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="PUBLISHED">Published</option>
+                        <option value="HIDDEN">Hidden</option>
                         <option value="REMOVED">Removed</option>
                         <option value="ALL">All Statuses</option>
                     </select>
@@ -171,7 +190,10 @@ export function ReviewsModerationClient() {
                                         href={`/dashboard/admin/orders/${rev.orderId}`}
                                         className="font-mono text-accent hover:underline"
                                     >
-                                        Order #{rev.orderId.slice(0, 8)}
+                                        Order #
+                                        {rev.orderNumber?.slice(0, 8) ??
+                                            rev.orderId?.slice(0, 8) ??
+                                            'unknown'}
                                     </Link>
                                 </div>
                                 <span className="text-muted">
@@ -184,9 +206,15 @@ export function ReviewsModerationClient() {
                                     {rev.kind === 'PRODUCT'
                                         ? rev.listingTitle ??
                                           rev.cropName ??
-                                          `Listing ${rev.listingId?.slice(0, 8) ?? ''}`
+                                          `Listing ${
+                                              rev.listingId?.slice(0, 8) ?? 'unknown'
+                                          }`
                                         : rev.farmerName ??
-                                          `Farmer ${rev.farmerId.slice(0, 8)}`}
+                                          `Farmer ${
+                                              rev.farmerId?.slice(0, 8) ??
+                                              rev.reviewerId?.slice(0, 8) ??
+                                              'unknown'
+                                          }`}
                                 </span>
                                 <div className="flex items-center gap-0.5">
                                     {[1, 2, 3, 4, 5].map((star) => (
@@ -218,7 +246,21 @@ export function ReviewsModerationClient() {
                             ) : null}
 
                             {rev.status !== 'REMOVED' ? (
-                                <div className="flex justify-end pt-2 border-t border-border/60">
+                                <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
+                                    {rev.status === 'PENDING' ? (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            isDisabled={isSubmitting}
+                                            onPress={() =>
+                                                handleApprove(rev)
+                                            }
+                                            className="text-success border-success/30 hover:bg-success/10 gap-1.5"
+                                        >
+                                            <CheckCircle2 className="size-3.5" />
+                                            <span>Approve &amp; Publish</span>
+                                        </Button>
+                                    ) : null}
                                     <Button
                                         size="sm"
                                         variant="outline"

@@ -87,6 +87,10 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
     { pattern: new RegExp(`^/orders/${UUID_OR_ID}/cancellation-requests/${UUID_OR_ID}/resolve$`), methods: ['POST'], auth: 'required' },
     { pattern: new RegExp(`^/orders/${UUID_OR_ID}/farmer-rating$`), methods: ['POST'], auth: 'required' },
     { pattern: new RegExp(`^/orders/${UUID_OR_ID}/items/${UUID_OR_ID}/review$`), methods: ['POST'], auth: 'required' },
+    // Two-way reviews (buyer -> farmer and farmer -> buyer)
+    { pattern: new RegExp(`^/orders/${UUID_OR_ID}/items/${UUID_OR_ID}/reviews$`), methods: ['POST'], auth: 'required' },
+    // Buyer-confirmed delivery receipt (idempotent)
+    { pattern: new RegExp(`^/orders/${UUID_OR_ID}/delivery/confirm$`), methods: ['POST'], auth: 'required' },
 
     // Addresses
     { pattern: /^\/addresses$/, methods: ['GET', 'POST'], auth: 'required' },
@@ -94,6 +98,8 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
 
     // Reviews & disputes
     { pattern: /^\/reviews\/me$/, methods: ['GET'], auth: 'required' },
+    // Public landing-page testimonials (PUBLISHED reviews only)
+    { pattern: /^\/public\/reviews$/, methods: ['GET'], auth: 'public' },
     { pattern: /^\/disputes$/, methods: ['GET', 'POST'], auth: 'required' },
     { pattern: new RegExp(`^/disputes/${UUID_OR_ID}$`), methods: ['GET'], auth: 'required' },
     { pattern: new RegExp(`^/disputes/${UUID_OR_ID}/messages$`), methods: ['POST'], auth: 'required' },
@@ -115,7 +121,13 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
     // Admin
     { pattern: /^\/admin\/users$/, methods: ['GET'], auth: 'required' },
     { pattern: new RegExp(`^/admin/users/${UUID_OR_ID}/status$`), methods: ['PATCH'], auth: 'required' },
-    { pattern: new RegExp(`^/admin/users/${UUID_OR_ID}/role$`), methods: ['PATCH'], auth: 'required' },
+    // Better Auth's `admin()` plugin owns `role`/`banned`. These backend
+    // routes are the domain layer: a precheck that enforces the
+    // last-administrator guard, and a record step that writes the audit
+    // trail and applies the domain side effects.
+    { pattern: new RegExp(`^/admin/users/${UUID_OR_ID}/role/precheck$`), methods: ['POST'], auth: 'required' },
+    { pattern: new RegExp(`^/admin/users/${UUID_OR_ID}/role$`), methods: ['POST'], auth: 'required' },
+    { pattern: new RegExp(`^/admin/users/${UUID_OR_ID}/ban/precheck$`), methods: ['POST'], auth: 'required' },
     { pattern: new RegExp(`^/admin/users/${UUID_OR_ID}/ban$`), methods: ['POST'], auth: 'required' },
     { pattern: /^\/admin\/role-requests$/, methods: ['GET'], auth: 'required' },
     { pattern: new RegExp(`^/admin/role-requests/(farmer|buyer)/${UUID_OR_ID}$`), methods: ['PATCH'], auth: 'required' },
@@ -132,6 +144,7 @@ const ALLOWLIST: ReadonlyArray<RouteRule> = [
     { pattern: /^\/admin\/settings\/commission$/, methods: ['GET', 'PATCH'], auth: 'required' },
     { pattern: /^\/admin\/reviews$/, methods: ['GET'], auth: 'required' },
     { pattern: new RegExp(`^/admin/reviews/${UUID_OR_ID}/remove$`), methods: ['POST'], auth: 'required' },
+    { pattern: new RegExp(`^/admin/reviews/${UUID_OR_ID}/approve$`), methods: ['POST'], auth: 'required' },
     { pattern: /^\/admin\/ai\/metrics$/, methods: ['GET'], auth: 'required' },
     { pattern: /^\/admin\/knowledge$/, methods: ['GET', 'POST'], auth: 'required' },
     { pattern: new RegExp(`^/admin/knowledge/${UUID_OR_ID}/approve$`), methods: ['POST'], auth: 'required' },

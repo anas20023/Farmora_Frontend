@@ -9,6 +9,7 @@ import {
     sendPasswordResetEmail,
     sendVerificationEmail,
 } from '@/lib/email';
+import { farmoraAdminRoles } from '@/lib/auth-roles';
 
 export const auth = betterAuth({
     database: {
@@ -116,7 +117,14 @@ export const auth = betterAuth({
                     .replaceAll('4', 'a');
             },
         }),
-        admin(),
+        admin({
+            // Farmora's four account roles. The plugin only accepts roles
+            // declared here, and `farmer` / `buyer` are ordinary domain
+            // roles with no administrative permissions.
+            roles: farmoraAdminRoles,
+            defaultRole: 'user',
+            adminRoles: ['admin'],
+        }),
         jwt(),
     ],
     session: {

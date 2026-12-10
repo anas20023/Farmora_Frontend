@@ -7,9 +7,11 @@ import toast from 'react-hot-toast';
 import {
     banUserAction,
     deleteUserAction,
+    setUserRoleAction,
     setUserPasswordAction,
     unbanUserAction,
 } from '@/actions/admin-users';
+import { SYSTEM_ROLES, type SystemRole } from '@/lib/api/contracts';
 import {
     ChevronLeft,
     ChevronRight,
@@ -26,7 +28,7 @@ export type ListedUser = {
     email: string;
     image: string | null;
     username: string | null;
-    role: string;
+    role: SystemRole;
     wishedRole: string | null;
     emailVerified: boolean;
     banned: boolean;
@@ -228,8 +230,34 @@ export default function UserManagementClient({
                                             </p>
                                         ) : null}
                                     </td>
-                                    <td className="px-5 py-4 capitalize">
-                                        {user.role}
+                                    <td className="px-5 py-4">
+                                        <label className="sr-only" htmlFor={`role-${user.id}`}>
+                                            Role for {user.email}
+                                        </label>
+                                        <select
+                                            id={`role-${user.id}`}
+                                            value={user.role}
+                                            disabled={isActing}
+                                            onChange={(event) => {
+                                                const nextRole = event.target
+                                                    .value as SystemRole;
+                                                runAction(() =>
+                                                    setUserRoleAction(
+                                                        user.id,
+                                                        nextRole,
+                                                    ),
+                                                );
+                                            }}
+                                            className="h-9 rounded-md border border-border bg-surface px-2 text-sm text-foreground capitalize outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50">
+                                            {SYSTEM_ROLES.map((role) => (
+                                                <option
+                                                    key={role}
+                                                    value={role}
+                                                    className="bg-surface text-foreground">
+                                                    {role}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </td>
                                     <td className="px-5 py-4">
                                         <span
@@ -252,17 +280,31 @@ export default function UserManagementClient({
                                             <button
                                                 type="button"
                                                 disabled={isActing}
-                                                onClick={() =>
+                                                onClick={() => {
+                                                    if (user.banned) {
+                                                        runAction(() =>
+                                                            unbanUserAction(
+                                                                user.id,
+                                                            ),
+                                                        );
+                                                        return;
+                                                    }
+
+                                                    const reason =
+                                                        window.prompt(
+                                                            `Reason for suspending ${user.email}?`,
+                                                            'Violation of Farmora terms and conditions',
+                                                        );
+                                                    if (reason === null) return;
+
                                                     runAction(() =>
-                                                        user.banned
-                                                            ? unbanUserAction(
-                                                                  user.id,
-                                                              )
-                                                            : banUserAction(
-                                                                  user.id,
-                                                              ),
-                                                    )
-                                                }
+                                                        banUserAction(
+                                                            user.id,
+                                                            reason.trim() ||
+                                                                undefined,
+                                                        ),
+                                                    );
+                                                }}
                                                 className="rounded-md border border-border p-2 text-muted hover:text-foreground"
                                                 title={
                                                     user.banned

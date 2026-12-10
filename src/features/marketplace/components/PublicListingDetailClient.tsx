@@ -504,12 +504,10 @@ export function PublicListingDetailClient({
                                   kind: 'PRODUCT' as const,
                                   customerId: 'static-reviewer',
                                   authorName: rev.authorName,
-                                  orderId: 'static-order',
                                   farmerId: listing.farmer.id,
                                   listingId: listing.id,
                                   rating: rev.rating,
                                   comment: rev.comment,
-                                  status: 'VISIBLE' as const,
                                   createdAt: rev.createdAt,
                               }))
                             : undefined

@@ -11,9 +11,8 @@ import {
     StatusBadge,
 } from '@/components/common/feedback';
 import { useBffQuery } from '@/hooks/useBffQuery';
-import { formatBdtMinor } from '@/lib/api/contracts';
+import { formatBdtMinor, ORDER_STATUSES } from '@/lib/api/contracts';
 import { getOrders } from '@/features/orders-fulfillment/api';
-import { SRS_ORDER_STAGES } from '@/features/orders-fulfillment/schemas';
 
 interface OrdersListClientProps {
     viewerRole: 'buyer' | 'farmer' | 'admin';
@@ -86,13 +85,11 @@ export function OrdersListClient({ viewerRole }: OrdersListClientProps) {
                         className="rounded border border-border bg-background px-2.5 py-1.5 text-foreground focus:border-accent focus:outline-none"
                     >
                         <option value="ALL">All Statuses</option>
-                        {SRS_ORDER_STAGES.map((stage) => (
-                            <option key={stage.key} value={stage.key}>
-                                {stage.label}
+                        {ORDER_STATUSES.map((status) => (
+                            <option key={status} value={status}>
+                                {status.replace(/_/g, ' ')}
                             </option>
                         ))}
-                        <option value="REJECTED">Rejected</option>
-                        <option value="CANCELLED">Cancelled</option>
                     </select>
                 </div>
 

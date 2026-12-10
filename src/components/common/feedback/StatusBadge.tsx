@@ -5,6 +5,7 @@ import {
     AlertCircle,
     CheckCircle2,
     Clock3,
+    EyeOff,
     PackageCheck,
     ShieldAlert,
     Truck,
@@ -28,7 +29,8 @@ const STATUS_MAP: Record<string, StatusAppearance> = {
     REJECTED: { label: 'Rejected', tone: 'danger', Icon: XCircle },
     SUSPENDED: { label: 'Suspended', tone: 'danger', Icon: ShieldAlert },
     REMOVED: { label: 'Removed', tone: 'danger', Icon: XCircle },
-    VISIBLE: { label: 'Visible', tone: 'success', Icon: CheckCircle2 },
+    PUBLISHED: { label: 'Published', tone: 'success', Icon: CheckCircle2 },
+    HIDDEN: { label: 'Hidden', tone: 'default', Icon: EyeOff },
     DRAFT: { label: 'Draft', tone: 'default', Icon: AlertCircle },
 
     // Disputes
@@ -44,21 +46,21 @@ const STATUS_MAP: Record<string, StatusAppearance> = {
     // Orders & delivery
     PLACED: { label: 'Placed', tone: 'default', Icon: Clock3 },
     CONFIRMED: { label: 'Confirmed', tone: 'accent', Icon: CheckCircle2 },
-    PREPARING: { label: 'Preparing', tone: 'accent', Icon: Clock3 },
+    PROCESSING: { label: 'Processing', tone: 'accent', Icon: Clock3 },
     HARVESTED: { label: 'Harvested', tone: 'success', Icon: PackageCheck },
-    PACKED: { label: 'Packed', tone: 'accent', Icon: PackageCheck },
     OUT_FOR_DELIVERY: { label: 'Out for Delivery', tone: 'warning', Icon: Truck },
     DELIVERED: { label: 'Delivered', tone: 'success', Icon: CheckCircle2 },
     CANCELLED: { label: 'Cancelled', tone: 'danger', Icon: XCircle },
-
-    // Payments
-    SUCCESSFUL: { label: 'Successful', tone: 'success', Icon: CheckCircle2 },
-    FAILED: { label: 'Failed', tone: 'danger', Icon: XCircle },
     REFUNDED: { label: 'Refunded', tone: 'warning', Icon: AlertCircle },
+    DISPATCHED: { label: 'Dispatched', tone: 'warning', Icon: Truck },
+
+    // Payments (backend PaymentStatus enum)
+    PAID: { label: 'Paid', tone: 'success', Icon: CheckCircle2 },
+    FAILED: { label: 'Failed', tone: 'danger', Icon: XCircle },
+    PARTIALLY_REFUNDED: { label: 'Partially Refunded', tone: 'warning', Icon: AlertCircle },
 
     // Account status
     ACTIVE: { label: 'Active', tone: 'success', Icon: CheckCircle2 },
-    UNASSIGNED: { label: 'Unassigned', tone: 'default', Icon: Clock3 },
     ASSIGNED: { label: 'Assigned', tone: 'accent', Icon: Truck },
 };
 

@@ -1,11 +1,12 @@
 import { bffRequest } from '@/lib/api/bff-client';
-import type { ApiResponse } from '@/lib/api/contracts';
+import type { ApiResponse, PaymentStatus } from '@/lib/api/contracts';
 import type {
     CartSummary,
     CheckoutQuote,
     CheckoutSession,
     CreateAddressPayload,
     DeliveryAddress,
+    PaymentOutcome,
     SimulatedPaymentResult,
 } from './types';
 
@@ -248,7 +249,7 @@ function normalizeCheckoutSession(rawInput: any): CheckoutSession {
     ) as CheckoutSession['state'];
     const paymentStatus: CheckoutSession['paymentStatus'] =
         state === 'COMPLETED'
-            ? 'SUCCESSFUL'
+            ? 'PAID'
             : state === 'FAILED' || state === 'EXPIRED' || state === 'CANCELLED'
               ? 'FAILED'
               : 'PENDING';
@@ -256,7 +257,7 @@ function normalizeCheckoutSession(rawInput: any): CheckoutSession {
     return {
         checkoutId: String(raw.checkoutId ?? raw.id ?? ''),
         state,
-        paymentStatus: raw.paymentStatus ?? paymentStatus,
+        paymentStatus: normalizePersistedPaymentStatus(raw.paymentStatus) ?? paymentStatus,
         addressSnapshot: normalizeAddress(raw.addressSnapshot ?? raw.address ?? {}),
         productSubtotal: toMoney(raw.productSubtotal, raw.subtotalMinor ?? totalMinor),
         deliveryFee: toMoney(raw.deliveryFee, raw.deliveryFeeMinor ?? 0),
@@ -277,20 +278,42 @@ function normalizeCheckoutSession(rawInput: any): CheckoutSession {
     };
 }
 
+/**
+ * Normalizes a backend `PaymentStatus` wire value.
+ * Returns null for values that are not part of the persisted enum.
+ */
+function normalizePersistedPaymentStatus(raw: unknown): PaymentStatus | null {
+    if (raw === undefined || raw === null) return null;
+    const s = String(raw).toUpperCase();
+    if (
+        s === 'PENDING' ||
+        s === 'PAID' ||
+        s === 'FAILED' ||
+        s === 'REFUNDED' ||
+        s === 'PARTIALLY_REFUNDED'
+    ) {
+        return s;
+    }
+    return null;
+}
+
 function normalizeSimulatedPayment(rawInput: any): SimulatedPaymentResult {
     const raw = (rawInput && typeof rawInput === 'object' ? rawInput : {}) as Record<string, any>;
     const rawOrders: any[] = Array.isArray(raw.orders) ? raw.orders : [];
     const statusStr = String(raw.status ?? raw.paymentStatus ?? '').toUpperCase();
     const isSuccess =
-        statusStr === 'COMPLETED' || statusStr === 'SUCCESSFUL' || statusStr === 'PAID';
+        statusStr === 'COMPLETED' || statusStr === 'SUCCESS' || statusStr === 'PAID';
+    // Persisted backend PaymentStatus: a successful simulation is PAID.
     const paymentStatus: SimulatedPaymentResult['paymentStatus'] = isSuccess
-        ? 'SUCCESSFUL'
+        ? 'PAID'
         : 'FAILED';
+    const outcome: PaymentOutcome = isSuccess ? 'SUCCESS' : 'FAIL';
 
     return {
         checkoutId: String(raw.checkoutId ?? ''),
         paymentId: String(raw.orders?.[0]?.paymentId ?? raw.paymentId ?? ''),
         paymentStatus,
+        outcome,
         state: isSuccess ? 'COMPLETED' : 'FAILED',
         orders: rawOrders.map((o) => {
             const orderMinor = Math.round(Number(o.total ?? 0) * 100);
@@ -389,10 +412,10 @@ export async function cancelCheckoutSession(
 
 export async function simulateCheckoutPayment(
     checkoutId: string,
-    outcome: 'SUCCESSFUL' | 'FAILED',
+    outcome: PaymentOutcome,
     idempotencyKey: string,
 ): Promise<SimulatedPaymentResult> {
-    const backendOutcome = outcome === 'SUCCESSFUL' ? 'SUCCESS' : 'FAIL';
+    const backendOutcome = outcome === 'SUCCESS' ? 'SUCCESS' : 'FAIL';
     const raw = await bffRequest<
         ApiResponse<SimulatedPaymentResult> | SimulatedPaymentResult
     >(`/payments/${encodeURIComponent(checkoutId)}/simulate`, {

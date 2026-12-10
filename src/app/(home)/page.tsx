@@ -3,6 +3,7 @@ import HowItWorksSection from "@/components/home/HowItWorksSection";
 import AgriAiSection from "@/components/home/AgriAiSection";
 import FeaturedCropsSection from "@/components/home/FeaturedCropsSection";
 import FeaturedFarmsSection from "@/components/home/FeaturedFarmsSection";
+import LandingReviewsSection from "@/components/home/reviews/LandingReviewsSection";
 import CtaSection from "@/components/home/CtaSection";
 
 
@@ -16,6 +17,7 @@ export default function Home() {
         <AgriAiSection />
         <FeaturedCropsSection />
         <FeaturedFarmsSection />
+        <LandingReviewsSection />
         <CtaSection />
       </main>
     </div>

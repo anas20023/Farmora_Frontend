@@ -113,6 +113,10 @@ export interface RoleRequest {
         name: string;
         email: string;
         image: string | null;
+        /** Current persisted account role. */
+        role?: string | null;
+        /** Role the account applied for; becomes the role on approval. */
+        wished_role?: string | null;
     };
     profile?: FarmerProfile | BuyerProfile;
     submittedAt: string;
@@ -193,6 +197,8 @@ export async function adminGetRoleRequests(
                 name: item.user.name,
                 email: item.user.email,
                 image: item.user.image ?? null,
+                role: item.user.role ?? null,
+                wished_role: item.user.wished_role ?? null,
             },
             profile: {
                 id: item.profileId,
@@ -217,92 +223,6 @@ export async function adminGetRoleRequests(
     return raw as GetRoleRequestsResponse;
 }
 
-// ─── PATCH /admin/role-requests/:type/:profileId ─────────────────────────────
-
-export interface ReviewRoleRequestBody {
-    status?: 'APPROVED' | 'REJECTED';
-    action?: 'APPROVE' | 'REJECT';
-    reason?: string;
-    rejectionReason?: string;
-}
-
-export interface ReviewRoleRequestResponse {
-    message: string;
-    profileId?: string;
-    status?: VerificationStatus;
-    data?: unknown;
-}
-
-export async function adminReviewRoleRequest(
-    type: RoleRequestType,
-    profileId: string,
-    body: ReviewRoleRequestBody,
-): Promise<ReviewRoleRequestResponse> {
-    const action = body.action || (body.status === 'APPROVED' ? 'APPROVE' : 'REJECT');
-    const rejectionReason = body.rejectionReason || body.reason;
-
-    const raw = await bffRequest<ApiEnvelope<ReviewRoleRequestResponse> | ReviewRoleRequestResponse>(
-        `/admin/role-requests/${type}/${profileId}`,
-        {
-            method: 'PATCH',
-            body: JSON.stringify({
-                action,
-                status: body.status || (action === 'APPROVE' ? 'APPROVED' : 'REJECTED'),
-                rejectionReason,
-                reason: rejectionReason,
-            }),
-        },
-    );
-    return isApiEnvelope<ReviewRoleRequestResponse>(raw) ? raw.data : raw as ReviewRoleRequestResponse;
-}
-
-// ─── PATCH /admin/users/:userId/role ────────────────────────────────────────
-
-export interface UpdateUserRoleBody {
-    role: SystemRole;
-}
-
-export interface UpdateUserRoleResponse {
-    message: string;
-    userId: string;
-    role: SystemRole;
-}
-
-export async function adminUpdateUserRole(
-    userId: string,
-    body: UpdateUserRoleBody,
-): Promise<UpdateUserRoleResponse> {
-    const raw = await bffRequest<ApiEnvelope<UpdateUserRoleResponse> | UpdateUserRoleResponse>(`/admin/users/${userId}/role`, {
-        method: 'PATCH',
-        body: JSON.stringify(body),
-    });
-    return isApiEnvelope<UpdateUserRoleResponse>(raw) ? raw.data : raw as UpdateUserRoleResponse;
-}
-
-// ─── POST /admin/users/:userId/ban ──────────────────────────────────────────
-
-export interface BanUserBody {
-    banned: boolean;
-    reason?: string;
-}
-
-export interface BanUserResponse {
-    message: string;
-    userId: string;
-    banned: boolean;
-}
-
-export async function adminBanUser(
-    userId: string,
-    body: BanUserBody,
-): Promise<BanUserResponse> {
-    const raw = await bffRequest<ApiEnvelope<BanUserResponse> | BanUserResponse>(`/admin/users/${userId}/ban`, {
-        method: 'POST',
-        body: JSON.stringify(body),
-    });
-    return isApiEnvelope<BanUserResponse>(raw) ? raw.data : raw as BanUserResponse;
-}
-
 // ─── PATCH /admin/farmers/:profileId/verification ───────────────────────────
 
 export interface VerifyFarmerBody {
@@ -313,16 +233,5 @@ export interface VerifyFarmerResponse {
     message: string;
     profileId: string;
     status: VerificationStatus;
-}
-
-export async function adminVerifyFarmer(
-    profileId: string,
-    body: VerifyFarmerBody,
-): Promise<VerifyFarmerResponse> {
-    const raw = await bffRequest<ApiEnvelope<VerifyFarmerResponse> | VerifyFarmerResponse>(
-        `/admin/farmers/${profileId}/verification`,
-        { method: 'PATCH', body: JSON.stringify(body) },
-    );
-    return isApiEnvelope<VerifyFarmerResponse>(raw) ? raw.data : raw as VerifyFarmerResponse;
 }
 

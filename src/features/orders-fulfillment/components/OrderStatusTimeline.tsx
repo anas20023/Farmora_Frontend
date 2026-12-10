@@ -4,8 +4,9 @@ import { CheckCircle2, Circle, History, XCircle } from 'lucide-react';
 import { StatusBadge } from '@/components/common/feedback';
 import type { OrderStatus } from '@/lib/api/contracts';
 import {
-    SRS_ORDER_STAGES,
+    ORDER_FORWARD_STAGES,
     getOrderStageIndex,
+    isTerminalOrderStatus,
 } from '@/features/orders-fulfillment/schemas';
 import type { OrderStatusEventItem } from '@/features/orders-fulfillment/types';
 
@@ -18,8 +19,7 @@ export function OrderStatusTimeline({
     currentStatus,
     history,
 }: OrderStatusTimelineProps) {
-    const isTerminalRejected =
-        currentStatus === 'REJECTED' || currentStatus === 'CANCELLED';
+    const isTerminal = isTerminalOrderStatus(currentStatus);
     const activeIndex = getOrderStageIndex(currentStatus);
 
     return (
@@ -32,7 +32,7 @@ export function OrderStatusTimeline({
                     <StatusBadge status={currentStatus} />
                 </div>
 
-                {isTerminalRejected ? (
+                {isTerminal ? (
                     <div
                         role="status"
                         className="flex items-center gap-2.5 rounded-md border border-danger/30 bg-danger/10 p-4 text-xs text-danger"
@@ -44,8 +44,8 @@ export function OrderStatusTimeline({
                         </span>
                     </div>
                 ) : (
-                    <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
-                        {SRS_ORDER_STAGES.map((stage, index) => {
+                    <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                        {ORDER_FORWARD_STAGES.map((stage, index) => {
                             const isCompleted = index < activeIndex;
                             const isCurrent = index === activeIndex;
                             return (

@@ -1,4 +1,4 @@
-import type { DomainRole } from '@/lib/api/contracts';
+import type { SystemRole } from '@/lib/api/contracts';
 
 export type AdminAccountStatus = 'ACTIVE' | 'SUSPENDED';
 
@@ -28,7 +28,8 @@ export interface AdminDomainUser {
     name: string;
     email: string;
     phone?: string | null;
-    role: DomainRole;
+    /** Canonical persisted role (`user` | `farmer` | `buyer` | `admin`). */
+    role: SystemRole;
     status: AdminAccountStatus;
     createdAt: string;
 }
@@ -71,7 +72,7 @@ export interface DisputeEventItem {
     id: string;
     actorId?: string;
     actorName?: string | null;
-    actorRole?: DomainRole | string;
+    actorRole?: SystemRole | string;
     status?: DisputeStatus | string;
     note?: string | null;
     createdAt: string;
@@ -82,7 +83,7 @@ export interface DisputeRecord {
     orderId: string;
     openedBy: string;
     openedByName?: string;
-    openedByRole: DomainRole | string;
+    openedByRole: SystemRole | string;
     reason: string;
     description: string;
     status: DisputeStatus;

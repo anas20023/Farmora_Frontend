@@ -95,7 +95,7 @@ export function MyReviewsClient() {
                                     </span>
                                     <StatusBadge status={rev.status} />
                                     <span className="font-mono text-muted">
-                                        Order #{rev.orderId.slice(0, 8)}
+                                        Order #{rev.orderNumber}
                                     </span>
                                 </div>
                                 <span className="text-muted">
