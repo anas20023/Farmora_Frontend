@@ -9,6 +9,7 @@ import { CheckCircle2, ShieldCheck, X, Plus, Minus } from "lucide-react";
 import { BffError } from "@/lib/api/bff-client";
 import { upsertCartItem } from "@/features/cart-checkout";
 import type { CropItem } from "@/types/crops";
+import ShareLinkButton from "@/components/common/ShareLinkButton";
 
 interface PreOrderModalProps {
   crop: CropItem | null;
@@ -215,6 +216,17 @@ export default function PreOrderModal({
             </div>
 
             <div className="mt-6 flex justify-end gap-3">
+              <a
+                href={`/marketplace/${encodeURIComponent(crop.id)}`}
+                onClick={onClose}
+                className="inline-flex items-center rounded border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-secondary"
+              >
+                Open listing
+              </a>
+              <ShareLinkButton
+                title={crop.title}
+                url={`/marketplace/${encodeURIComponent(crop.id)}`}
+              />
               <button
                 type="button"
                 onClick={onClose}

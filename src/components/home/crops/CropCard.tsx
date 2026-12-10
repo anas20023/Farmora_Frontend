@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import type { CropItem } from "@/types/crops";
+import ShareLinkButton from "@/components/common/ShareLinkButton";
 
 interface CropCardProps {
   crop: CropItem;
@@ -46,13 +47,19 @@ export default function CropCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onPreOrder(crop)}
-          className="absolute bottom-3 right-3 z-10 rounded bg-foreground px-3 py-1.5 text-xs font-semibold text-background transition-opacity hover:opacity-90"
-        >
-          Pre-Order
-        </button>
+        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+          <ShareLinkButton
+            title={crop.title}
+            url={`/marketplace/${encodeURIComponent(crop.id)}`}
+          />
+          <button
+            type="button"
+            onClick={() => onPreOrder(crop)}
+            className="rounded bg-foreground px-3 py-1.5 text-xs font-semibold text-background transition-opacity hover:opacity-90"
+          >
+            Pre-Order
+          </button>
+        </div>
       </div>
 
       {/* Item info outside tile aligned to left */}

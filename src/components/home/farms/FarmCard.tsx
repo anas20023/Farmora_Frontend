@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { BadgeCheck, MapPin } from "lucide-react";
 import type { VerifiedFarmItem } from "@/types/farms";
+import ShareLinkButton from "@/components/common/ShareLinkButton";
 
 interface FarmCardProps {
   farm: VerifiedFarmItem;
@@ -58,13 +59,19 @@ export default function FarmCard({ farm, onSelectFarm }: FarmCardProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSelectFarm(farm)}
-          className="mt-4 w-full rounded border border-border bg-surface py-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-secondary"
-        >
-          View Farm Registry & Batches
-        </button>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={() => onSelectFarm(farm)}
+            className="min-w-0 flex-1 rounded border border-border bg-surface py-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-secondary"
+          >
+            View Farm Registry &amp; Batches
+          </button>
+          <ShareLinkButton
+            title={farm.name}
+            url={`/farms?farm=${encodeURIComponent(farm.id)}`}
+          />
+        </div>
       </div>
     </div>
   );

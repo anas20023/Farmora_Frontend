@@ -633,7 +633,7 @@ export default function MarketplaceClient({
       <MarketplaceHero stats={stats} />
 
       {/* 2. Main Marketplace Content Area */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      <main className="mx-auto w-full max-w-7xl space-y-6 px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Filters Toolbar */}
         <MarketplaceFilters
           search={search}
@@ -689,7 +689,7 @@ export default function MarketplaceClient({
 
         {/* Product Cards Grid or Empty State */}
         {pagedListings.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4 pt-2 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
             {pagedListings.map((listing) => (
               <ProductCard
                 key={listing.id}

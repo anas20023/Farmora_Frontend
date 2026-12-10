@@ -34,7 +34,7 @@ export default function MarketplaceHero({ stats }: MarketplaceHeroProps) {
           </div>
 
           {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-4 shrink-0">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-4 shrink-0 w-full lg:w-auto">
             <div className="rounded-md border border-border bg-surface p-3 sm:p-4 text-left shadow-xs">
               <div className="text-xs font-medium text-muted flex items-center justify-between">
                 <span>Active Listings</span>

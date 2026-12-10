@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { CheckCircle2, MapPin, Radio, ShieldCheck, X } from "lucide-react";
 import type { VerifiedFarmItem } from "@/types/farms";
+import ShareLinkButton from "@/components/common/ShareLinkButton";
 
 interface FarmProfileModalProps {
   farm: VerifiedFarmItem | null;
@@ -103,11 +104,21 @@ export default function FarmProfileModal({
           </div>
         </div>
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <a
+            href={`/farms?farm=${encodeURIComponent(farm.id)}`}
+            className="inline-flex items-center rounded bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:opacity-90"
+          >
+            Open public page
+          </a>
+          <ShareLinkButton
+            title={farm.name}
+            url={`/farms?farm=${encodeURIComponent(farm.id)}`}
+          />
           <button
             type="button"
             onClick={onClose}
-            className="rounded bg-accent px-5 py-2 text-sm font-semibold text-accent-foreground hover:opacity-90"
+            className="rounded border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-secondary"
           >
             Close Registry
           </button>

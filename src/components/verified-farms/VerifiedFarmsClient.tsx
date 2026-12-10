@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpDown,
   FilterX,
@@ -37,6 +37,17 @@ export default function VerifiedFarmsClient({
   const [selectedFarm, setSelectedFarm] = useState<Farm | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sortBy, setSortBy] = useState<"rating" | "acreage" | "name" | "plots">("rating");
+
+  useEffect(() => {
+    const farmId = new URLSearchParams(window.location.search).get("farm");
+    if (!farmId) return;
+
+    const sharedFarm = allFarms.find((farm) => farm.id === farmId);
+    if (sharedFarm) {
+      setSelectedFarm(sharedFarm);
+      setIsModalOpen(true);
+    }
+  }, [allFarms]);
 
   // Derive unique filter options
   const availableDivisions = useMemo(() => {

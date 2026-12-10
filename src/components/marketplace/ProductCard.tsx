@@ -16,6 +16,7 @@ import {
   GitCompareArrows,
 } from "lucide-react";
 import type { ProductListing } from "@/types/marketplace";
+import ShareLinkButton from "@/components/common/ShareLinkButton";
 
 interface ProductCardProps {
   listing: ProductListing;
@@ -46,10 +47,10 @@ export default function ProductCard({
     <article className="group h-full flex flex-col">
       <Card
         variant="default"
-        className="h-full flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-2xs transition-all duration-200 hover:border-accent/40 hover:shadow-md"
+        className="h-full min-w-0 flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 hover:border-accent/40"
       >
         {/* Top Media Region */}
-        <div className="relative aspect-[16/11] w-full overflow-hidden bg-surface-secondary">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-secondary">
           {primaryImage ? (
             <Image
               src={primaryImage.url}
@@ -85,6 +86,11 @@ export default function ProductCard({
 
             {/* Quality & verification badges */}
             <div className="flex items-center gap-1">
+              <ShareLinkButton
+                title={listing.title}
+                url={`/marketplace/${encodeURIComponent(listing.id)}`}
+                compact
+              />
               {listing.organicCertified && (
                 <span
                   title="Organic Certified"
@@ -115,7 +121,7 @@ export default function ProductCard({
         </div>
 
         {/* Card Body */}
-        <Card.Content className="flex flex-1 flex-col p-4">
+        <Card.Content className="flex min-w-0 flex-1 flex-col p-4 pb-3">
           {/* Category & Rating */}
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
@@ -175,7 +181,7 @@ export default function ProductCard({
           </p>
 
           {/* Price & Minimum Order Block */}
-          <div className="mt-4 pt-3 border-t border-border/60 flex items-baseline justify-between">
+          <div className="mt-4 pt-4 flex items-baseline justify-between">
             <div>
               <div className="flex items-baseline gap-1">
                 <span className="font-display text-2xl font-black text-foreground tracking-tight">

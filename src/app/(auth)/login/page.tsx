@@ -139,7 +139,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Logo & Headline */}
           <div className="flex flex-col items-center text-center">
-          <Image src="/Logo.png" alt="Farmora" width={35} height={35} />
+          <Image  src="/Logo.png" alt="Farmora" width={35} height={35} />
 
             <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
               Sign In to Farmora

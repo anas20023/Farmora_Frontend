@@ -19,7 +19,7 @@ function resolveApiBase(): string {
 export async function getFeaturedCropsData(): Promise<FeaturedCropsSectionData> {
   const fallbackCrops: CropItem[] = [
       {
-        id: "crop-tomatoes",
+        id: "lst-tomatoes-bogura",
         title: "Vine-Ripened Organic Tomatoes",
         location: "Bogura Valley • Plot B-4",
         stage: {
@@ -42,7 +42,7 @@ export async function getFeaturedCropsData(): Promise<FeaturedCropsSectionData> 
         escrowGuaranteed: true,
       },
       {
-        id: "crop-rice",
+        id: "lst-miniket-rice-dinajpur",
         title: "Premium Miniket Aromatic Rice",
         location: "Sonargaon Heritage • Plot A-1",
         stage: {
@@ -65,7 +65,7 @@ export async function getFeaturedCropsData(): Promise<FeaturedCropsSectionData> 
         escrowGuaranteed: true,
       },
       {
-        id: "crop-cauliflower",
+        id: "lst-cauliflower-rangpur",
         title: "Fresh Winter Cauliflower & Broccoli",
         location: "Bogura Agro • Sector 3",
         stage: {
@@ -88,7 +88,7 @@ export async function getFeaturedCropsData(): Promise<FeaturedCropsSectionData> 
         escrowGuaranteed: true,
       },
       {
-        id: "crop-peppers",
+        id: "lst-bell-peppers-cumilla",
         title: "Hydroponic Sweet Bell Peppers",
         location: "Barind Orchards • Bay H-2",
         stage: {
