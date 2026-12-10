@@ -302,7 +302,7 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
             aria-busy={loading}
         >
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-xs sm:text-[13px]">
+                <table className="w-full min-w-160 text-left text-xs sm:text-[13px]">
                     <thead data-ui="true" className="border-b border-border bg-surface-secondary text-xs font-medium text-muted">
                         <tr>
                             <th className="px-5 py-3 font-medium">Applicant</th>

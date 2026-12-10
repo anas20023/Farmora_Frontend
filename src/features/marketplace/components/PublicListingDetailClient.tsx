@@ -218,7 +218,7 @@ export function PublicListingDetailClient({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Media Gallery */}
                 <div className="lg:col-span-6 space-y-3">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-border bg-surface-secondary">
+                    <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg border border-border bg-surface-secondary">
                         {activeImage ? (
                             <Image
                                 src={activeImage}
