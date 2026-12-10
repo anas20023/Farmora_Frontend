@@ -54,6 +54,7 @@ function isTrustedMutationOrigin(request: NextRequest): boolean {
 }
 
 async function handleProxy(request: NextRequest, context: RouteContext) {
+    const requestStartedAt = performance.now();
     const { path: rawSegments } = await context.params;
     const normalizedPath = normalizeDomainPath(rawSegments ?? []);
     if (!normalizedPath) {
@@ -78,8 +79,11 @@ async function handleProxy(request: NextRequest, context: RouteContext) {
     }
 
     let internalJwt: string | null = null;
+    let sessionDurationMs = 0;
     if (match.rule.auth === 'required') {
+        const sessionStartedAt = performance.now();
         const session = await getValidatedServerSession(request.headers);
+        sessionDurationMs = performance.now() - sessionStartedAt;
         if (!session) {
             return errorResponse(
                 401,
@@ -150,15 +154,21 @@ async function handleProxy(request: NextRequest, context: RouteContext) {
     }
 
     try {
+        const upstreamStartedAt = performance.now();
         const upstreamResponse = await fetch(upstreamUrl.toString(), {
             method: request.method,
             headers: forwardedHeaders,
             body: body && body.byteLength > 0 ? body : undefined,
             cache: 'no-store',
         });
+        const upstreamDurationMs = performance.now() - upstreamStartedAt;
 
         const responseHeaders = new Headers();
         responseHeaders.set('Cache-Control', 'no-store');
+        responseHeaders.set(
+            'Server-Timing',
+            `upstream;dur=${upstreamDurationMs.toFixed(1)}, session;dur=${sessionDurationMs.toFixed(1)}, total;dur=${(performance.now() - requestStartedAt).toFixed(1)}`,
+        );
 
         const upstreamContentType = upstreamResponse.headers.get('content-type');
         if (upstreamContentType) {

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Performance instrumentation and dashboard loading:** Added BFF `Server-Timing` phases and decoupled optional buyer recommendations from the critical dashboard loading state.
 - **Feature 10 & Step 1.7 — Reviews, Ratings & Complete Order/Dispute Oversight (`FR-52`, `FR-53`, `FR-54`, `FR-67`):**
   - Added BFF reviews module (`src/features/reviews/`) with `RatingInput`, `RatingSummary`, `ReviewForm`, `ReviewList`, `ListingReviewsSection`, `FarmerRatingsSection`, `MyReviewsClient`, and `ReviewsModerationClient` (`VISIBLE`/`REMOVED` visibility, pagination, and audit-reason moderation).
   - Integrated delivered-order farmer ratings (`POST /orders/:id/farmer-rating`), per-item produce reviews (`POST /orders/:id/items/:itemId/review`), admin delivery transition buttons (`OUT_FOR_DELIVERY` / `DELIVERED`), and participant dispute creation (`POST /disputes` via `OpenDisputeModal`) into `OrderDetailClient`.

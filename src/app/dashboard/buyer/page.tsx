@@ -25,15 +25,21 @@ export default function BuyerDashboardPage() {
         async function load() {
             setLoading(true);
             try {
-                const [oRes, rRes] = await Promise.allSettled([
-                    getOrders({ limit: 5 }, controller.signal),
-                    getCustomerRecommendations({ limit: 4, explain: true }, controller.signal),
-                ]);
-                if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
-                if (rRes.status === 'fulfilled') setRecs(rRes.value.items);
+                const orderResult = await getOrders({ limit: 5 }, controller.signal);
+                if (!controller.signal.aborted) setOrders(orderResult.data);
+            } catch {
+                // The dashboard remains usable when the optional order preview fails.
             } finally {
                 setLoading(false);
             }
+
+            // Recommendations are optional and may call an external AI service;
+            // do not keep the core dashboard behind that request.
+            void getCustomerRecommendations({ limit: 4, explain: true }, controller.signal)
+                .then((result) => {
+                    if (!controller.signal.aborted) setRecs(result.items);
+                })
+                .catch(() => undefined);
         }
         load();
         return () => controller.abort();
