@@ -11,17 +11,15 @@ import {
     Truck,
     Users,
 } from 'lucide-react';
-import { getAdminAnalytics, type AnalyticsReport } from '@/features/analytics';
+import { OverviewAnalytics } from '@/features/analytics/components/OverviewAnalytics';
 import {
     getAdminVerifications,
     listAdminDeliveries,
     type AdminDeliveryRecord,
     type VerificationRequestItem,
 } from '@/features/administration';
-import { formatBdtMinor } from '@/lib/api/contracts';
 
 export default function AdminDashboardPage() {
-    const [analytics, setAnalytics] = useState<AnalyticsReport | null>(null);
     const [verifications, setVerifications] = useState<VerificationRequestItem[]>([]);
     const [deliveries, setDeliveries] = useState<AdminDeliveryRecord[]>([]);
     const [loading, setLoading] = useState(true);
@@ -31,12 +29,10 @@ export default function AdminDashboardPage() {
         async function load() {
             setLoading(true);
             try {
-                const [aRes, vRes, dRes] = await Promise.allSettled([
-                    getAdminAnalytics({ groupBy: 'day' }, controller.signal),
+                const [vRes, dRes] = await Promise.allSettled([
                     getAdminVerifications({ status: 'PENDING' }, controller.signal),
                     listAdminDeliveries({ status: 'PENDING', limit: 5 }, controller.signal),
                 ]);
-                if (aRes.status === 'fulfilled') setAnalytics(aRes.value);
                 if (vRes.status === 'fulfilled') setVerifications(vRes.value);
                 if (dRes.status === 'fulfilled') setDeliveries(dRes.value.data);
             } finally {
@@ -46,8 +42,6 @@ export default function AdminDashboardPage() {
         load();
         return () => controller.abort();
     }, []);
-
-    const summary = (analytics?.summary ?? analytics ?? {}) as Record<string, any>;
 
     return (
         <div data-ui="true" className="space-y-8">
@@ -81,7 +75,7 @@ export default function AdminDashboardPage() {
                         <div>
                             <div className="text-xs font-medium text-muted">Total Users</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {Number(summary.totalUsers ?? 0)}
+                                —
                             </div>
                         </div>
                         <div>
@@ -97,16 +91,19 @@ export default function AdminDashboardPage() {
                             </div>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-muted">Platform GMV</div>
-                            <div className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                                {summary.totalGmvMinor !== undefined
-                                    ? formatBdtMinor(Number(summary.totalGmvMinor))
-                                    : summary.totalRevenueMinor !== undefined
-                                      ? formatBdtMinor(Number(summary.totalRevenueMinor))
-                                      : '৳0'}
+                            <div className="text-xs font-medium text-muted">Open Disputes</div>
+                            <div className="mt-1 font-display text-2xl font-bold text-foreground">
+                                <Link
+                                    href="/dashboard/admin/disputes"
+                                    className="hover:underline"
+                                >
+                                    Review
+                                </Link>
                             </div>
                         </div>
                     </div>
+
+                    <OverviewAnalytics role="admin" />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                         <Link
@@ -143,15 +140,6 @@ export default function AdminDashboardPage() {
                         </Link>
                     </div>
 
-                    <div className="flex justify-end">
-                        <Link
-                            href="/dashboard/admin/analytics"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
-                        >
-                            <BarChart3 className="size-3.5" />
-                            <span>Open Full Analytics &amp; Sustainability Report</span>
-                        </Link>
-                    </div>
                 </>
             )}
         </div>

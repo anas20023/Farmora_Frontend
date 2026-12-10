@@ -161,6 +161,22 @@ test('every canonical action has exactly one operation', () => {
     assert.equal(getOrderActionOperation('UNKNOWN' as never), null);
 });
 
+test('the exported operation map agrees with the lookup helper', () => {
+    // The helper reads from the exported map, so a divergence between the two
+    // would silently change every action's backend routing.
+    assert.deepEqual(
+        Object.keys(ORDER_ACTION_OPERATIONS).sort(),
+        [...ORDER_ACTIONS].sort(),
+    );
+    for (const action of ORDER_ACTIONS) {
+        assert.deepEqual(
+            getOrderActionOperation(action),
+            ORDER_ACTION_OPERATIONS[action],
+            `operation for ${action} must match the exported map`,
+        );
+    }
+});
+
 test('MARK_PROCESSING maps to PROCESSING', () => {
     const op = getOrderActionOperation('MARK_PROCESSING');
     assert.deepEqual(op, { kind: 'status', targetStatus: 'PROCESSING' });

@@ -9,14 +9,13 @@ import {
     ShoppingBag,
     Sparkles,
 } from 'lucide-react';
-import { getCustomerAnalytics, type AnalyticsReport } from '@/features/analytics';
+import { OverviewAnalytics } from '@/features/analytics/components/OverviewAnalytics';
 import { getCustomerRecommendations, type CustomerRecommendationItem } from '@/features/agri-ai';
 import { getOrders } from '@/features/orders-fulfillment/api';
 import type { OrderListRecord } from '@/features/orders-fulfillment/types';
 import { formatBdtMinor } from '@/lib/api/contracts';
 
 export default function BuyerDashboardPage() {
-    const [analytics, setAnalytics] = useState<AnalyticsReport | null>(null);
     const [orders, setOrders] = useState<OrderListRecord[]>([]);
     const [recs, setRecs] = useState<CustomerRecommendationItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -26,12 +25,10 @@ export default function BuyerDashboardPage() {
         async function load() {
             setLoading(true);
             try {
-                const [aRes, oRes, rRes] = await Promise.allSettled([
-                    getCustomerAnalytics({ groupBy: 'day' }, controller.signal),
+                const [oRes, rRes] = await Promise.allSettled([
                     getOrders({ limit: 5 }, controller.signal),
                     getCustomerRecommendations({ limit: 4, explain: true }, controller.signal),
                 ]);
-                if (aRes.status === 'fulfilled') setAnalytics(aRes.value);
                 if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
                 if (rRes.status === 'fulfilled') setRecs(rRes.value.items);
             } finally {
@@ -41,8 +38,6 @@ export default function BuyerDashboardPage() {
         load();
         return () => controller.abort();
     }, []);
-
-    const summary = (analytics?.summary ?? analytics ?? {}) as Record<string, any>;
 
     return (
         <div data-ui="true" className="space-y-8">
@@ -79,38 +74,36 @@ export default function BuyerDashboardPage() {
                         <div>
                             <div className="text-xs font-medium text-muted">Total Orders</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {Number(summary.totalOrders ?? orders.length)}
+                                {orders.length}
                             </div>
                         </div>
                         <div>
                             <div className="text-xs font-medium text-muted">Active / Pending</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {Number(
-                                    summary.activeOrders ??
-                                        orders.filter((o) => o.status !== 'DELIVERED' && o.status !== 'CANCELLED').length,
-                                )}
+                                {orders.filter(
+                                    (o) =>
+                                        o.status !== 'DELIVERED' &&
+                                        o.status !== 'CANCELLED',
+                                ).length}
                             </div>
                         </div>
                         <div>
                             <div className="text-xs font-medium text-muted">Delivered</div>
                             <div className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                                {Number(
-                                    summary.deliveredOrders ??
-                                        orders.filter((o) => o.status === 'DELIVERED').length,
-                                )}
+                                {orders.filter((o) => o.status === 'DELIVERED').length}
                             </div>
                         </div>
-                        <div>
-                            <div className="text-xs font-medium text-muted">Total Spend</div>
-                            <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {summary.totalSpendMinor !== undefined
-                                    ? formatBdtMinor(Number(summary.totalSpendMinor))
-                                    : summary.totalSpend !== undefined
-                                      ? `৳${Number(summary.totalSpend).toLocaleString()}`
-                                      : '৳0'}
-                            </div>
+                        <div className="flex items-end">
+                            <Link
+                                href="/dashboard/buyer/orders"
+                                className="text-xs font-semibold text-accent hover:underline"
+                            >
+                                View all orders →
+                            </Link>
                         </div>
                     </div>
+
+                    <OverviewAnalytics role="buyer" />
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div className="rounded border border-border bg-surface p-5 space-y-3">

@@ -1,6 +1,13 @@
 import { bffRequest } from '@/lib/api/bff-client';
 import type { ApiResponse } from '@/lib/api/contracts';
-import type { AnalyticsQueryParams, AnalyticsReport } from './types';
+import type {
+    AdminAnalyticsReport,
+    AnalyticsQueryParams,
+    AnalyticsReport,
+    BuyerAnalyticsReport,
+    FarmerAnalyticsReport,
+    SustainabilityAnalyticsReport,
+} from './types';
 
 function buildQuery(params?: AnalyticsQueryParams): string {
     const qs = new URLSearchParams();
@@ -26,43 +33,41 @@ function unwrap<T>(payload: ApiResponse<T> | T): T {
 export async function getFarmerAnalytics(
     params?: AnalyticsQueryParams,
     signal?: AbortSignal,
-): Promise<AnalyticsReport> {
-    const res = await bffRequest<ApiResponse<AnalyticsReport> | AnalyticsReport>(
-        `/analytics/farmer${buildQuery(params)}`,
-        { method: 'GET', signal },
-    );
+): Promise<FarmerAnalyticsReport> {
+    const res = await bffRequest<
+        ApiResponse<FarmerAnalyticsReport> | FarmerAnalyticsReport
+    >(`/analytics/farmer${buildQuery(params)}`, { method: 'GET', signal });
     return unwrap(res);
 }
 
 export async function getCustomerAnalytics(
     params?: AnalyticsQueryParams,
     signal?: AbortSignal,
-): Promise<AnalyticsReport> {
-    const res = await bffRequest<ApiResponse<AnalyticsReport> | AnalyticsReport>(
-        `/analytics/customer${buildQuery(params)}`,
-        { method: 'GET', signal },
-    );
+): Promise<BuyerAnalyticsReport> {
+    const res = await bffRequest<
+        ApiResponse<BuyerAnalyticsReport> | BuyerAnalyticsReport
+    >(`/analytics/customer${buildQuery(params)}`, { method: 'GET', signal });
     return unwrap(res);
 }
 
 export async function getAdminAnalytics(
     params?: AnalyticsQueryParams,
     signal?: AbortSignal,
-): Promise<AnalyticsReport> {
-    const res = await bffRequest<ApiResponse<AnalyticsReport> | AnalyticsReport>(
-        `/analytics/admin${buildQuery(params)}`,
-        { method: 'GET', signal },
-    );
+): Promise<AdminAnalyticsReport> {
+    const res = await bffRequest<
+        ApiResponse<AdminAnalyticsReport> | AdminAnalyticsReport
+    >(`/analytics/admin${buildQuery(params)}`, { method: 'GET', signal });
     return unwrap(res);
 }
 
 export async function getSustainabilityAnalytics(
     params?: AnalyticsQueryParams,
     signal?: AbortSignal,
-): Promise<AnalyticsReport> {
-    const res = await bffRequest<ApiResponse<AnalyticsReport> | AnalyticsReport>(
-        `/analytics/sustainability${buildQuery(params)}`,
-        { method: 'GET', signal },
-    );
+): Promise<SustainabilityAnalyticsReport> {
+    const res = await bffRequest<
+        ApiResponse<SustainabilityAnalyticsReport> | SustainabilityAnalyticsReport
+    >(`/analytics/sustainability${buildQuery(params)}`, { method: 'GET', signal });
     return unwrap(res);
 }
+
+export type { AnalyticsReport };

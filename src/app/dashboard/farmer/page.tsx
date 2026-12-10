@@ -10,7 +10,7 @@ import {
     Sprout,
     Tractor,
 } from 'lucide-react';
-import { getFarmerAnalytics, type AnalyticsReport } from '@/features/analytics';
+import { OverviewAnalytics } from '@/features/analytics/components/OverviewAnalytics';
 import { getFarmerRecommendations, type FarmerRecommendationItem } from '@/features/agri-ai';
 import { getMyFarms } from '@/features/farms-plots/api';
 import type { FarmRecord } from '@/features/farms-plots/types';
@@ -19,7 +19,6 @@ import type { OrderListRecord } from '@/features/orders-fulfillment/types';
 import { formatBdtMinor } from '@/lib/api/contracts';
 
 export default function FarmerDashboardPage() {
-    const [analytics, setAnalytics] = useState<AnalyticsReport | null>(null);
     const [farms, setFarms] = useState<FarmRecord[]>([]);
     const [orders, setOrders] = useState<OrderListRecord[]>([]);
     const [recs, setRecs] = useState<FarmerRecommendationItem[]>([]);
@@ -30,13 +29,11 @@ export default function FarmerDashboardPage() {
         async function load() {
             setLoading(true);
             try {
-                const [aRes, fRes, oRes, rRes] = await Promise.allSettled([
-                    getFarmerAnalytics({ groupBy: 'day' }, controller.signal),
+                const [fRes, oRes, rRes] = await Promise.allSettled([
                     getMyFarms(controller.signal),
                     getOrders({ limit: 5 }, controller.signal),
                     getFarmerRecommendations({ limit: 4, explain: true }, controller.signal),
                 ]);
-                if (aRes.status === 'fulfilled') setAnalytics(aRes.value);
                 if (fRes.status === 'fulfilled') setFarms(fRes.value);
                 if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
                 if (rRes.status === 'fulfilled') setRecs(rRes.value.items);
@@ -47,8 +44,6 @@ export default function FarmerDashboardPage() {
         load();
         return () => controller.abort();
     }, []);
-
-    const summary = (analytics?.summary ?? analytics ?? {}) as Record<string, any>;
 
     return (
         <div data-ui="true" className="space-y-8">
@@ -91,32 +86,32 @@ export default function FarmerDashboardPage() {
                         <div>
                             <div className="text-xs font-medium text-muted">Registered Farms</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {Number(summary.totalFarms ?? farms.length)}
+                                {farms.length}
                             </div>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-muted">Active Listings</div>
+                            <div className="text-xs font-medium text-muted">Recent Orders</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {Number(summary.activeListings ?? 0)}
+                                {orders.length}
                             </div>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-muted">Orders Received</div>
+                            <div className="text-xs font-medium text-muted">AgriAI Insights</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {Number(summary.totalOrders ?? orders.length)}
+                                {recs.length}
                             </div>
                         </div>
-                        <div>
-                            <div className="text-xs font-medium text-muted">Net Revenue</div>
-                            <div className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                                {summary.netRevenueMinor !== undefined
-                                    ? formatBdtMinor(Number(summary.netRevenueMinor))
-                                    : summary.totalRevenueMinor !== undefined
-                                      ? formatBdtMinor(Number(summary.totalRevenueMinor))
-                                      : '৳0'}
-                            </div>
+                        <div className="flex items-end">
+                            <Link
+                                href="/dashboard/farmer/listings"
+                                className="text-xs font-semibold text-accent hover:underline"
+                            >
+                                Manage listings →
+                            </Link>
                         </div>
                     </div>
+
+                    <OverviewAnalytics role="farmer" />
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div className="rounded border border-border bg-surface p-5 space-y-3">
