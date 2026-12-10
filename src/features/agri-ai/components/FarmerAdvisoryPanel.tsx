@@ -140,11 +140,12 @@ export function FarmerAdvisoryPanel({ compact = false }: FarmerAdvisoryPanelProp
                         ? 'denied'
                         : 'unavailable',
                 );
-                toast.error(
+                toast(
                     geoError.code === geoError.PERMISSION_DENIED
-                        ? 'Location permission denied. Using the saved farm coordinates.'
-                        : 'Could not determine your location. Using the saved farm coordinates.',
+                        ? 'Location sharing was declined. We’ll use the saved farm coordinates.'
+                        : 'We couldn’t get a reliable location. We’ll use the saved farm coordinates.',
                 );
+                void loadAdvisory(null);
             },
             { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
         );

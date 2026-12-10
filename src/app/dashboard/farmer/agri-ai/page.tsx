@@ -1,5 +1,5 @@
-import { AgriAiWorkspace } from '@/features/agri-ai/components/AgriAiWorkspace';
+import { AgriAiOverview } from '@/features/agri-ai/components/AgriAiOverview';
 
 export default function FarmerAgriAiPage() {
-    return <AgriAiWorkspace role="farmer" />;
+    return <AgriAiOverview />;
 }

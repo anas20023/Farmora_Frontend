@@ -4,14 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
     ArrowUpRight,
-    Bot,
     Package,
-    Sprout,
     Tractor,
 } from 'lucide-react';
 import { LoadingSkeleton } from '@/components/common/feedback';
 import { OverviewAnalytics } from '@/features/analytics/components/OverviewAnalytics';
-import { getFarmerRecommendations, type FarmerRecommendationItem } from '@/features/agri-ai';
 import { getMyFarms } from '@/features/farms-plots/api';
 import type { FarmRecord } from '@/features/farms-plots/types';
 import { getOrders } from '@/features/orders-fulfillment/api';
@@ -21,7 +18,6 @@ import { formatBdtMinor } from '@/lib/api/contracts';
 export default function FarmerDashboardPage() {
     const [farms, setFarms] = useState<FarmRecord[]>([]);
     const [orders, setOrders] = useState<OrderListRecord[]>([]);
-    const [recs, setRecs] = useState<FarmerRecommendationItem[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -29,14 +25,12 @@ export default function FarmerDashboardPage() {
         async function load() {
             setLoading(true);
             try {
-                const [fRes, oRes, rRes] = await Promise.allSettled([
+                const [fRes, oRes] = await Promise.allSettled([
                     getMyFarms(controller.signal),
                     getOrders({ limit: 5 }, controller.signal),
-                    getFarmerRecommendations({ limit: 4, explain: true }, controller.signal),
                 ]);
                 if (fRes.status === 'fulfilled') setFarms(fRes.value);
                 if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
-                if (rRes.status === 'fulfilled') setRecs(rRes.value.items);
             } finally {
                 setLoading(false);
             }
@@ -59,13 +53,6 @@ export default function FarmerDashboardPage() {
 
                 <div className="flex flex-wrap gap-2">
                     <Link
-                        href="/dashboard/farmer/agri-ai"
-                        className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-surface-secondary"
-                    >
-                        <Bot className="size-3.5 text-accent" />
-                        <span>AgriAI Assistant</span>
-                    </Link>
-                    <Link
                         href="/dashboard/farmer/listings/new"
                         className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:opacity-90"
                     >
@@ -82,7 +69,7 @@ export default function FarmerDashboardPage() {
                 />
             ) : (
                 <>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded border border-border bg-surface p-6">
+                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 rounded border border-border bg-surface p-6">
                         <div>
                             <div className="text-xs font-medium text-muted">Registered Farms</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
@@ -93,12 +80,6 @@ export default function FarmerDashboardPage() {
                             <div className="text-xs font-medium text-muted">Recent Orders</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
                                 {orders.length}
-                            </div>
-                        </div>
-                        <div>
-                            <div className="text-xs font-medium text-muted">AgriAI Insights</div>
-                            <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                {recs.length}
                             </div>
                         </div>
                         <div className="flex items-end">
@@ -199,29 +180,6 @@ export default function FarmerDashboardPage() {
                         </div>
                     </div>
 
-                    {recs.length > 0 && (
-                        <div className="rounded border border-border bg-surface p-5 space-y-3">
-                            <h2 className="font-display text-base font-bold text-foreground flex items-center gap-2">
-                                <Sprout className="size-4 text-accent" />
-                                <span>AgriAI Planning Recommendations</span>
-                            </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                                {recs.map((rec, i) => (
-                                    <div
-                                        key={rec.id ?? i}
-                                        className="rounded border border-border/60 bg-surface-secondary/30 p-3 space-y-1"
-                                    >
-                                        {rec.title && (
-                                            <div className="font-semibold text-foreground">
-                                                {rec.title}
-                                            </div>
-                                        )}
-                                        <p className="text-muted">{rec.recommendation}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
                 </>
             )}
         </div>

@@ -79,6 +79,11 @@ export async function getAiConversation(
 export async function sendAiMessage(
     conversationId: string,
     message: string,
+    context?: {
+        latitude?: number;
+        longitude?: number;
+        location?: string;
+    },
     signal?: AbortSignal,
 ): Promise<{
     userMessage?: AiMessage;
@@ -93,7 +98,7 @@ export async function sendAiMessage(
         `/ai/conversations/${encodeURIComponent(conversationId)}/messages`,
         {
             method: 'POST',
-            body: JSON.stringify({ message }),
+            body: JSON.stringify({ message, ...context }),
             signal,
         },
     );

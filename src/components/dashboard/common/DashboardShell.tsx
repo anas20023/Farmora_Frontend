@@ -4,6 +4,7 @@ import DashboardHeaderActions from "@/components/dashboard/common/DashboardHeade
 import { dashboardConfigs, type DashboardRole } from "@/config/dashboard";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import AgriAiChatFab from "@/components/dashboard/common/AgriAiChatFab";
 
 type DashboardShellProps = {
   children: ReactNode;
@@ -34,6 +35,7 @@ export default async function DashboardShell({ children }: DashboardShellProps) 
           {children}
         </section>
       </div>
+      {role === "farmer" ? <AgriAiChatFab role="farmer" /> : null}
     </div>
   );
 }

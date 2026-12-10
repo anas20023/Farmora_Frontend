@@ -48,7 +48,6 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
       { label: "Listings", href: "/dashboard/farmer/listings" },
       { label: "Orders", href: "/dashboard/farmer/orders" },
       { label: "Disputes", href: "/dashboard/farmer/disputes" },
-      { label: "AgriAI", href: "/dashboard/farmer/agri-ai" },
       { label: "Profile", href: "/dashboard/farmer/profile" },
     ],
   },

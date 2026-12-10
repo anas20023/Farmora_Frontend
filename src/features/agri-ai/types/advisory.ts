@@ -106,7 +106,7 @@ export function describeAdvisoryError(error: unknown): string {
             : undefined;
 
     if (status === 404) {
-        return 'The advisory service is not available on the running backend. Restart the Farmora backend so it picks up the /ai/advisory route, then retry.';
+        return 'The advisory service is not available in the running app yet. Restart the Farmora frontend and backend, then retry.';
     }
 
     if (status === 401) {
