@@ -6,6 +6,8 @@ import FeaturedFarmsSection from "@/components/home/FeaturedFarmsSection";
 import LandingReviewsSection from "@/components/home/reviews/LandingReviewsSection";
 import CtaSection from "@/components/home/CtaSection";
 
+// Public landing content changes occasionally and is safe to share between visitors.
+export const revalidate = 300;
 
 export default function Home() {
   return (

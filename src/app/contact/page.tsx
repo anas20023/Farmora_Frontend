@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   },
 };
 
+// This page is content-only and has no request-scoped data, so it can be SSG.
+export const dynamic = "force-static";
+
 /**
  * Server Component for the Farmora Contact Page.
  * Fetches structured support channel data, verified physical addresses,

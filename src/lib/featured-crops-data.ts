@@ -122,7 +122,7 @@ export async function getFeaturedCropsData(): Promise<FeaturedCropsSectionData> 
 
   try {
     const res = await fetch(`${resolveApiBase()}/marketplace/listings?limit=4`, {
-      cache: "no-store",
+      next: { revalidate: 300, tags: ["public-marketplace-listings"] },
       signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {

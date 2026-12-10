@@ -1534,7 +1534,7 @@ export async function getVerifiedFarmsDirectoryData(): Promise<VerifiedFarmsDire
 
   try {
     const res = await fetch(`${resolveApiBase()}/public/farms?limit=100`, {
-      cache: "no-store",
+      next: { revalidate: 300, tags: ["public-farms-directory"] },
       signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getVerifiedFarmsDirectoryData } from "@/lib/verified-farms-directory-data";
 import VerifiedFarmsClient from "@/components/verified-farms/VerifiedFarmsClient";
 
-export const dynamic = "force-dynamic";
+// Public directory data is shared and can be refreshed periodically.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Verified Farms | Farmora · Bangladesh Agricultural Network",

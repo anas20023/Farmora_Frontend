@@ -1825,7 +1825,7 @@ export async function getMarketplaceListings(): Promise<{
 
   try {
     const res = await fetch(`${resolveApiBase()}/marketplace/listings?limit=50`, {
-      cache: "no-store",
+      next: { revalidate: 60, tags: ["public-marketplace-listings"] },
       signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {

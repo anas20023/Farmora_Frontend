@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- **Rendering and caching strategy:** Added ISR for public landing and verified-farm content, static generation for the content-only contact page, and time-based caching for public marketplace, crop, farm-directory, and landing-review fetches. Private dashboards and account workflows remain dynamic/client-side.
 - **Performance instrumentation and dashboard loading:** Added BFF `Server-Timing` phases and decoupled optional buyer recommendations from the critical dashboard loading state.
 - **Feature 10 & Step 1.7 — Reviews, Ratings & Complete Order/Dispute Oversight (`FR-52`, `FR-53`, `FR-54`, `FR-67`):**
   - Added BFF reviews module (`src/features/reviews/`) with `RatingInput`, `RatingSummary`, `ReviewForm`, `ReviewList`, `ListingReviewsSection`, `FarmerRatingsSection`, `MyReviewsClient`, and `ReviewsModerationClient` (`VISIBLE`/`REMOVED` visibility, pagination, and audit-reason moderation).

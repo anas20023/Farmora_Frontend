@@ -89,7 +89,7 @@ export async function getLandingReviewsData(
         const url = `${resolveApiBase()}/public/reviews?page=1&limit=${limit}`;
         const response = await fetch(url, {
             headers: { Accept: 'application/json' },
-            cache: 'no-store',
+            next: { revalidate: 300, tags: ['public-landing-reviews'] },
         });
 
         if (!response.ok) {
