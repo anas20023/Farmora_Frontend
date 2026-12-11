@@ -1,17 +1,12 @@
 import { getSessionCookie } from 'better-auth/cookies';
 import { type NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth';
 
 const roleDashboardPaths = {
     admin: '/dashboard/admin',
     farmer: '/dashboard/farmer',
     buyer: '/dashboard/buyer',
 } as const satisfies Record<string, `/dashboard/${string}`>;
-
-interface SessionResponse {
-    user?: {
-        role?: string | null;
-    } | null;
-}
 
 type DashboardRole = keyof typeof roleDashboardPaths;
 
@@ -61,23 +56,14 @@ export async function proxy(request: NextRequest) {
     }
 
     try {
-        const sessionResponse = await fetch(
-            new URL('/api/auth/get-session', request.url),
-            {
-                headers: {
-                    cookie: request.headers.get('cookie') ?? '',
-                },
-                cache: 'no-store',
-            },
-        );
+        // Validate the incoming secure/JWT-backed cookie directly. An internal
+        // fetch to /api/auth/get-session can resolve a different host/protocol
+        // context in development or behind a proxy.
+        const session = await auth.api.getSession({
+            headers: request.headers,
+        });
 
-        if (!sessionResponse.ok) {
-            return requiresAuth ? loginResponse(request) : NextResponse.next();
-        }
-
-        const session: SessionResponse = await sessionResponse.json();
-
-        if (!session.user) {
+        if (!session?.user) {
             return requiresAuth ? loginResponse(request) : NextResponse.next();
         }
 
