@@ -48,6 +48,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 - Project governance and workflow documentation: `Changelog.md`, `devrules.md`, and `process.md`, plus a reference to `devrules.md` in `AGENTS.md`.
 
 ### Fixed
+- Fixed successful login being sent back to the login page by using the current Next.js origin for Better Auth cookies and navigating only after sign-in returns without an error.
 - Fixed uploaded marketplace, farm, and plot photos being discarded and replaced by public-folder dummy images. Uploaded ImageKit URLs are now persisted and rendered.
 - Fixed crop photo replacement so the newest uploaded photo is displayed as the current crop image while previous photos remain available in the cultivation gallery.
 - Routed legacy role-application and admin API calls through the same-origin BFF and normalized backend success envelopes.

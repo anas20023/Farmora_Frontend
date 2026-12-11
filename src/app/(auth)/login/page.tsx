@@ -53,7 +53,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await authClient.signIn.email({
+      const result = await authClient.signIn.email({
         email: email.trim(),
         password: password,
         rememberMe: rememberMe,
@@ -64,9 +64,13 @@ export default function LoginPage() {
         },
         onSuccess: () => {
           toast.success("Signed in successfully");
-          router.replace("/dashboard");
         }
       });
+      if (result.error) {
+        throw new Error(result.error.message || "Invalid credentials");
+      }
+      router.refresh();
+      router.replace("/dashboard");
       setIsLoading(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");

@@ -6,8 +6,15 @@ import {
     jwtClient,
 } from 'better-auth/client/plugins';
 
+// Client auth must use the origin serving this Next.js app so the session
+// cookie is written and sent to the same host that protects /dashboard.
+const authBaseURL =
+    typeof window !== 'undefined'
+        ? window.location.origin
+        : process.env.BETTER_AUTH_URL;
+
 export const authClient = createAuthClient({
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL: authBaseURL,
     plugins: [
         jwtClient(),
         usernameClient({ displayUsername: false }),
