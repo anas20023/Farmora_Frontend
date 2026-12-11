@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { Card } from '@heroui/react';
+import Image from 'next/image';
 import { ArrowRight, Calendar, Plus, Sprout, Wheat } from 'lucide-react';
 import {
     EmptyState,
@@ -178,6 +179,17 @@ export function CropsListClient({ initialPlotId }: CropsListClientProps) {
                                 className="h-full flex flex-col border border-border bg-surface hover:border-accent/40 transition-colors"
                             >
                                 <Card.Content className="flex flex-1 flex-col p-5 space-y-3">
+                                    {cycle.imageUrls?.length ? (
+                                        <div className="relative aspect-[16/9] overflow-hidden rounded-md border border-border/60 bg-surface-secondary">
+                                            <Image
+                                                src={cycle.imageUrls[cycle.imageUrls.length - 1]}
+                                                alt={`${cycle.cropName} crop photo`}
+                                                fill
+                                                sizes="(max-width: 768px) 100vw, 33vw"
+                                                className="object-cover"
+                                            />
+                                        </div>
+                                    ) : null}
                                     <div className="flex items-start justify-between gap-2">
                                         <div>
                                             <span className="text-[10px] font-bold uppercase tracking-wider text-accent">

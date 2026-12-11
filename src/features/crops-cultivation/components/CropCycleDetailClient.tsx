@@ -3,6 +3,7 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button, Card } from '@heroui/react';
+import Image from 'next/image';
 import { ArrowLeft, Calendar, Edit3, Save, Sprout } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
@@ -55,6 +56,10 @@ export function CropCycleDetailClient({ cycleId }: CropCycleDetailClientProps) {
 
     const cycle = cycleQuery.data;
     const events = progressQuery.data ?? cycle?.events ?? [];
+    const currentCropImage = [...events]
+        .reverse()
+        .flatMap((event) => event.images ?? [])
+        .find((image) => image.url)?.url;
 
     const openMetadataEditor = () => {
         if (!cycle) return;
@@ -161,6 +166,18 @@ export function CropCycleDetailClient({ cycleId }: CropCycleDetailClientProps) {
                         </span>
                     </div>
                 </div>
+
+                {currentCropImage ? (
+                    <div className="relative h-28 w-40 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-secondary sm:h-32 sm:w-48">
+                        <Image
+                            src={currentCropImage}
+                            alt={`${cycle.cropName} current crop photo`}
+                            fill
+                            sizes="192px"
+                            className="object-cover"
+                        />
+                    </div>
+                ) : null}
 
                 {cycle.status === 'ACTIVE' ? (
                     <Button

@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { Button, Card } from '@heroui/react';
 import { ArrowLeft, Calendar, Sprout, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -108,6 +109,17 @@ export function PlotDetailClient({ farmId, plotId }: PlotDetailClientProps) {
                 <p className="text-sm text-muted mt-1">
                     Allocated area: {formatAreaM2(plot.areaM2)}
                 </p>
+                {plot.images?.[0] ? (
+                    <div className="relative mt-4 h-40 w-full max-w-xl overflow-hidden rounded-lg border border-border bg-surface-secondary">
+                        <Image
+                            src={plot.images[0].url}
+                            alt={`${plot.code} plot photo`}
+                            fill
+                            sizes="576px"
+                            className="object-cover"
+                        />
+                    </div>
+                ) : null}
             </div>
 
             {/* Active Crop Cycle Card */}

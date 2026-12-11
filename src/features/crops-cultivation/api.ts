@@ -89,6 +89,7 @@ function normalizeCropCycleRecord(rawInput: unknown): CropCycleRecord {
         : Array.isArray(c.cultivationActivities)
           ? c.cultivationActivities
           : [];
+    const events = rawEvents.map(normalizeCultivationEvent);
     const statusRaw = String(c.status ?? 'ACTIVE').toUpperCase();
     const status: CropCycleRecord['status'] =
         statusRaw === 'COMPLETED'
@@ -120,7 +121,10 @@ function normalizeCropCycleRecord(rawInput: unknown): CropCycleRecord {
         reservedQuantity: c.reservedQuantity,
         reservedUnit: c.reservedUnit,
         harvestRecord: c.harvestRecord ?? null,
-        events: rawEvents.map(normalizeCultivationEvent),
+        events,
+        imageUrls: events.flatMap((event) =>
+            event.images.map((image) => image.url).filter(Boolean),
+        ),
         createdAt: c.createdAt,
         updatedAt: c.updatedAt,
     };

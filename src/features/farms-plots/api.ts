@@ -40,6 +40,7 @@ function normalizePlotRecord(rawInput: unknown): PlotRecord {
     const cycles: any[] = Array.isArray(p.cropCycles) ? p.cropCycles : [];
     const activeCycle = cycles.find((c) => c.status === 'ACTIVE') ?? cycles[0] ?? null;
 
+    const images = normalizeMediaAssets(p.images, p.id);
     return {
         id: String(p.id ?? ''),
         farmId: String(p.farmId ?? ''),
@@ -48,6 +49,7 @@ function normalizePlotRecord(rawInput: unknown): PlotRecord {
         area: p.area ?? undefined,
         areaUnit: normalizeAreaUnitUpper(p.areaUnit),
         status: (p.status ?? (activeCycle ? 'ACTIVE' : 'IDLE')) as PlotRecord['status'],
+        images,
         currentCycle: activeCycle
             ? {
                   id: String(activeCycle.id ?? ''),
@@ -61,6 +63,18 @@ function normalizePlotRecord(rawInput: unknown): PlotRecord {
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
     };
+}
+
+function normalizeMediaAssets(rawImages: unknown, ownerId: unknown): MediaAsset[] {
+    return (Array.isArray(rawImages) ? rawImages : [])
+        .map((raw, index) => {
+            const image = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+            return {
+                mediaId: String(image.mediaId ?? image.id ?? `${String(ownerId)}-${index}`),
+                url: String(image.url ?? image.imageUrl ?? ''),
+            };
+        })
+        .filter((image) => image.url);
 }
 
 function normalizeFarmRecord(rawInput: unknown): FarmRecord {
@@ -86,8 +100,8 @@ function normalizeFarmRecord(rawInput: unknown): FarmRecord {
         soilType: String(f.soilType ?? ''),
         description: String(f.description ?? ''),
         availableCrops: Array.isArray(f.availableCrops) ? f.availableCrops : [],
-        images: Array.isArray(f.images) ? f.images : [],
-        imageIds: Array.isArray(f.imageIds) ? f.imageIds : [],
+        images: normalizeMediaAssets(f.images, f.id),
+        imageUrls: normalizeMediaAssets(f.images, f.id).map((image) => image.url),
         verificationStatus,
         rejectionReason: f.rejectionReason ?? null,
         plotsCount: f.plotsCount ?? plots.length,
@@ -219,6 +233,7 @@ export async function createFarm(
         areaUnit: payload.areaUnit.toLowerCase(),
         soilType: payload.soilType,
         description: payload.description,
+        imageUrls: payload.imageUrls,
     };
     const raw = await bffRequest<ApiResponse<FarmRecord> | FarmRecord>(
         '/farmer/farms',
@@ -252,6 +267,7 @@ export async function updateFarm(
     if (payload.areaUnit !== undefined) backendPayload.areaUnit = payload.areaUnit.toLowerCase();
     if (payload.soilType !== undefined) backendPayload.soilType = payload.soilType;
     if (payload.description !== undefined) backendPayload.description = payload.description;
+    if (payload.imageUrls !== undefined) backendPayload.imageUrls = payload.imageUrls;
 
     const raw = await bffRequest<ApiResponse<FarmRecord> | FarmRecord>(
         `/farmer/farms/${encodeURIComponent(farmId)}`,
@@ -318,6 +334,7 @@ export async function createFarmPlot(
         name: payload.code,
         area: String(payload.area),
         areaUnit: payload.areaUnit.toLowerCase(),
+        imageUrls: payload.imageUrls,
     };
     const raw = await bffRequest<ApiResponse<PlotRecord> | PlotRecord>(
         `/farmer/farms/${encodeURIComponent(farmId)}/plots`,
@@ -348,6 +365,7 @@ export async function updatePlot(
     if (payload.code !== undefined) backendPayload.name = payload.code;
     if (payload.area !== undefined) backendPayload.area = String(payload.area);
     if (payload.areaUnit !== undefined) backendPayload.areaUnit = payload.areaUnit.toLowerCase();
+    if (payload.imageUrls !== undefined) backendPayload.imageUrls = payload.imageUrls;
 
     const raw = await bffRequest<ApiResponse<PlotRecord> | PlotRecord>(
         `/farmer/plots/${encodeURIComponent(plotId)}`,

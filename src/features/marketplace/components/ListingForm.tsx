@@ -125,7 +125,7 @@ export function ListingForm({
                       price: priceMinor,
                       expectedHarvestDate: harvestDatePayload,
                       description: description.trim(),
-                      imageIds: images.map((img) => img.mediaId),
+                      imageUrls: images.map((img) => img.url).filter(Boolean),
                   })
                 : await createFarmerListing({
                       cycleId,
@@ -135,7 +135,7 @@ export function ListingForm({
                       price: priceMinor,
                       expectedHarvestDate: harvestDatePayload,
                       description: description.trim(),
-                      imageIds: images.map((img) => img.mediaId),
+                      imageUrls: images.map((img) => img.url).filter(Boolean),
                   });
 
             if (

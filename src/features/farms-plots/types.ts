@@ -62,7 +62,7 @@ export interface FarmRecord {
     description: string;
     availableCrops?: string[];
     images: MediaAsset[];
-    imageIds?: string[];
+    imageUrls?: string[];
     verificationStatus: VerificationStatus;
     rejectionReason?: string | null;
     plotsCount?: number;
@@ -79,7 +79,7 @@ export interface CreateFarmPayload {
     areaUnit: AreaUnit;
     soilType: string;
     description: string;
-    imageIds: string[];
+    imageUrls: string[];
 }
 
 export type UpdateFarmPayload = Partial<CreateFarmPayload>;
@@ -101,6 +101,7 @@ export interface PlotRecord {
     area?: string | number;
     areaUnit?: AreaUnit;
     status: PlotStatus;
+    images: MediaAsset[];
     currentCycle?: PlotCropCycleSummary | null;
     createdAt?: string;
     updatedAt?: string;
@@ -110,6 +111,7 @@ export interface CreatePlotPayload {
     code: string;
     area: number;
     areaUnit: AreaUnit;
+    imageUrls?: string[];
 }
 
 export interface UpdatePlotPayload {
@@ -117,6 +119,7 @@ export interface UpdatePlotPayload {
     area?: number;
     areaUnit?: AreaUnit;
     status?: PlotStatus;
+    imageUrls?: string[];
 }
 
 export interface PublicPublishedCropSummary {

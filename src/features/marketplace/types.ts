@@ -49,7 +49,7 @@ export interface CreateFarmerListingPayload {
     price: number; // integer minor units (BDT * 100)
     expectedHarvestDate: string | null;
     description: string;
-    imageIds: string[];
+    imageUrls: string[];
 }
 
 export interface UpdateFarmerListingPayload {
@@ -57,7 +57,7 @@ export interface UpdateFarmerListingPayload {
     price?: number;
     expectedHarvestDate?: string | null;
     description?: string;
-    imageIds?: string[];
+    imageUrls?: string[];
 }
 
 export interface PublicCultivationProgressItem {

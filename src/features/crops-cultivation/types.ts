@@ -81,6 +81,8 @@ export interface CropCycleRecord {
     reservedUnit?: string;
     harvestRecord?: HarvestRecord | null;
     events?: CultivationEvent[];
+    /** Images are ordered oldest to newest; the last URL is the current crop photo. */
+    imageUrls?: string[];
     createdAt?: string;
     updatedAt?: string;
 }

@@ -48,6 +48,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 - Project governance and workflow documentation: `Changelog.md`, `devrules.md`, and `process.md`, plus a reference to `devrules.md` in `AGENTS.md`.
 
 ### Fixed
+- Fixed uploaded marketplace, farm, and plot photos being discarded and replaced by public-folder dummy images. Uploaded ImageKit URLs are now persisted and rendered.
+- Fixed crop photo replacement so the newest uploaded photo is displayed as the current crop image while previous photos remain available in the cultivation gallery.
 - Routed legacy role-application and admin API calls through the same-origin BFF and normalized backend success envelopes.
 - Fixed `react-hooks/set-state-in-effect` ESLint error in `src/components/marketplace/ProductQuickViewModal.tsx` and removed unused imports in `MarketplaceHero.tsx`.
 

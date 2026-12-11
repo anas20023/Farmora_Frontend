@@ -80,7 +80,7 @@ export function FarmForm({ initialFarm, onSuccess, onCancel }: FarmFormProps) {
             areaUnit,
             soilType: soilType.trim(),
             description: description.trim(),
-            imageIds: images.map((img) => img.mediaId),
+            imageUrls: images.map((img) => img.url).filter(Boolean),
         };
 
         setIsSubmitting(true);

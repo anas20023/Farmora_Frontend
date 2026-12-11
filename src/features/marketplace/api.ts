@@ -281,6 +281,11 @@ export async function createFarmerListing(
         pricePerUnit: (Number(payload.price) / 100).toFixed(2),
         listedQuantity: payload.quantity,
         availableQuantity: payload.quantity,
+        images: payload.imageUrls.map((imageUrl, index) => ({
+            imageUrl,
+            sortOrder: index,
+            isPrimary: index === 0,
+        })),
         ...(payload.expectedHarvestDate
             ? { expectedHarvestDate: payload.expectedHarvestDate }
             : {}),
@@ -310,6 +315,13 @@ export async function updateFarmerListing(
     }
     if (payload.expectedHarvestDate !== undefined) {
         backendPayload.expectedHarvestDate = payload.expectedHarvestDate;
+    }
+    if (payload.imageUrls !== undefined) {
+        backendPayload.images = payload.imageUrls.map((imageUrl, index) => ({
+            imageUrl,
+            sortOrder: index,
+            isPrimary: index === 0,
+        }));
     }
 
     const raw = await bffRequest<

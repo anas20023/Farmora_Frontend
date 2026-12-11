@@ -5,6 +5,8 @@ import { Button, Card } from '@heroui/react';
 import { Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { createFarmPlot, updatePlot } from '@/features/farms-plots/api';
+import { MediaUploader } from './MediaUploader';
+import type { MediaAsset } from '@/features/farms-plots/types';
 import {
     AREA_UNIT_LABELS,
     PLOT_STATUS_OPTIONS,
@@ -46,6 +48,7 @@ export function PlotForm({
     const [status, setStatus] = useState<PlotStatus>(
         initialPlot?.status ?? 'IDLE',
     );
+    const [images, setImages] = useState<MediaAsset[]>(initialPlot?.images ?? []);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -83,11 +86,13 @@ export function PlotForm({
                       area: Number.parseFloat(area),
                       areaUnit,
                       status,
+                      imageUrls: images.map((image) => image.url).filter(Boolean),
                   })
                 : await createFarmPlot(farmId, {
                       code: code.trim(),
                       area: Number.parseFloat(area),
                       areaUnit,
+                      imageUrls: images.map((image) => image.url).filter(Boolean),
                   });
             toast.success(
                 isEditing ? 'Plot updated.' : `Plot ${saved.code} created.`,
@@ -127,6 +132,15 @@ export function PlotForm({
                             {errorMessage}
                         </div>
                     ) : null}
+
+                    <MediaUploader
+                        purpose="FARM_IMAGE"
+                        maxFiles={4}
+                        label="Plot Photos"
+                        helperText="Add photos of this plot (max 4)."
+                        value={images}
+                        onChange={setImages}
+                    />
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
