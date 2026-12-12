@@ -26,13 +26,8 @@ export function NotificationBell() {
                 .catch(() => {});
         };
         fetchCount();
-        const timer = window.setInterval(fetchCount, 30000);
-        const onFocus = () => fetchCount();
-        window.addEventListener('focus', onFocus);
         return () => {
             controller.abort();
-            window.clearInterval(timer);
-            window.removeEventListener('focus', onFocus);
         };
     }, []);
 
