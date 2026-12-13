@@ -49,7 +49,7 @@ export default function ProductCard({
         className="h-full min-w-0 flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 hover:border-accent/40"
       >
         {/* Top Media Region */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-secondary">
+        <div className="relative aspect-4/3 w-full overflow-hidden bg-surface-secondary">
           {primaryImage ? (
             <Image
               src={primaryImage.url}

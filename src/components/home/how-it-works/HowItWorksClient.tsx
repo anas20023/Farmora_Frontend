@@ -16,7 +16,7 @@ export default function HowItWorksClient({ data }: HowItWorksClientProps) {
         <ol className="mt-8 grid gap-8 md:grid-cols-3">
           {data.steps.map((step, index) => (
             <li key={step.id} className="produce-card">
-              <div className="relative aspect-[2/1] md:aspect-[4/3]">
+              <div className="relative aspect-2/1 md:aspect-4/3">
                 <Image src={images[index]} alt="" fill sizes="(min-width:768px) 31vw, 100vw" className="object-cover" />
               </div>
               <h3 className="mx-5 mt-5 text-xl font-semibold">{step.title}</h3>

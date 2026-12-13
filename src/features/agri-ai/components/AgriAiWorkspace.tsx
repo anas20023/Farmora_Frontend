@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
 
@@ -91,6 +92,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
 
     useEffect(() => {
         if (!activeId) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setLoadingMsgs(false);
             setMessages([]);
             return;
@@ -229,7 +231,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
             {/* Main Grid: Chat + Recommendations */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {/* Conversations Sidebar */}
-                <div className="lg:col-span-3 rounded border border-border bg-surface p-3 space-y-2 max-h-[560px] overflow-y-auto">
+                <div className="lg:col-span-3 rounded border border-border bg-surface p-3 space-y-2 max-h-140 overflow-y-auto">
                     <div className="text-xs font-semibold text-muted px-2 py-1">
                         Recent Conversations ({conversations.length})
                     </div>
@@ -270,7 +272,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                 </div>
 
                 {/* Chat Area */}
-                <div className="lg:col-span-6 flex flex-col rounded border border-border bg-surface h-[560px]">
+                <div className="lg:col-span-6 flex flex-col rounded border border-border bg-surface h-140">
                     {aiUnavailable && (
                         <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
                             <AlertCircle className="size-4 shrink-0" />
@@ -375,7 +377,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                 </div>
 
                 {/* Recommendations Panel */}
-                <div className="lg:col-span-3 rounded border border-border bg-surface p-4 space-y-3 max-h-[560px] overflow-y-auto">
+                <div className="lg:col-span-3 rounded border border-border bg-surface p-4 space-y-3 max-h-140 overflow-y-auto">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                         <Sparkles className="size-4 text-accent" />
                         <span>

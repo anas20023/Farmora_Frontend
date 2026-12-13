@@ -14,7 +14,7 @@ export default function FarmCard({ farm, onSelectFarm }: FarmCardProps) {
   return (
     <div data-ui="true" className="produce-card flex flex-col text-foreground">
       {/* Farm Image */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/20">
+      <div className="relative aspect-16/10 w-full overflow-hidden bg-muted/20">
         <Image
           src={farm.image}
           alt={farm.name}

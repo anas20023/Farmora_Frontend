@@ -32,7 +32,7 @@ export default function CtaClient({ data }: CtaClientProps) {
   return (
     <section aria-labelledby="cta-heading" className="relative w-full py-16 sm:py-24 bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-stretch md:grid-cols-12 min-h-[360px]">
+        <div className="grid grid-cols-1 items-stretch md:grid-cols-12 min-h-90">
           {/* Left flanking photographic tile */}
           <div className="relative min-h-52 md:col-span-6 overflow-hidden bg-surface-secondary">
             <Image
@@ -44,7 +44,7 @@ export default function CtaClient({ data }: CtaClientProps) {
           </div>
 
           {/* Center wide accent tile */}
-          <div className="flex flex-col justify-between bg-[var(--field-spruce)] p-6 lg:p-12 text-[var(--field-spruce-ink)] md:col-span-6">
+          <div className="flex flex-col justify-between bg-(--field-spruce) p-6 lg:p-12 text-(--field-spruce-ink) md:col-span-6">
             <div>
               <h2
                 id="cta-heading"

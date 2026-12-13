@@ -47,7 +47,7 @@ export default function VerifiedFarmCard({
     >
       <div>
         {/* Cover Image & Overlaid Badges */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-secondary">
+        <div className="relative aspect-16/10 w-full overflow-hidden bg-surface-secondary">
           <Image
             src={farm.coverImage}
             alt={farm.name}
@@ -55,7 +55,7 @@ export default function VerifiedFarmCard({
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/20" />
 
           {/* Top Floating Badges */}
           <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">

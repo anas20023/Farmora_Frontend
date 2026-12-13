@@ -15,7 +15,7 @@ export default function CropCard({
 }: CropCardProps) {
   return (
     <article className="produce-card flex flex-col gap-3 pb-4">
-      <div className="relative aspect-[5/4] overflow-hidden bg-surface-secondary">
+      <div className="relative aspect-5/4 overflow-hidden bg-surface-secondary">
         <Image src={crop.image} alt={crop.title} fill sizes="(max-width:640px) 100vw, (max-width:1280px) 50vw, 300px" className="object-cover" />
       </div>
       <div className="mx-4 flex flex-wrap justify-between gap-2 text-sm">

@@ -97,7 +97,7 @@ export function PublicFarmDetailClient({ farmId }: PublicFarmDetailClientProps) 
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-7 space-y-4">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-border bg-surface-secondary">
+                    <div className="relative aspect-16/10 w-full overflow-hidden rounded-lg border border-border bg-surface-secondary">
                         {farm.images[0] ? (
                             <Image
                                 src={farm.images[0].url}
@@ -117,7 +117,7 @@ export function PublicFarmDetailClient({ farmId }: PublicFarmDetailClientProps) 
                             {farm.images.slice(1, 5).map((img) => (
                                 <div
                                     key={img.mediaId}
-                                    className="relative aspect-[4/3] overflow-hidden rounded border border-border bg-surface-secondary"
+                                    className="relative aspect-4/3 overflow-hidden rounded border border-border bg-surface-secondary"
                                 >
                                     <Image
                                         src={img.url}

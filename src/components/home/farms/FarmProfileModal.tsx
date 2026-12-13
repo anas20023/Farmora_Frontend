@@ -37,7 +37,7 @@ export default function FarmProfileModal({
         </button>
 
         {/* Header Visual */}
-        <div className="relative aspect-[16/8] w-full overflow-hidden rounded bg-muted/20">
+        <div className="relative aspect-16/8 w-full overflow-hidden rounded bg-muted/20">
           <Image
             src={farm.image}
             alt={farm.name}

@@ -284,7 +284,7 @@ export function CartClient() {
                                                         </button>
                                                     </div>
 
-                                                    <div className="text-right min-w-[5rem]">
+                                                    <div className="text-right min-w-20">
                                                         <p className="font-mono text-sm font-bold text-foreground">
                                                             {formatBdtMinor(
                                                                 item.lineTotal.amountMinor,

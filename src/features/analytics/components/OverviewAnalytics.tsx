@@ -57,7 +57,7 @@ function StatTile({
     tone?: 'default' | 'positive';
 }) {
     return (
-        <div className="min-w-0 break-words">
+        <div className="min-w-0 wrap-break-word">
             <div className="text-[11px] font-medium text-muted">{label}</div>
             <div
                 className={`mt-1 font-display text-xl font-semibold ${

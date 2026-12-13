@@ -225,7 +225,7 @@ export default function MarketplaceFilters({
                     <ChevronDown className="size-4 text-muted shrink-0" />
                   </Select.Indicator>
                 </Select.Trigger>
-                <Select.Popover className="min-w-[15rem] rounded-md border border-border bg-surface p-1 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100">
+                <Select.Popover className="min-w-60 rounded-md border border-border bg-surface p-1 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100">
                   <ListBox className="space-y-0.5 outline-none max-h-64 overflow-y-auto">
                     {categoryCounts.map((item) => (
                       <ListBox.Item
