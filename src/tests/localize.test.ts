@@ -19,7 +19,10 @@ test('stored bilingual content displays the selected version', () => {
 
 test('redesigned sections translate in both directions from the same source', () => {
     for (const source of ['Buyer and farmer reviews', 'Plan your harvest', 'All Questions',
-        'Cold-Chain Delivery', 'Open email draft', 'Direct Farm Dispatch', 'Contact', 'Compare']) {
+        'Cold-Chain Delivery', 'Open email draft', 'Direct Farm Dispatch', 'Contact', 'Compare',
+        'How AgriAI works', 'Government price reports', 'Daily market prices', 'Retail prices by upazila',
+        'Weekly prices by commodity', 'Agricultural weather bulletin', 'Department of Agricultural Extension',
+        'Agriculture Information Service', 'Opens in a new tab', 'Loading seasonal crops', 'Loading notifications']) {
         assert.match(localize(source, 'bn'), /[\u0980-\u09ff]/);
         assert.equal(localize(source, 'en'), source);
     }

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- A bilingual AgriAI guide explains how Farmora retrieves sources and checks citations. The footer links to Bangladesh government services and price reports, with a daily price shortcut in the marketplace.
 - Responsive loading skeletons for crop and review sections, directories, profiles, and dashboard data. Loading announcements support English and Bangla.
 - Published reviews scroll automatically in bordered cards.
 - The harvest overview uses a region selector and compact crop readings. Contact details and maps adapt to narrow screens, and FAQ search supports Bangla.

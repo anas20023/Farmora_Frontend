@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Avatar, Button, Menu, Popover, Skeleton } from '@heroui/react';
+import { Avatar, Button, Menu, Popover } from '@heroui/react';
 import {
     ArrowUpRight,
     ChevronDown,
@@ -28,12 +28,13 @@ import { useLocale } from '@/lib/i18n';
 const navigation = [
     { key: 'marketplace', href: '/marketplace' },
     { key: 'farms', href: '/farms' },
+    { key: 'agriAi', href: '/agri-ai' },
     { key: 'contact', href: '/contact' },
 ] as const;
 
 const translations = {
     en: {
-        marketplace: 'Browse Marketplace', farms: 'Verified Farms', contact: 'Contact',
+        marketplace: 'Browse Marketplace', farms: 'Verified Farms', agriAi: 'AgriAI', contact: 'Contact',
         switchTo: 'বাংলা', switchLabel: 'Switch language to Bangla', account: 'Account',
         profile: 'Profile', dashboard: 'Dashboard', signIn: 'Sign In', logOut: 'Log out',
         openAccount: 'Open account menu', toggleMenu: 'Toggle navigation menu',
@@ -41,7 +42,7 @@ const translations = {
         becomeVerified: 'Become a Verified', applyForRole: 'Apply for Role', farmer: 'Farmer', buyer: 'Buyer',
     },
     bn: {
-        marketplace: 'মার্কেটপ্লেস দেখুন', farms: 'যাচাইকৃত খামার', contact: 'যোগাযোগ',
+        marketplace: 'মার্কেটপ্লেস দেখুন', farms: 'যাচাইকৃত খামার', agriAi: 'কৃষি এআই', contact: 'যোগাযোগ',
         switchTo: 'English', switchLabel: 'ইংরেজিতে পরিবর্তন করুন', account: 'অ্যাকাউন্ট',
         profile: 'প্রোফাইল', dashboard: 'ড্যাশবোর্ড', signIn: 'সাইন ইন', logOut: 'লগ আউট',
         openAccount: 'অ্যাকাউন্ট মেনু খুলুন', toggleMenu: 'নেভিগেশন মেনু খুলুন বা বন্ধ করুন',
@@ -67,7 +68,7 @@ export default function Navbar() {
     const router = useRouter();
     const { locale, toggleLocale } = useLocale();
     const copy = translations[locale];
-    const { data: session, isPending: sessionPending } = authClient.useSession();
+    const { data: session } = authClient.useSession();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isDark, setIsDark] = useState(false);
     const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
@@ -193,9 +194,7 @@ export default function Navbar() {
 
                     {user && <NotificationBell />}
 
-                    {sessionPending ? (
-                        <Skeleton className="h-9 w-16 rounded sm:w-24" aria-label="Loading account" />
-                    ) : user ? (
+                    {user ? (
                         <Popover>
                             <Popover.Trigger>
                                 <button
@@ -335,7 +334,7 @@ export default function Navbar() {
                                 {copy.profile}
                             </Link>
                         )}
-                        {!sessionPending && !user && (
+                        {!user && (
                             <Button
                                 size="sm"
                                 className="mt-2 w-full rounded bg-accent text-accent-foreground"

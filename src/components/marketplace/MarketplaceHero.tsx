@@ -1,6 +1,6 @@
 "use client";
 
-
+import AgricultureLink from "@/components/common/AgricultureLink";
 
 interface MarketplaceHeroProps {
   stats: {
@@ -18,6 +18,9 @@ export default function MarketplaceHero({ stats }: MarketplaceHeroProps) {
       <div>
         <h1>Marketplace</h1>
         <p>Compare prices and harvest dates across farms.</p>
+        <div className="mt-1 text-sm font-semibold text-accent">
+          <AgricultureLink resource="daily" />
+        </div>
       </div>
       <dl>
         <div><dt>Listings</dt><dd>{stats.totalListings}</dd></div>
