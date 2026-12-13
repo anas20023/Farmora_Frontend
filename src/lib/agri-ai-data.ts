@@ -83,7 +83,7 @@ export async function getAgriAiData(): Promise<AgriAiSectionData> {
         badge: "AgriAI Grounded Advisory",
         confidence: "Agronomy Knowledge Base",
         message:
-          "“Advisory: Barind Plot 3 tomatoes entering late flowering. Schedule harvest window between Nov 28–Dec 02 and keep pre-order listings updated.”",
+          "Tomatoes are flowering. Plan to harvest between 28 November and 2 December.",
         timestamp: "Updated today",
       },
       priceForecast: {
@@ -151,7 +151,7 @@ export async function getAgriAiData(): Promise<AgriAiSectionData> {
           badge: "AgriAI Grounded Advisory",
           confidence: "Agronomy Knowledge Base",
           message:
-            "“Advisory: Bogura Plot 1 approaching harvest readiness. Confirm crate packaging and direct dispatch schedule for upcoming pre-orders.”",
+            "Harvest is near. Prepare crates and confirm pickup dates.",
           timestamp: "Updated today",
         },
         priceForecast: {

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { CheckCircle2, MapPin, Radio, ShieldCheck, X } from "lucide-react";
+import { MapPin, Radio, ShieldCheck, X } from "lucide-react";
 import type { VerifiedFarmItem } from "@/types/farms";
 import ShareLinkButton from "@/components/common/ShareLinkButton";
 

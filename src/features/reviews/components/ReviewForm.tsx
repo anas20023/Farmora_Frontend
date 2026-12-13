@@ -63,6 +63,7 @@ export function ReviewForm({
                 <label className="block font-medium text-muted">
                     Review Comment (Optional)
                 </label>
+                <p className="text-xs text-muted">Add both languages using English || বাংলা.</p>
                 <textarea
                     rows={3}
                     maxLength={1000}

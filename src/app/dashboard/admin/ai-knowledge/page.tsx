@@ -1,7 +1,8 @@
 'use client';
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
 
 import { useEffect, useState } from 'react';
-import { BookOpen, Bot, CheckCircle2, Loader2, Plus, XCircle } from 'lucide-react';
+import { BookOpen, Bot, CheckCircle2, Plus, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
     approveAdminKnowledge,
@@ -94,10 +95,7 @@ export default function AdminAiKnowledgePage() {
             </div>
 
             {loading ? (
-                <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted">
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Loading AI metrics &amp; documents...</span>
-                </div>
+                <LoadingSkeleton variant="dashboard" count={4} label="Loading AI metrics &amp; documents..." />
             ) : (
                 <>
                     {metrics && (

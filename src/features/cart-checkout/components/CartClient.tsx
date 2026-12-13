@@ -79,7 +79,7 @@ export function CartClient() {
                         Shopping Cart
                     </h1>
                     <p className="text-sm text-muted">
-                        Items are grouped by farmer. Authoritative unit prices and availability are validated server-side.
+                        We check prices and stock again at checkout.
                     </p>
                 </div>
 
@@ -174,7 +174,7 @@ export function CartClient() {
                                         return (
                                             <div
                                                 key={item.listingId}
-                                                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                                className="py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4"
                                             >
                                                 <div className="flex items-start gap-3 min-w-0">
                                                     <div className="relative size-16 shrink-0 overflow-hidden rounded border border-border bg-surface-secondary">
@@ -239,7 +239,7 @@ export function CartClient() {
                                                     </div>
                                                 </div>
 
-                                                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                                                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
                                                     <div className="flex items-center gap-1">
                                                         <button
                                                             type="button"
@@ -257,7 +257,7 @@ export function CartClient() {
                                                                 )
                                                             }
                                                             aria-label="Decrease quantity"
-                                                            className="size-8 flex items-center justify-center rounded border border-border bg-background disabled:opacity-40"
+                                                            className="size-11 sm:size-9 flex items-center justify-center rounded border border-border bg-background disabled:opacity-40"
                                                         >
                                                             <Minus className="size-3" />
                                                         </button>
@@ -278,7 +278,7 @@ export function CartClient() {
                                                                 )
                                                             }
                                                             aria-label="Increase quantity"
-                                                            className="size-8 flex items-center justify-center rounded border border-border bg-background disabled:opacity-40"
+                                                            className="size-11 sm:size-9 flex items-center justify-center rounded border border-border bg-background disabled:opacity-40"
                                                         >
                                                             <Plus className="size-3" />
                                                         </button>

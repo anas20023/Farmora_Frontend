@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -61,7 +62,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
             } catch {
                 // ignore if unauthenticated or empty
             } finally {
-                setLoadingList(false);
+                if (!controller.signal.aborted) setLoadingList(false);
             }
 
             try {
@@ -81,7 +82,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
             } catch {
                 // non-fatal
             } finally {
-                setLoadingRecs(false);
+                if (!controller.signal.aborted) setLoadingRecs(false);
             }
         }
         loadInitial();
@@ -90,6 +91,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
 
     useEffect(() => {
         if (!activeId) {
+            setLoadingMsgs(false);
             setMessages([]);
             return;
         }
@@ -97,12 +99,15 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
         setLoadingMsgs(true);
         getAiConversation(activeId, { limit: 100 }, controller.signal)
             .then((conv) => {
+                if (controller.signal.aborted) return;
                 setMessages(Array.isArray(conv.messages) ? conv.messages : []);
             })
             .catch(() => {
-                setMessages([]);
+                if (!controller.signal.aborted) setMessages([]);
             })
-            .finally(() => setLoadingMsgs(false));
+            .finally(() => {
+                if (!controller.signal.aborted) setLoadingMsgs(false);
+            });
 
         return () => controller.abort();
     }, [activeId]);
@@ -229,10 +234,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                         Recent Conversations ({conversations.length})
                     </div>
                     {loadingList ? (
-                        <div className="flex items-center gap-2 p-3 text-xs text-muted">
-                            <Loader2 className="size-3.5 animate-spin" />
-                            <span>Loading...</span>
-                        </div>
+                        <LoadingSkeleton variant="compact" count={4} label="Loading conversations" />
                     ) : conversations.length === 0 ? (
                         <div className="p-3 text-xs text-muted">
                             No conversations yet. Start asking below!
@@ -278,11 +280,8 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                         </div>
                     )}
                     <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                        {loadingMsgs ? (
-                            <div className="flex h-full items-center justify-center text-xs text-muted gap-2">
-                                <Loader2 className="size-4 animate-spin" />
-                                <span>Loading messages...</span>
-                            </div>
+                        {loadingList || loadingMsgs ? (
+                            <LoadingSkeleton variant="compact" count={3} label="Loading messages..." />
                         ) : messages.length === 0 ? (
                             <div className="flex h-full flex-col items-center justify-center text-center px-6">
                                 <Bot className="size-10 text-accent/70 mb-3" />
@@ -387,10 +386,7 @@ export function AgriAiWorkspace({ role }: AgriAiWorkspaceProps) {
                     </div>
 
                     {loadingRecs ? (
-                        <div className="flex items-center gap-2 text-xs text-muted py-4">
-                            <Loader2 className="size-3.5 animate-spin" />
-                            <span>Loading recommendations...</span>
-                        </div>
+                        <LoadingSkeleton variant="compact" count={3} label="Loading recommendations..." />
                     ) : role === 'farmer' ? (
                         farmerRecs.length === 0 ? (
                             <p className="text-xs text-muted">

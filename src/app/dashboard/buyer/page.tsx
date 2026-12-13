@@ -47,20 +47,17 @@ export default function BuyerDashboardPage() {
 
     return (
         <div data-ui="true" className="space-y-8">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-1">
                 <div>
-                    <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
-                        Buyer Overview
+                    <h1 className="font-display text-2xl font-semibold text-foreground">
+                        My orders
                     </h1>
-                    <p className="text-sm text-muted">
-                        Track active orders, pre-orders, and personalized marketplace picks
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
                     <Link
                         href="/marketplace"
-                        className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:opacity-90"
+                        className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:opacity-90"
                     >
                         <ShoppingBag className="size-3.5" />
                         <span>Browse Marketplace</span>
@@ -76,15 +73,15 @@ export default function BuyerDashboardPage() {
                 />
             ) : (
                 <>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded border border-border bg-surface p-6">
+                    <div className="overview-totals">
                         <div>
-                            <div className="text-xs font-medium text-muted">Total Orders</div>
+                            <div className="text-sm font-medium text-muted">Total Orders</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
                                 {orders.length}
                             </div>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-muted">Active / Pending</div>
+                            <div className="text-sm font-medium text-muted">Active / Pending</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
                                 {orders.filter(
                                     (o) =>
@@ -94,7 +91,7 @@ export default function BuyerDashboardPage() {
                             </div>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-muted">Delivered</div>
+                            <div className="text-sm font-medium text-muted">Delivered</div>
                             <div className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                                 {orders.filter((o) => o.status === 'DELIVERED').length}
                             </div>
@@ -102,7 +99,7 @@ export default function BuyerDashboardPage() {
                         <div className="flex items-end">
                             <Link
                                 href="/dashboard/buyer/orders"
-                                className="text-xs font-semibold text-accent hover:underline"
+                                className="text-sm font-semibold text-accent hover:underline"
                             >
                                 View all orders →
                             </Link>
@@ -120,17 +117,17 @@ export default function BuyerDashboardPage() {
                                 </h2>
                                 <Link
                                     href="/dashboard/buyer/orders"
-                                    className="text-xs font-semibold text-accent hover:underline"
+                                    className="text-sm font-semibold text-accent hover:underline"
                                 >
                                     View all
                                 </Link>
                             </div>
                             {orders.length === 0 ? (
-                                <p className="text-xs text-muted py-4">
+                                <p className="text-sm text-muted py-4">
                                     No orders yet. Visit the marketplace to place an order or pre-order.
                                 </p>
                             ) : (
-                                <div className="divide-y divide-border/60 text-xs">
+                                <div className="divide-y divide-border/60 text-sm">
                                     {orders.map((o) => (
                                         <Link
                                             key={o.id}
@@ -162,17 +159,17 @@ export default function BuyerDashboardPage() {
                                 </h2>
                                 <Link
                                     href="/dashboard/buyer/saved"
-                                    className="text-xs font-semibold text-accent hover:underline"
+                                    className="text-sm font-semibold text-accent hover:underline"
                                 >
                                     See more
                                 </Link>
                             </div>
                             {recs.length === 0 ? (
-                                <p className="text-xs text-muted py-4">
+                                <p className="text-sm text-muted py-4">
                                     Set your crop preferences in your profile to get tailored recommendations.
                                 </p>
                             ) : (
-                                <div className="space-y-2.5 text-xs">
+                                <div className="space-y-2.5 text-sm">
                                     {recs.map((item, idx) => {
                                         const id = item.listingId ?? item.id;
                                         return (

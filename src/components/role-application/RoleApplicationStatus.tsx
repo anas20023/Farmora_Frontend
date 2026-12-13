@@ -1,5 +1,7 @@
 'use client';
 
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
+
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Clock3, RefreshCw, ShieldAlert } from 'lucide-react';
 import {
@@ -53,6 +55,9 @@ interface RoleApplicationStatusProps {
 }
 
 export function RoleApplicationStatus({ application, isLoading, error, onRefresh }: RoleApplicationStatusProps) {
+    if (isLoading && !application) {
+        return <LoadingSkeleton variant="compact" count={1} label="Loading application status" />;
+    }
     const status = application?.applicationStatus?.toUpperCase() ?? 'NONE';
     const appearance = statusAppearance[status as keyof typeof statusAppearance] ?? {
         label: status.toLowerCase().replace(/^./, (letter) => letter.toUpperCase()),

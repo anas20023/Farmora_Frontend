@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { LoadingSkeleton } from '@/components/common/feedback';
 import {
     getAdminAnalytics,
@@ -57,12 +57,12 @@ function StatTile({
     tone?: 'default' | 'positive';
 }) {
     return (
-        <div className="rounded border border-border bg-surface px-4 py-3">
+        <div className="min-w-0 break-words">
             <div className="text-[11px] font-medium text-muted">{label}</div>
             <div
-                className={`mt-1 font-display text-xl font-bold ${
+                className={`mt-1 font-display text-xl font-semibold ${
                     tone === 'positive'
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-accent'
                         : 'text-foreground'
                 }`}
             >
@@ -93,7 +93,7 @@ function AnalyticsControls({
     onApply: () => void;
 }) {
     return (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 text-sm xl:flex xl:flex-wrap xl:justify-end">
             <input
                 type="date"
                 value={from}
@@ -148,7 +148,7 @@ function FarmerAnalyticsSection({
 
     return (
         <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="overview-totals">
                 <StatTile
                     label="Realized Revenue"
                     value={formatBdtMinor(report.summary.realizedGrossSalesMinor)}
@@ -233,7 +233,7 @@ function BuyerAnalyticsSection({ report }: { report: BuyerAnalyticsReport }) {
 
     return (
         <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="overview-totals">
                 <StatTile
                     label="Total Spend"
                     value={formatBdtMinor(report.summary.paidCommittedSpendMinor)}
@@ -334,7 +334,7 @@ function AdminAnalyticsSection({
 
     return (
         <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="overview-totals">
                 <StatTile
                     label="Platform GMV"
                     value={formatBdtMinor(report.summary.realizedGrossSalesMinor)}
@@ -542,18 +542,14 @@ export function OverviewAnalytics({ role }: { role: OverviewRole }) {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
-                        <BarChart3 className="size-4" />
-                        <span>ANALYTICS</span>
-                    </div>
                     <h2 className="mt-1 font-display text-lg font-bold text-foreground">
                         {role === 'admin'
                             ? 'Platform Performance'
                             : role === 'farmer'
-                              ? 'Sales & Crop Performance'
-                              : 'Spending & Order Performance'}
+                              ? 'Sales and crops'
+                              : 'Spending and orders'}
                     </h2>
                 </div>
                 <AnalyticsControls

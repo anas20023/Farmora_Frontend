@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import { LocaleProvider } from "@/lib/i18n";
+import GlobalTranslationLayer from "@/components/common/GlobalTranslationLayer";
 
 export const metadata: Metadata = {
   title: "Farmora · Direct Agriculture Marketplace & Farm Verification",
@@ -15,8 +17,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        {children}
-        <Toaster position="top-right" />
+        <LocaleProvider>
+          <GlobalTranslationLayer />
+          {children}
+          <Toaster position="top-right" />
+        </LocaleProvider>
       </body>
     </html>
   );

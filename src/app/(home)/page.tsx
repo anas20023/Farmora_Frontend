@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { LoadingSkeleton } from "@/components/common/feedback/LoadingSkeleton";
 import HeroSection from "@/components/home/HeroSection";
 import HowItWorksSection from "@/components/home/HowItWorksSection";
 import AgriAiSection from "@/components/home/AgriAiSection";
@@ -13,13 +15,17 @@ export default function Home() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
 
-      <main className="flex-1">
+      <main className="landing flex-1">
         <HeroSection />
+        <Suspense fallback={<LoadingSkeleton variant="crops" count={4} label="Loading seasonal crops" />}>
+          <FeaturedCropsSection />
+        </Suspense>
         <HowItWorksSection />
-        <AgriAiSection />
-        <FeaturedCropsSection />
         <FeaturedFarmsSection />
-        <LandingReviewsSection />
+        <AgriAiSection />
+        <Suspense fallback={<LoadingSkeleton variant="reviews" label="Loading customer reviews" />}>
+          <LandingReviewsSection />
+        </Suspense>
         <CtaSection />
       </main>
     </div>

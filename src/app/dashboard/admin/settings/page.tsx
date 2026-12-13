@@ -1,7 +1,8 @@
 'use client';
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
 
 import { useEffect, useState } from 'react';
-import { Loader2, Percent } from 'lucide-react';
+import { Percent } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
     getCommissionSettings,
@@ -64,10 +65,7 @@ export default function AdminCommissionSettingsPage() {
             </div>
 
             {loading ? (
-                <div className="flex items-center gap-2 py-8 text-xs text-muted">
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Loading current configuration...</span>
-                </div>
+                <LoadingSkeleton variant="fields" count={3} label="Loading current configuration..." />
             ) : (
                 <form
                     onSubmit={handleSave}

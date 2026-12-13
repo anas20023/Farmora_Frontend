@@ -13,43 +13,33 @@ interface ContactClientProps {
 }
 
 export default function ContactClient({ data }: ContactClientProps) {
-  const { hero, phones, emails, workingHours, offices, faqs } = data;
+  const { phones, emails, workingHours, offices, faqs } = data;
   const [selectedOffice, setSelectedOffice] = useState<OfficeLocation>(offices[0]);
 
   const handleSelectOffice = (office: OfficeLocation) => {
     setSelectedOffice(office);
-    // Smooth scroll to map section if clicked on mobile or small devices
     const mapElement = document.getElementById("interactive-map-section");
-    if (mapElement && window.innerWidth < 768) {
+    if (mapElement) {
       mapElement.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
   return (
-    <div className="flex w-full flex-col bg-background text-foreground transition-colors duration-200">
+    <div className="contact-page flex w-full flex-col bg-background text-foreground transition-colors duration-200">
       {/* 1. Hero Section */}
-      <ContactHero hero={hero} />
+      <ContactHero />
 
-      {/* Main Content Area */}
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 space-y-12 sm:space-y-16">
-        {/* 2. Main Two-Column Layout: Contact Form & Info Cards */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
-          {/* Left Column: Form Card (7 cols on lg) */}
-          <div className="w-full lg:col-span-7">
-            <ContactFormCard />
-          </div>
-
-          {/* Right Column: Support & Physical Address Cards Grid (5 cols on lg) */}
-          <div className="w-full lg:col-span-5">
-            <InfoCardsGrid
-              phones={phones}
-              emails={emails}
-              workingHours={workingHours}
-              offices={offices}
-              onSelectOffice={handleSelectOffice}
-              selectedOfficeId={selectedOffice.id}
-            />
-          </div>
+      <div className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-12 sm:px-6 lg:px-8">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <ContactFormCard supportEmail={emails[0].email} />
+          <InfoCardsGrid
+            phones={phones}
+            emails={emails}
+            workingHours={workingHours}
+            offices={offices}
+            onSelectOffice={handleSelectOffice}
+            selectedOfficeId={selectedOffice.id}
+          />
         </div>
 
         {/* 3. Interactive Map Section */}
@@ -57,7 +47,7 @@ export default function ContactClient({ data }: ContactClientProps) {
           <MapSection
             offices={offices}
             selectedOffice={selectedOffice}
-            onSelectOffice={handleSelectOffice}
+            onSelectOffice={setSelectedOffice}
           />
         </div>
 

@@ -1,7 +1,8 @@
 'use client';
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
 
 import { useEffect, useState } from 'react';
-import { Bell, Check, CheckCheck, Loader2 } from 'lucide-react';
+import { Bell, Check, CheckCheck } from 'lucide-react';
 import { Popover } from '@heroui/react';
 import toast from 'react-hot-toast';
 import {
@@ -111,10 +112,9 @@ export function NotificationBell() {
                     </div>
 
                     <div className="max-h-80 overflow-y-auto divide-y divide-border/60">
-                        {loading ? (
-                            <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted">
-                                <Loader2 className="size-4 animate-spin" />
-                                <span>Loading...</span>
+                        {loading && items.length === 0 ? (
+                            <div className="p-4">
+                                <LoadingSkeleton variant="compact" count={3} label="Loading notifications" />
                             </div>
                         ) : items.length === 0 ? (
                             <div className="py-8 text-center text-xs text-muted">

@@ -336,7 +336,7 @@ export function PublicListingDetailClient({
                                 </div>
                             ) : null}
 
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 border-t border-border/60">
+                            <div className="flex flex-col xl:flex-row xl:items-center gap-3 pt-2 border-t border-border/60">
                                 <div className="flex items-center gap-1">
                                     <button
                                         type="button"
@@ -347,7 +347,7 @@ export function PublicListingDetailClient({
                                             )
                                         }
                                         aria-label="Decrease quantity"
-                                        className="size-9 flex items-center justify-center rounded border border-border bg-background text-foreground disabled:opacity-40"
+                                        className="size-11 flex items-center justify-center rounded border border-border bg-background text-foreground disabled:opacity-40"
                                     >
                                         <Minus className="size-3.5" />
                                     </button>
@@ -380,7 +380,7 @@ export function PublicListingDetailClient({
                                             )
                                         }
                                         aria-label="Increase quantity"
-                                        className="size-9 flex items-center justify-center rounded border border-border bg-background text-foreground disabled:opacity-40"
+                                        className="size-11 flex items-center justify-center rounded border border-border bg-background text-foreground disabled:opacity-40"
                                     >
                                         <Plus className="size-3.5" />
                                     </button>

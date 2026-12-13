@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import type { CtaData } from "@/types/cta";
 
 interface CtaClientProps {
@@ -13,7 +13,7 @@ interface CtaClientProps {
 export default function CtaClient({ data }: CtaClientProps) {
   const router = useRouter();
   const [isTermsOpen, setIsTermsOpen] = useState(false);
-  const { headline, description, features, primaryAction, termsModal } = data;
+  const { primaryAction, termsModal } = data;
 
   useEffect(() => {
     if (!isTermsOpen) return;
@@ -32,10 +32,9 @@ export default function CtaClient({ data }: CtaClientProps) {
   return (
     <section aria-labelledby="cta-heading" className="relative w-full py-16 sm:py-24 bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Blueprint: The action tile row */}
-        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-12 min-h-[360px]">
+        <div className="grid grid-cols-1 items-stretch md:grid-cols-12 min-h-[360px]">
           {/* Left flanking photographic tile */}
-          <div className="relative hidden md:block md:col-span-3 overflow-hidden rounded bg-surface-secondary">
+          <div className="relative min-h-52 md:col-span-6 overflow-hidden bg-surface-secondary">
             <Image
               src="/images/hero-farm-iot.jpg"
               alt="Verified farm plot in Bangladesh"
@@ -45,19 +44,16 @@ export default function CtaClient({ data }: CtaClientProps) {
           </div>
 
           {/* Center wide accent tile */}
-          <div className="flex flex-col justify-between rounded bg-accent p-8 sm:p-12 text-accent-foreground md:col-span-6">
+          <div className="flex flex-col justify-between bg-[var(--field-spruce)] p-6 lg:p-12 text-[var(--field-spruce-ink)] md:col-span-6">
             <div>
-              <div className="mb-3 text-xs font-semibold opacity-90">
-                DIRECT GROWER & BUYER INFRASTRUCTURE
-              </div>
               <h2
                 id="cta-heading"
                 className="font-display text-3xl sm:text-4xl font-bold leading-tight"
               >
-                {headline}
+                Sell your harvest
               </h2>
               <p className="mt-4 text-sm sm:text-base opacity-90 leading-relaxed max-w-lg">
-                {description}
+                Register your farm, set a price and tell buyers when your crops will be ready.
               </p>
             </div>
 
@@ -74,23 +70,13 @@ export default function CtaClient({ data }: CtaClientProps) {
               <button
                 type="button"
                 onClick={() => setIsTermsOpen(true)}
-                className="text-xs font-semibold underline underline-offset-4 opacity-90 hover:opacity-100"
+                className="text-sm font-semibold underline underline-offset-4 opacity-90 hover:opacity-100"
               >
-                Review Escrow & Grower Terms
+                Read the grower terms
               </button>
             </div>
           </div>
 
-          {/* Right flanking palette tile */}
-          <div className="relative hidden md:flex md:col-span-3 flex-col justify-between rounded bg-[var(--field-clay)] p-8 text-[var(--field-clay-ink)]">
-            <div className="text-xs font-semibold uppercase opacity-85">
-              GROWER COMMITMENT
-            </div>
-            <div>
-              <div className="font-display text-3xl font-bold">35% Higher</div>
-              <div className="text-xs mt-1 opacity-90">Direct net farmer margin verified across 1,240+ growers.</div>
-            </div>
-          </div>
         </div>
       </div>
 

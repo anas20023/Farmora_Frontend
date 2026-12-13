@@ -16,9 +16,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
   RotateCcw,
-  Sparkles,
   ShieldCheck,
-  Cpu,
   Layers,
   ArrowUpDown,
 } from "lucide-react";
@@ -84,8 +82,6 @@ export default function MarketplaceFilters({
   onSortChange,
   onlyOrganic,
   onOnlyOrganicChange,
-  onlyIotVerified,
-  onOnlyIotVerifiedChange,
   locationFilter,
   onLocationFilterChange,
   availableLocations,
@@ -107,7 +103,7 @@ export default function MarketplaceFilters({
   return (
     <div className="space-y-4">
       {/* Primary Toolbar: Search + Quick Tabs + Mobile Filter Trigger */}
-      <div className="rounded-lg border border-border bg-surface p-3 sm:p-4 shadow-2xs">
+      <div className="rounded-lg border border-border bg-surface p-3 sm:p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Search Input with Hero UI InputGroup */}
           <div className="w-full lg:max-w-md">
@@ -149,33 +145,33 @@ export default function MarketplaceFilters({
                 className="w-full"
               >
                 <Tabs.ListContainer className="rounded-md border border-border bg-surface-secondary/50 p-1">
-                  <Tabs.List className="flex items-center gap-1">
+                  <Tabs.List className="grid grid-cols-3 sm:flex items-stretch gap-1">
                     <Tabs.Tab
                       id="ALL"
-                      className="flex cursor-pointer items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-foreground data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:shadow-2xs"
+                      className="flex flex-col sm:flex-row justify-center cursor-pointer items-center gap-1 rounded px-1 sm:px-3 py-2 text-xs font-semibold text-muted transition-colors hover:text-foreground data-[selected=true]:bg-surface data-[selected=true]:text-accent"
                     >
                       <span>All Offers</span>
-                      <span className="rounded-full bg-surface-secondary px-1.5 py-0.2 text-[10px] text-foreground">
+                      <span className="rounded-full bg-surface-secondary px-1.5 py-0.2 text-xs text-foreground">
                         {typeCounts.all}
                       </span>
                     </Tabs.Tab>
                     <Tabs.Tab
                       id="IN_STOCK"
-                      className="flex cursor-pointer items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-foreground data-[selected=true]:bg-surface data-[selected=true]:text-emerald-600 dark:data-[selected=true]:text-emerald-400 data-[selected=true]:shadow-2xs"
+                      className="flex flex-col sm:flex-row justify-center cursor-pointer items-center gap-1 rounded px-1 sm:px-3 py-2 text-xs font-semibold text-muted transition-colors hover:text-foreground data-[selected=true]:bg-surface data-[selected=true]:text-emerald-600 dark:data-[selected=true]:text-emerald-400"
                     >
-                      <span className="size-1.5 rounded-full bg-emerald-500" />
+
                       <span>In Stock</span>
-                      <span className="rounded-full bg-surface-secondary px-1.5 py-0.2 text-[10px] text-foreground">
+                      <span className="rounded-full bg-surface-secondary px-1.5 py-0.2 text-xs text-foreground">
                         {typeCounts.inStock}
                       </span>
                     </Tabs.Tab>
                     <Tabs.Tab
                       id="PRE_ORDER"
-                      className="flex cursor-pointer items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-foreground data-[selected=true]:bg-surface data-[selected=true]:text-amber-600 dark:data-[selected=true]:text-amber-400 data-[selected=true]:shadow-2xs"
+                      className="flex flex-col sm:flex-row justify-center cursor-pointer items-center gap-1 rounded px-1 sm:px-3 py-2 text-xs font-semibold text-muted transition-colors hover:text-foreground data-[selected=true]:bg-surface data-[selected=true]:text-amber-600 dark:data-[selected=true]:text-amber-400"
                     >
-                      <Sparkles className="size-3 text-amber-500" />
+
                       <span>Pre-Order</span>
-                      <span className="rounded-full bg-surface-secondary px-1.5 py-0.2 text-[10px] text-foreground">
+                      <span className="rounded-full bg-surface-secondary px-1.5 py-0.2 text-xs text-foreground">
                         {typeCounts.preOrder}
                       </span>
                     </Tabs.Tab>
@@ -207,7 +203,7 @@ export default function MarketplaceFilters({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
             {/* Category Dropdown (Hero UI Select & ListBox) */}
             <div className="md:col-span-4 lg:col-span-3">
-              <label className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
                 Crop Category
               </label>
               <Select
@@ -251,7 +247,7 @@ export default function MarketplaceFilters({
             {/* Price Range Slider (Hero UI Slider) */}
             <div className="md:col-span-5 lg:col-span-4">
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-[11px] font-semibold text-muted uppercase tracking-wider">
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">
                   Price Limit (BDT)
                 </span>
                 <span className="font-mono text-xs font-bold text-foreground">
@@ -287,7 +283,7 @@ export default function MarketplaceFilters({
                   </Slider.Track>
                 </Slider>
               </div>
-              <div className="flex justify-between text-[10px] text-muted font-mono mt-1">
+              <div className="flex justify-between text-xs text-muted font-mono mt-1">
                 <span>৳{minPossiblePrice}</span>
                 <span>৳{maxPossiblePrice}</span>
               </div>
@@ -295,7 +291,7 @@ export default function MarketplaceFilters({
 
             {/* Quick Verification & Quality Toggles */}
             <div className="md:col-span-3 lg:col-span-3 flex flex-wrap items-center gap-2">
-              <label className="w-full block text-[11px] font-semibold text-muted uppercase tracking-wider mb-0.5">
+              <label className="w-full block text-xs font-semibold text-muted uppercase tracking-wider mb-0.5">
                 Quality Attributes
               </label>
               <button
@@ -337,7 +333,7 @@ export default function MarketplaceFilters({
             <div>
               <label
                 htmlFor="filter-location"
-                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1"
               >
                 District / Origin
               </label>
@@ -359,7 +355,7 @@ export default function MarketplaceFilters({
             <div>
               <label
                 htmlFor="filter-min-rating"
-                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1"
               >
                 Minimum Farmer Rating
               </label>
@@ -379,7 +375,7 @@ export default function MarketplaceFilters({
             <div>
               <label
                 htmlFor="filter-harvest-from"
-                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1"
               >
                 Harvest Window From
               </label>
@@ -395,7 +391,7 @@ export default function MarketplaceFilters({
             <div>
               <label
                 htmlFor="filter-harvest-to"
-                className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1"
               >
                 Harvest Window To
               </label>
@@ -419,7 +415,7 @@ export default function MarketplaceFilters({
           </span>
           {category !== "ALL" && (
             <Chip color="default" variant="soft" size="sm">
-              <Chip.Label className="flex items-center gap-1 text-[11px]">
+              <Chip.Label className="flex items-center gap-1 text-xs">
                 {CATEGORY_LABELS[category]}
                 <button
                   type="button"
@@ -434,7 +430,7 @@ export default function MarketplaceFilters({
           )}
           {listingType !== "ALL" && (
             <Chip color="default" variant="soft" size="sm">
-              <Chip.Label className="flex items-center gap-1 text-[11px]">
+              <Chip.Label className="flex items-center gap-1 text-xs">
                 {listingType === "IN_STOCK" ? "In Stock" : "Pre-Order"}
                 <button
                   type="button"
@@ -449,7 +445,7 @@ export default function MarketplaceFilters({
           )}
           {onlyOrganic && (
             <Chip color="success" variant="soft" size="sm">
-              <Chip.Label className="flex items-center gap-1 text-[11px]">
+              <Chip.Label className="flex items-center gap-1 text-xs">
                 Organic Only
                 <button
                   type="button"

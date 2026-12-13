@@ -11,7 +11,6 @@ import {
   Eye,
   Calendar,
   Sparkles,
-  Cpu,
   Package,
   GitCompareArrows,
 } from "lucide-react";
@@ -69,16 +68,16 @@ export default function ProductCard({
           <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2 z-10">
             {/* Listing Type Tag */}
             {isPreOrder ? (
-              <Chip color="warning" variant="soft" size="sm" className="backdrop-blur-xs font-semibold shadow-2xs">
-                <Chip.Label className="flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              <Chip color="warning" variant="soft" size="sm" className="backdrop-blur-xs font-semibold">
+                <Chip.Label className="flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
                   <Sparkles className="size-3" />
                   Pre-Order
                 </Chip.Label>
               </Chip>
             ) : (
-              <Chip color="success" variant="soft" size="sm" className="backdrop-blur-xs font-semibold shadow-2xs">
-                <Chip.Label className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <Chip color="success" variant="soft" size="sm" className="backdrop-blur-xs font-semibold">
+                <Chip.Label className="flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
                   In Stock
                 </Chip.Label>
               </Chip>
@@ -94,7 +93,7 @@ export default function ProductCard({
               {listing.organicCertified && (
                 <span
                   title="Organic Certified"
-                  className="rounded bg-emerald-600/90 text-white p-1 shadow-2xs backdrop-blur-xs"
+                  className="rounded bg-accent text-white p-1"
                 >
                   <ShieldCheck className="size-3.5" />
                 </span>
@@ -103,17 +102,17 @@ export default function ProductCard({
           </div>
 
           {/* Bottom Overlay on Image: Harvest Window / Available Quantity */}
-          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] font-medium z-10">
-            <span className="rounded bg-surface/90 px-2 py-0.5 text-foreground backdrop-blur-xs shadow-2xs">
+          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs font-medium z-10">
+            <span className="rounded bg-surface px-2 py-0.5 text-foreground">
               {listing.availableQuantity.toLocaleString()} {listing.unit.replace("/", "")} avail.
             </span>
             {isPreOrder ? (
-              <span className="flex items-center gap-1 rounded bg-amber-950/80 text-amber-200 px-2 py-0.5 backdrop-blur-xs">
+              <span className="flex items-center gap-1 rounded bg-amber-950/80 text-amber-200 px-2 py-0.5">
                 <Calendar className="size-3" />
                 {listing.harvestDate.slice(5)}
               </span>
             ) : (
-              <span className="rounded bg-black/60 text-white px-2 py-0.5 backdrop-blur-xs">
+              <span className="rounded bg-black/60 text-white px-2 py-0.5">
                 Ready to ship
               </span>
             )}
@@ -124,7 +123,7 @@ export default function ProductCard({
         <Card.Content className="flex min-w-0 flex-1 flex-col p-4 pb-3">
           {/* Category & Rating */}
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
+            <span className="text-xs font-bold uppercase tracking-wider text-accent">
               {listing.cropCategory}
             </span>
 
@@ -144,10 +143,10 @@ export default function ProductCard({
                   />
                 ))}
               </div>
-              <span className="font-semibold text-foreground text-[11px]">
+              <span className="font-semibold text-foreground text-xs">
                 {listing.averageRating.toFixed(1)}
               </span>
-              <span className="text-[10px] text-muted">
+              <span className="text-xs text-muted">
                 ({listing.totalReviews})
               </span>
             </div>
@@ -191,13 +190,13 @@ export default function ProductCard({
                   {listing.unit}
                 </span>
               </div>
-              <div className="text-[10px] text-muted">
+              <div className="text-xs text-muted">
                 Min. order: {listing.minOrderQuantity} {listing.unit.replace("/", "")}
               </div>
             </div>
 
             {listing.escrowSecured && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent bg-emerald-500/10 px-1.5 py-0.5 rounded">
                 <ShieldCheck className="size-3" />
                 Escrow
               </span>
@@ -224,7 +223,7 @@ export default function ProductCard({
               size="sm"
               isDisabled={isUnavailable}
               onPress={() => onAddToCart(listing)}
-              className="w-full text-xs font-semibold gap-1.5 bg-accent hover:bg-accent-hover text-accent-foreground shadow-2xs disabled:opacity-50"
+              className="w-full text-xs font-semibold gap-1.5 bg-accent hover:bg-accent-hover text-accent-foreground disabled:opacity-50"
               aria-label={`Add ${listing.title} to cart`}
             >
               <ShoppingBag className="size-3.5" />
@@ -242,7 +241,7 @@ export default function ProductCard({
             <button
               type="button"
               onClick={() => onToggleCompare(listing)}
-              className={`flex w-full items-center justify-center gap-1.5 rounded border py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`flex w-full items-center justify-center gap-1.5 rounded border py-1 text-xs font-medium transition-colors cursor-pointer ${
                 isCompared
                   ? "border-accent bg-accent/10 text-accent font-semibold"
                   : "border-border/70 bg-surface-secondary/30 text-muted hover:text-foreground"

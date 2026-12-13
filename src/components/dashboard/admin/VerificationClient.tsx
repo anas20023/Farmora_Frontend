@@ -1,5 +1,7 @@
 'use client';
 
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
+
 /**
  * VerificationClient — "Framed Sheet" admin panel
  * Shows role-requests from farmers AND buyers in two tabs,
@@ -231,7 +233,7 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
     const [rows, setRows]       = useState<RoleRequest[]>([]);
     const [total, setTotal]     = useState(0);
     const [page, setPage]       = useState(1);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [selected, setSelected] = useState<RoleRequest | null>(null);
 
     const PAGE_SIZE = 10;
@@ -294,6 +296,10 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
             isMounted = false;
         };
     }, [type, statusFilter, page, search, refreshKey]);
+
+    if (loading && rows.length === 0) {
+        return <LoadingSkeleton variant="table" label="Loading verification requests" />;
+    }
 
     return (
         <div

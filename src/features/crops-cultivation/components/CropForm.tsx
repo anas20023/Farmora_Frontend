@@ -1,5 +1,7 @@
 'use client';
 
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
+
 import { useCallback, useState, type FormEvent } from 'react';
 import { Button, Card } from '@heroui/react';
 import { Save, Search } from 'lucide-react';
@@ -189,7 +191,9 @@ export function CropForm({
                                 className="w-full rounded border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                             />
                         </div>
-                        {catalogItems.length > 0 ? (
+                        {catalogQuery.isLoading ? (
+                            <LoadingSkeleton variant="compact" count={1} label="Loading crop catalog..." />
+                        ) : catalogItems.length > 0 ? (
                             <div className="flex flex-wrap gap-1.5">
                                 {catalogItems.slice(0, 12).map((item) => (
                                     <button

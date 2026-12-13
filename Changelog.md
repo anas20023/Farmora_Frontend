@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), org
 ## [Unreleased]
 
 ### Added
+- Responsive loading skeletons for crop and review sections, directories, profiles, and dashboard data. Loading announcements support English and Bangla.
+- Published reviews scroll automatically in bordered cards.
+- The harvest overview uses a region selector and compact crop readings. Contact details and maps adapt to narrow screens, and FAQ search supports Bangla.
+- The contact form opens an email draft for review and shows the support address for visitors without an email app.
+- Responsive public pages, authentication forms and role dashboards using the Farmora theme. The homepage shows a sample order estimate and links to current listings.
+- **Manual English/Bangla content:** Added a local Bangla catalog and optional bilingual text in records. See `LOCALIZATION.md` for editing instructions.
+- **Bilingual public navigation:** Added an English/Bangla language switcher to the shared Navbar, with local preference persistence, document language updates, and translated desktop, mobile, and account menus.
 - **Rendering and caching strategy:** Added ISR for public landing and verified-farm content, static generation for the content-only contact page, and time-based caching for public marketplace, crop, farm-directory, and landing-review fetches. Private dashboards and account workflows remain dynamic/client-side.
 - **Performance instrumentation and dashboard loading:** Added BFF `Server-Timing` phases and decoupled optional buyer recommendations from the critical dashboard loading state.
 - **Feature 10 & Step 1.7 — Reviews, Ratings & Complete Order/Dispute Oversight (`FR-52`, `FR-53`, `FR-54`, `FR-67`):**

@@ -43,7 +43,7 @@ export default function VerifiedFarmCard({
   return (
     <Card
       data-ui="true"
-      className="group flex flex-col justify-between overflow-hidden rounded border border-border bg-surface text-foreground transition-all duration-200 hover:border-accent/40 hover:shadow-md"
+      className="group flex flex-col justify-between overflow-hidden rounded border border-border bg-surface text-foreground transition-all duration-200 hover:border-accent/40"
     >
       <div>
         {/* Cover Image & Overlaid Badges */}
@@ -61,21 +61,21 @@ export default function VerifiedFarmCard({
           <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
             {/* Verification status badge */}
             {isApproved ? (
-              <span className="inline-flex items-center gap-1 rounded bg-surface/90 px-2.5 py-1 text-[11px] font-semibold text-accent shadow-xs backdrop-blur-xs border border-border/50">
+              <span className="inline-flex items-center gap-1 rounded bg-surface px-2.5 py-1 text-xs font-semibold text-accent border border-border/50">
                 <ShieldCheck className="size-3.5 text-accent" />
                 <span>DAE Verified</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded bg-surface/90 px-2.5 py-1 text-[11px] font-semibold text-amber-600 shadow-xs backdrop-blur-xs">
+              <span className="inline-flex items-center gap-1 rounded bg-surface px-2.5 py-1 text-xs font-semibold text-amber-600">
                 Under Review
               </span>
             )}
 
             {/* Farm Status badge */}
-            <span className="inline-flex items-center gap-1 rounded bg-surface/90 px-2 py-1 text-[11px] font-medium text-foreground shadow-xs backdrop-blur-xs border border-border/50">
+            <span className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 text-xs font-medium text-foreground border border-border/50">
               <span
                 className={`size-1.5 rounded-full ${
-                  isActive ? "bg-emerald-500 animate-pulse" : "bg-neutral-400"
+                  isActive ? "bg-emerald-500" : "bg-neutral-400"
                 }`}
               />
               <span>{isActive ? "Active Farm" : "Seasonal Hiatus"}</span>
@@ -87,7 +87,7 @@ export default function VerifiedFarmCard({
             {farm.farmingPractices.slice(0, 2).map((practice) => (
               <span
                 key={practice}
-                className="rounded bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs"
+                className="rounded bg-black/60 px-2 py-0.5 text-xs font-medium text-white"
               >
                 {practice}
               </span>
@@ -116,7 +116,7 @@ export default function VerifiedFarmCard({
                 <Sparkles className="size-3 text-amber-500 fill-amber-500" />
                 <span>{farm.farmer.rating.score.toFixed(1)}</span>
               </div>
-              <p className="text-[10px] text-muted">
+              <p className="text-xs text-muted">
                 {farm.farmer.rating.reviewsCount} reviews
               </p>
             </div>
@@ -136,7 +136,7 @@ export default function VerifiedFarmCard({
                   </p>
                   <ShieldCheck className="size-3 shrink-0 text-emerald-600" />
                 </div>
-                <p className="text-[11px] text-muted">
+                <p className="text-xs text-muted">
                   {farm.farmer.experienceYears} yrs farming · {farm.farmer.totalHarvestsDelivered} deliveries
                 </p>
               </div>
@@ -177,7 +177,7 @@ export default function VerifiedFarmCard({
           {/* Farm Specs Table */}
           <div className="mt-3.5 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded border border-border/40 bg-surface-secondary/30 p-2">
-              <span className="text-[10px] font-medium text-muted flex items-center gap-1">
+              <span className="text-xs font-medium text-muted flex items-center gap-1">
                 <Layers className="size-3 text-accent" />
                 Total Farm Size
               </span>
@@ -187,7 +187,7 @@ export default function VerifiedFarmCard({
             </div>
 
             <div className="rounded border border-border/40 bg-surface-secondary/30 p-2">
-              <span className="text-[10px] font-medium text-muted flex items-center gap-1">
+              <span className="text-xs font-medium text-muted flex items-center gap-1">
                 <Sprout className="size-3 text-accent" />
                 Soil Composition
               </span>
@@ -199,7 +199,7 @@ export default function VerifiedFarmCard({
 
           {/* Active Crops Summary */}
           <div className="mt-3">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-muted flex items-center gap-1">
                 <Tractor className="size-3 text-accent" />
                 Active Crops & Plots ({farm.activePlotsCount} Plots)
@@ -213,7 +213,7 @@ export default function VerifiedFarmCard({
               {farm.activeCrops.map((crop) => (
                 <span
                   key={crop}
-                  className="rounded-full border border-border bg-surface-secondary/60 px-2.5 py-0.5 text-[11px] font-medium text-foreground"
+                  className="rounded-full border border-border bg-surface-secondary/60 px-2.5 py-0.5 text-xs font-medium text-foreground"
                 >
                   {crop}
                 </span>

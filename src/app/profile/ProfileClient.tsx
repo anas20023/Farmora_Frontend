@@ -165,7 +165,7 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
       {isPreview && (
         <aside
           aria-label="Development preview notice"
-          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-warning-foreground"
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-foreground"
         >
           <div className="flex items-center gap-3">
             <AlertCircle className="size-5 shrink-0 text-warning" />
@@ -191,7 +191,7 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
         {/* Decorative Top Accent Banner */}
         <div
           aria-hidden="true"
-          className="h-28 sm:h-32 w-full bg-surface-secondary relative"
+          className="h-24 sm:h-32 w-full bg-[var(--field-spruce)] relative"
         >
 
           <div className="absolute right-4 bottom-4 hidden sm:flex items-center gap-2 rounded bg-surface px-3 py-1 text-xs font-medium text-foreground border border-border">
@@ -203,7 +203,7 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
         <Card.Content className="relative px-4 sm:px-8 pb-6 pt-0">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-6">
             {/* User Avatar + Presence */}
-            <div className="flex items-end gap-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <div className="relative">
                 <Avatar size="lg" className="size-24 sm:size-28 ring-4 ring-background border border-border">
                   {user.image ? (
@@ -219,7 +219,7 @@ export default function ProfileClient({ user, isPreview }: ProfileClientProps) {
                 />
               </div>
 
-              <div className="space-y-1 mb-1">
+              <div className="min-w-0 space-y-1 mb-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                     {user.name}

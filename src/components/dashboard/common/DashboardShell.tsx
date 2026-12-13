@@ -19,11 +19,11 @@ export default async function DashboardShell({ children }: DashboardShellProps) 
 
   if (!config) return null;
   return (
-    <div data-ui="true" className="flex min-h-svh bg-background text-foreground">
+    <div data-ui="true" className="workspace flex min-h-svh bg-background text-foreground">
       <DashboardSidebar config={config} />
-      <div className="min-w-0 flex-1 pt-14 md:pt-0">
-        <header className="flex h-16 justify-between items-center border-b border-border bg-surface px-4 sm:px-6">
-          <div>
+      <div className="min-w-0 flex-1 lg:pr-2 lg:pb-2">
+        <header className="flex h-16 justify-end items-center px-2 lg:justify-between lg:px-6">
+          <div className="hidden lg:block">
             <p className="text-sm font-semibold">{config.label} Dashboard</p>
           </div>
           <DashboardHeaderActions
@@ -31,9 +31,11 @@ export default async function DashboardShell({ children }: DashboardShellProps) 
             userImage={session?.user.image}
           />
         </header>
-        <section className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+        <main className="min-h-[calc(100dvh-4.5rem)] bg-surface px-4 pt-6 pb-24 sm:px-6 lg:rounded-2xl lg:border lg:border-border lg:px-8">
+          <div className="mx-auto max-w-7xl">
           {children}
-        </section>
+          </div>
+        </main>
       </div>
       {role === "farmer" ? <AgriAiChatFab role="farmer" /> : null}
     </div>

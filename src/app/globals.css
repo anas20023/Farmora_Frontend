@@ -110,3 +110,168 @@ h1, h2, h3, .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
+
+/* Keep content readable when the language, viewport or browser zoom changes. */
+body {
+  --quiet-ink: color-mix(in srgb, var(--muted) 72%, var(--foreground));
+  --control-edge: color-mix(in srgb, var(--border) 70%, var(--foreground));
+  font-variant-numeric: tabular-nums;
+}
+:where(.grid, .flex) > :where(div, section, article, fieldset, form, main, p, li) { min-inline-size: 0; }
+:where(h1,h2,h3,h4,p,td,dd,label) { overflow-wrap: anywhere; }
+:where(h1,h2,h3) { text-wrap: balance; }
+:where(section[id], [id$="-section"]) { scroll-margin-top: 5rem; }
+:where(a,button,input,summary,textarea,select,[tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button:enabled, summary { cursor: pointer; }
+.text-muted { color: var(--quiet-ink); }
+:where(input,textarea,select) { max-width: 100%; }
+:is(input,textarea,select).border-border { border-color: var(--control-edge); }
+:is(input,textarea)::placeholder { color: var(--quiet-ink); }
+:lang(bn):is(h1,h2,h3,.font-display) { letter-spacing: 0; line-height: 1.32; }
+:lang(bn):is(p,label,button,a) { line-height: 1.55; }
+.dark .bg-accent.text-accent-foreground { background: var(--accent-hover); }
+[role="dialog"] { max-inline-size: 100%; max-block-size: 100dvh; overflow-y: auto; }
+[role="dialog"].fixed.inset-0 { align-items: safe center; }
+@media (max-width: 640px) {
+  input:not([type=checkbox],[type=radio],[type=range]), textarea, select { font-size: 1rem; }
+  :where(main,form,article,section) button:not([role="switch"],[role="checkbox"],[role="radio"],[aria-label]) {
+    min-height: 2.75rem;
+    white-space: normal;
+    height: auto;
+  }
+  [role=tablist] { max-width: 100%; overflow-x: auto; }
+  [role=tab] { flex-shrink: 0; }
+}
+
+/* The crop photograph and its selector share one edge. */
+.harvest {
+  display: grid;
+  background: var(--field-sand);
+  color: var(--field-sand-ink);
+}
+.harvest-copy {
+  padding: clamp(2rem, 5vw, 5rem) max(1rem, 4vw);
+  align-self: center;
+}
+.harvest h1 {
+  font-size: clamp(2.5rem, 10vw, 4rem);
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.03;
+  max-width: 13ch;
+}
+.harvest-copy > p { margin-top: 1.5rem; font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.55; max-width: 40ch; }
+.harvest-photo { display: flex; flex-direction: column; min-height: clamp(19rem, 68vw, 32rem); }
+.harvest-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--field-slate);
+  color: var(--field-slate-ink);
+}
+.harvest-picker button { overflow-wrap: anywhere; font-size: clamp(.8125rem, 1.1vw, 1rem); min-height: 3.75rem; padding: .5rem .25rem; }
+.harvest-picker button[aria-pressed=true] { background: var(--field-spruce); color: var(--field-spruce-ink); font-weight: 600; }
+.harvest-picker button:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .3em; outline-offset: -4px; }
+@media (max-width: 370px) { .harvest-picker { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 800px) {
+  .harvest { grid-template-columns: 45fr 55fr; min-height: clamp(32rem, 48vw, 48rem); }
+  .harvest-copy { padding-left: clamp(2rem, (100vw - 76rem) / 2, 8vw); padding-right: 3vw; }
+  .harvest h1 { font-size: clamp(2.5rem, 4.9vw, 4.625rem); }
+}
+.landing > section:not(.harvest) { padding-block: clamp(3rem, 6vw, 6rem); }
+.landing .text-xs, .contact-page .text-xs { font-size: .875rem; line-height: 1.5; }
+.produce-card {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, var(--foreground));
+  border-radius: .75rem;
+  background: var(--surface);
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.review-track :is(.rfm-marquee, .rfm-initial-child-container) { align-items: stretch; }
+.review-track figure { width: clamp(16rem, 78vw, 24rem); height: 100%; margin-inline-end: 1rem; }
+.landing p { max-width: 62ch; }
+.landing h2, .directory h1 { font-size: clamp(2rem, 3.5vw, 3.25rem); line-height: 1.12; font-weight: 600; letter-spacing: -.04em; }
+html[lang=bn] :is(.landing,.directory) :is(h1,h2) { line-height: 1.3; letter-spacing: normal; }
+.directory {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1rem, 3.125vw, 2rem);
+}
+.directory p { margin-top: .75rem; max-width: 48ch; }
+.directory dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 2rem; }
+.directory dt { font-size: .875rem; color: var(--quiet-ink); }
+.directory dd { font-size: 1.5rem; font-weight: 600; }
+@media (min-width: 640px) { .directory dl { grid-template-columns: repeat(4, auto); } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes crop-in { from { opacity: .65; transform: scale(1.035); } }
+  @keyframes arrive { from { opacity: .2; transform: translateY(1rem); } }
+  .harvest-photo img { animation: crop-in .65s ease-out; }
+  .harvest-copy > *, .harvest-picker button { animation: arrive .4s ease-out; }
+  .landing article img { transition: transform .35s ease; }
+  .landing article:hover img { transform: scale(1.035); }
+  :where(button,a):active { opacity: .8; }
+}
+
+/* Shared workspace for growers, buyers and staff. */
+.workspace main { container-type: inline-size; }
+.workspace h1 { font-size: clamp(1.375rem, 2.5vw, 1.75rem); font-weight: 600; }
+.workspace :is(h2,h3) { line-height: 1.35; }
+.workspace :is(th, label, .uppercase), .contact-page .uppercase { text-transform: none; letter-spacing: normal; }
+.workspace :is(th,td) { padding-block: .85rem; }
+.workspace :is(.text-xs, label) { font-size: .875rem; line-height: 1.5; }
+.workspace :is([class*="text-[10px]"],[class*="text-[11px]"]) { font-size: .8125rem; }
+.workspace :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range]) { min-height: 2.625rem; }
+.workspace :is(.overflow-x-auto,.overflow-auto) { max-width: 100%; overscroll-behavior-inline: contain; }
+.workspace :is(main,form) .flex.justify-between:not(.flex-col) { flex-wrap: wrap; row-gap: .5rem; }
+.overview-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(9rem,1fr));
+  gap: 1rem;
+  background: var(--background);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+}
+.overview-totals > div { align-self: center; }
+.overview-totals .text-2xl { font-weight: 600; }
+@container (max-width: 43rem) {
+  .overview-totals { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .overview-totals > :last-child:nth-child(odd) { grid-column: 1/-1; }
+  .workspace form .grid:is(.sm\:grid-cols-2,.md\:grid-cols-2,.sm\:grid-cols-3) { grid-template-columns: 1fr; }
+  .workspace form .grid > [class*="col-span-"] { grid-column: auto; }
+}
+@media (max-width: 640px) {
+  .workspace :is(.flex,.inline-flex):has(> select) { flex-wrap: wrap; max-width: 100%; }
+  .workspace .p-6, .contact-page .p-6 { padding: 1rem; }
+}
+.account-page > header { gap: .75rem; padding-inline: clamp(1rem, 4vw, 3rem); }
+.account-page > header a { margin-right: auto; }
+.account-page main > div > [data-ui] { border: 0; padding: 0; background: transparent; }
+.account-page main > div > div:first-child { align-items: flex-start; text-align: left; gap: .5rem; }
+@media (min-width: 960px) {
+  .account-page {
+    padding-left: 46%;
+    position: relative;
+  }
+  .account-page::before {
+    content: "";
+    position: absolute;
+    inset: 0 54% 0 0;
+    background-image: url('/farms/sonargaon-heritage.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .account-page main { padding-inline: 2.5rem; }
+}

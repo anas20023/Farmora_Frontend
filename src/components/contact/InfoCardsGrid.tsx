@@ -56,170 +56,169 @@ export default function InfoCardsGrid({
   };
 
   return (
-    <div className="space-y-6">
-      {/* 1. Phone Support Channels Card */}
-      <Card className="rounded-3xl border border-[#d2e8db] bg-white p-6 shadow-md transition-all dark:border-emerald-900/60 dark:bg-[#0c1c14] sm:p-7">
-        <div className="flex items-center justify-between border-b border-[#eaf2ec] pb-4 dark:border-emerald-900/40">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-[#e3f4ea] text-[#134e3a] dark:bg-emerald-950/60 dark:text-emerald-400">
-              <Phone className="size-5" />
-            </span>
-            <div>
-              <h3 className="text-base font-bold text-[#0a3826] dark:text-white">
-                Phone Support Lines
-              </h3>
-              <p className="text-xs text-[#527061] dark:text-emerald-200/70">
-                Direct phone lines in Bangla & regional dialects
-              </p>
-            </div>
-          </div>
-          <span className="relative flex size-2.5">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-          </span>
-        </div>
-
-        <div className="mt-4 divide-y divide-[#f0f6f2] dark:divide-emerald-900/30">
-          {phones.map((phone, idx) => (
-            <div
-              key={idx}
-              className="flex flex-col justify-between gap-3 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-[#0a3826] dark:text-white">
-                    {phone.title}
-                  </span>
-                  {phone.badge && (
-                    <span className="rounded-full bg-[#e3f4ea] px-2 py-0.5 text-[10px] font-bold text-[#145339] dark:bg-emerald-950/70 dark:text-emerald-300">
-                      {phone.badge}
-                    </span>
-                  )}
-                </div>
-                <p className="mt-0.5 text-xs text-[#527061] dark:text-emerald-300/70">
-                  {phone.availability}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={`tel:${phone.number}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#cde4d6] bg-[#f4faf6] px-3.5 py-1.5 text-xs font-bold text-[#134e3a] shadow-2xs transition-colors hover:border-[#134e3a] hover:bg-[#eaf5ee] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
-                >
-                  <Phone className="size-3" />
-                  <span>{phone.displayNumber}</span>
-                </a>
-
-                <button
-                  type="button"
-                  aria-label={`Copy phone number ${phone.displayNumber}`}
-                  onClick={() => handleCopy(phone.number, phone.title)}
-                  className="grid size-8 place-items-center rounded-xl border border-[#cde4d6] text-[#527061] transition-colors hover:bg-surface-secondary dark:border-emerald-800/50 dark:text-emerald-300"
-                  title="Copy number"
-                >
-                  {copiedText === phone.number ? (
-                    <Check className="size-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="size-3.5" />
-                  )}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      {/* 2. Official Email Channels Card */}
-      <Card className="rounded-3xl border border-[#d2e8db] bg-white p-6 shadow-md transition-all dark:border-emerald-900/60 dark:bg-[#0c1c14] sm:p-7">
-        <div className="flex items-center justify-between border-b border-[#eaf2ec] pb-4 dark:border-emerald-900/40">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-[#e3f4ea] text-[#134e3a] dark:bg-emerald-950/60 dark:text-emerald-400">
-              <Mail className="size-5" />
-            </span>
-            <div>
-              <h3 className="text-base font-bold text-[#0a3826] dark:text-white">
-                Official Email Addresses
-              </h3>
-              <p className="text-xs text-[#527061] dark:text-emerald-200/70">
-                Departmental routing with guaranteed SLA response times
-              </p>
-            </div>
-          </div>
-          <Chip
-            size="sm"
-            className="rounded-full border border-[#cbe6d4] bg-[#edf7f1] text-[10px] font-semibold text-[#16553d] dark:border-emerald-800/40 dark:bg-emerald-950/60 dark:text-emerald-300"
-          >
-            Encrypted
-          </Chip>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {emails.map((emailItem, idx) => (
-            <div
-              key={idx}
-              className="flex flex-col justify-between rounded-2xl border border-[#dceee2] bg-[#f8fcf9] p-4 transition-all hover:border-[#134e3a]/30 dark:border-emerald-900/40 dark:bg-[#10241b]"
-            >
+    <>
+      <div className="grid gap-6">
+        {/* 1. Phone Support Channels Card */}
+        <Card className="rounded-lg border border-border bg-surface p-6 transition-all sm:p-7 col-span-full">
+          <div className="flex flex-wrap gap-2 items-center justify-between border-b border-border pb-4">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-md bg-surface-secondary text-foreground">
+                <Phone className="size-5" />
+              </span>
               <div>
-                <span className="text-xs font-bold text-[#0a3826] dark:text-white">
-                  {emailItem.department}
-                </span>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#527061] dark:text-emerald-200/70">
-                  {emailItem.purpose}
+                <h3 className="text-base font-bold text-foreground">
+                  Phone Support Lines
+                </h3>
+                <p className="text-xs text-muted">
+                  Direct phone lines in Bangla & regional dialects
                 </p>
               </div>
+            </div>
+          </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-[#eaf2ec] pt-2.5 dark:border-emerald-900/30">
-                <a
-                  href={`mailto:${emailItem.email}`}
-                  className="text-xs font-bold text-[#134e3a] hover:underline dark:text-emerald-300"
-                >
-                  {emailItem.email}
-                </a>
+          <div className="mt-4 divide-y divide-border">
+            {phones.map((phone, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">
+                      {phone.title}
+                    </span>
+                    {phone.badge && (
+                      <span className="rounded-full bg-surface-secondary px-2 py-0.5 text-xs font-bold text-foreground">
+                        {phone.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {phone.availability}
+                  </p>
+                </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-muted">{emailItem.responseTime}</span>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <a
+                    href={`tel:${phone.number}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-secondary px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-accent hover:bg-surface-secondary"
+                  >
+                    <Phone className="size-3" />
+                    <span>{phone.displayNumber}</span>
+                  </a>
+
                   <button
                     type="button"
-                    aria-label={`Copy email ${emailItem.email}`}
-                    onClick={() => handleCopy(emailItem.email, emailItem.department)}
-                    className="grid size-6 place-items-center rounded-md border border-[#cde4d6] text-[#527061] hover:bg-white dark:border-emerald-800/50 dark:text-emerald-300 dark:hover:bg-emerald-950"
+                    aria-label={`Copy phone number ${phone.displayNumber}`}
+                    onClick={() => handleCopy(phone.number, phone.title)}
+                    className="grid size-8 place-items-center rounded-xl border border-border text-muted transition-colors hover:bg-surface-secondary"
+                    title="Copy number"
                   >
-                    {copiedText === emailItem.email ? (
-                      <Check className="size-3 text-emerald-600" />
+                    {copiedText === phone.number ? (
+                      <Check className="size-3.5 text-emerald-600" />
                     ) : (
-                      <Copy className="size-3" />
+                      <Copy className="size-3.5" />
                     )}
                   </button>
                 </div>
               </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* 2. Official Email Channels Card */}
+        <Card className="rounded-lg border border-border bg-surface p-6 transition-all sm:p-7 col-span-full">
+          <div className="flex flex-wrap gap-2 items-center justify-between border-b border-border pb-4">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-md bg-surface-secondary text-foreground">
+                <Mail className="size-5" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-foreground">
+                  Official Email Addresses
+                </h3>
+                <p className="text-xs text-muted">
+                  Departmental routing with guaranteed SLA response times
+                </p>
+              </div>
             </div>
-          ))}
-        </div>
-      </Card>
+            <Chip
+              size="sm"
+              className="rounded-full border border-border bg-surface-secondary text-xs font-semibold text-foreground"
+            >
+              Encrypted
+            </Chip>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            {emails.map((emailItem, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col justify-between rounded-md border border-border bg-surface-secondary p-4 transition-all hover:border-accent/30"
+              >
+                <div>
+                  <span className="text-xs font-bold text-foreground">
+                    {emailItem.department}
+                  </span>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    {emailItem.purpose}
+                  </p>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2 items-center justify-between border-t border-border pt-2.5">
+                  <a
+                    href={`mailto:${emailItem.email}`}
+                    className="text-sm break-all font-medium text-foreground hover:underline"
+                  >
+                    {emailItem.email}
+                  </a>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted">{emailItem.responseTime}</span>
+                    <button
+                      type="button"
+                      aria-label={`Copy email ${emailItem.email}`}
+                      onClick={() => handleCopy(emailItem.email, emailItem.department)}
+                      className="grid size-6 place-items-center rounded-md border border-border text-muted hover:bg-surface"
+                    >
+                      {copiedText === emailItem.email ? (
+                        <Check className="size-3 text-emerald-600" />
+                      ) : (
+                        <Copy className="size-3" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+      </div>
 
       {/* 3. Physical Address Cards (Administrative Division Breakdown) */}
-      <Card className="rounded-3xl border border-[#d2e8db] bg-white p-6 shadow-md transition-all dark:border-emerald-900/60 dark:bg-[#0c1c14] sm:p-7">
-        <div className="flex flex-col gap-2 border-b border-[#eaf2ec] pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900/40">
+      <Card className="rounded-lg border border-border bg-surface p-6 transition-all sm:p-7 col-span-full">
+        <div className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-[#e3f4ea] text-[#134e3a] dark:bg-emerald-950/60 dark:text-emerald-400">
+            <span className="grid size-10 place-items-center rounded-md bg-surface-secondary text-foreground">
               <Building2 className="size-5" />
             </span>
             <div>
-              <h3 className="text-base font-bold text-[#0a3826] dark:text-white">
+              <h3 className="text-base font-bold text-foreground">
                 Physical Office & Regional Hubs
               </h3>
-              <p className="text-xs text-[#527061] dark:text-emerald-200/70">
+              <p className="text-xs text-muted">
                 Structured CustomerAddress locations across major agricultural divisions
               </p>
             </div>
           </div>
 
-          <span className="text-[11px] font-semibold text-[#16553d] dark:text-emerald-300">
+          <span className="text-xs font-semibold text-foreground">
             Click hub to preview on Map
           </span>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {offices.map((office) => {
             const isSelected = selectedOfficeId === office.id;
             const { address } = office;
@@ -228,77 +227,77 @@ export default function InfoCardsGrid({
               <div
                 key={office.id}
                 onClick={() => onSelectOffice?.(office)}
-                className={`group flex cursor-pointer flex-col justify-between rounded-2xl border p-4.5 transition-all duration-200 ${
+                className={`group flex cursor-pointer flex-col justify-between rounded-md border p-4.5 transition-all duration-200 ${
                   isSelected
-                    ? "border-[#134e3a] bg-[#edf7f1] shadow-sm dark:border-emerald-400 dark:bg-[#122c20]"
-                    : "border-[#d8ebe0] bg-[#fbfdfc] hover:border-emerald-400 hover:bg-[#f4faf6] dark:border-emerald-900/40 dark:bg-[#10241b] dark:hover:border-emerald-700/60"
+                    ? "border-accent bg-surface-secondary"
+                    : "border-border bg-surface-secondary hover:border-emerald-400 hover:bg-surface-secondary"
                 }`}
               >
                 <div>
                   {/* Hub Tag */}
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2 items-center justify-between">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                         office.hubType === "Headquarters"
-                          ? "bg-[#134e3a] text-white dark:bg-emerald-500 dark:text-[#091711]"
-                          : "bg-[#d8f2e2] text-[#135036] dark:bg-emerald-950 dark:text-emerald-300"
+                          ? "bg-accent text-white"
+                          : "bg-surface-secondary text-foreground"
                       }`}
                     >
                       {office.hubType}
                     </span>
-                    <span className="flex items-center gap-1 text-[11px] font-medium text-[#527061] dark:text-emerald-300/70">
-                      <Radio className="size-3 text-emerald-600 dark:text-emerald-400" />
+                    <span className="flex items-center gap-1 text-xs font-medium text-muted">
+                      <Radio className="size-3 text-emerald-600" />
                       {office.activeSensorsMonitored} Verified Farms
                     </span>
                   </div>
 
                   {/* Office Name */}
-                  <h4 className="mt-2.5 text-sm font-bold text-[#0a3826] dark:text-white">
+                  <h4 className="mt-2.5 text-sm font-bold text-foreground">
                     {office.name}
                   </h4>
 
                   {/* Administrative Division Structure (CustomerAddress) */}
-                  <div className="mt-3 space-y-1.5 rounded-xl border border-[#d8ebe0] bg-white/80 p-2.5 text-[11px] dark:border-emerald-900/30 dark:bg-[#0c1c14]/70">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#557365] dark:text-emerald-300/60">Division:</span>
-                      <span className="font-semibold text-[#0a3826] dark:text-white">
+                  <div className="mt-3 space-y-1.5 rounded-xl border border-border bg-surface/80 p-2.5 text-xs">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
+                      <span className="text-muted">Division:</span>
+                      <span className="font-semibold text-foreground">
                         {address.division}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#557365] dark:text-emerald-300/60">District (Zila):</span>
-                      <span className="font-semibold text-[#0a3826] dark:text-white">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
+                      <span className="text-muted">District (Zila):</span>
+                      <span className="font-semibold text-foreground">
                         {address.district}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#557365] dark:text-emerald-300/60">Upazila (Thana):</span>
-                      <span className="font-semibold text-[#0a3826] dark:text-white">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
+                      <span className="text-muted">Upazila (Thana):</span>
+                      <span className="font-semibold text-foreground">
                         {address.upazila}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#557365] dark:text-emerald-300/60">Postal Code:</span>
-                      <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
+                      <span className="text-muted">Postal Code:</span>
+                      <span className="font-mono font-semibold text-foreground">
                         {address.postalCode}
                       </span>
                     </div>
                   </div>
 
                   {/* Full Street Address */}
-                  <p className="mt-2 text-xs leading-relaxed text-[#496557] dark:text-emerald-200/75">
-                    <MapPin className="mr-1 inline-block size-3 text-[#134e3a] dark:text-emerald-400" />
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    <MapPin className="mr-1 inline-block size-3 text-foreground" />
                     {address.streetAddress}, {address.area}
                   </p>
                   {address.landmark && (
-                    <p className="mt-1 text-[11px] text-[#557365] dark:text-emerald-300/60 italic">
+                    <p className="mt-1 text-xs text-muted italic">
                       Landmark: {address.landmark}
                     </p>
                   )}
                 </div>
 
                 {/* Card Footer Actions */}
-                <div className="mt-4 flex items-center justify-between border-t border-[#eaf2ec] pt-3 dark:border-emerald-900/30">
+                <div className="mt-4 flex flex-wrap gap-2 items-center justify-between border-t border-border pt-3">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -306,7 +305,7 @@ export default function InfoCardsGrid({
                       const fullAddr = `${address.streetAddress}, ${address.upazila}, ${address.district} - ${address.postalCode}, ${address.division}, Bangladesh`;
                       handleCopy(fullAddr, `${office.name} address`);
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#134e3a] hover:underline dark:text-emerald-300"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:underline"
                   >
                     <Copy className="size-3" />
                     <span>Copy Address</span>
@@ -317,7 +316,7 @@ export default function InfoCardsGrid({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#134e3a] hover:underline dark:text-emerald-300"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:underline"
                   >
                     <span>Directions</span>
                     <ExternalLink className="size-3" />
@@ -330,72 +329,72 @@ export default function InfoCardsGrid({
       </Card>
 
       {/* 4. Business Working Hours Card */}
-      <Card className="rounded-3xl border border-[#d2e8db] bg-white p-6 shadow-md transition-all dark:border-emerald-900/60 dark:bg-[#0c1c14] sm:p-7">
-        <div className="flex items-center justify-between border-b border-[#eaf2ec] pb-4 dark:border-emerald-900/40">
+      <Card className="rounded-lg border border-border bg-surface p-6 transition-all sm:p-7 col-span-full">
+        <div className="flex flex-wrap gap-2 items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-[#e3f4ea] text-[#134e3a] dark:bg-emerald-950/60 dark:text-emerald-400">
+            <span className="grid size-10 place-items-center rounded-md bg-surface-secondary text-foreground">
               <Clock className="size-5" />
             </span>
             <div>
-              <h3 className="text-base font-bold text-[#0a3826] dark:text-white">
+              <h3 className="text-base font-bold text-foreground">
                 Business Working Hours
               </h3>
-              <p className="text-xs text-[#527061] dark:text-emerald-200/70">
+              <p className="text-xs text-muted">
                 {workingHours.timezone}
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
             Open Today
           </span>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
           {/* Weekdays */}
-          <div className="rounded-2xl border border-[#dceee2] bg-[#f8fcf9] p-3.5 dark:border-emerald-900/40 dark:bg-[#10241b]">
-            <span className="text-xs font-bold text-[#0a3826] dark:text-white">
+          <div className="rounded-md border border-border bg-surface-secondary p-3.5">
+            <span className="text-xs font-bold text-foreground">
               {workingHours.weekdays.days}
             </span>
-            <div className="mt-1 text-base font-extrabold text-[#134e3a] dark:text-emerald-300">
+            <div className="mt-1 text-base font-semibold text-foreground">
               {workingHours.weekdays.hours}
             </div>
-            <p className="mt-1 text-[11px] text-[#557365] dark:text-emerald-200/70">
+            <p className="mt-1 text-xs text-muted">
               {workingHours.weekdays.status}
             </p>
           </div>
 
           {/* Saturday */}
-          <div className="rounded-2xl border border-[#dceee2] bg-[#f8fcf9] p-3.5 dark:border-emerald-900/40 dark:bg-[#10241b]">
-            <span className="text-xs font-bold text-[#0a3826] dark:text-white">
+          <div className="rounded-md border border-border bg-surface-secondary p-3.5">
+            <span className="text-xs font-bold text-foreground">
               {workingHours.saturday.days}
             </span>
-            <div className="mt-1 text-base font-extrabold text-[#134e3a] dark:text-emerald-300">
+            <div className="mt-1 text-base font-semibold text-foreground">
               {workingHours.saturday.hours}
             </div>
-            <p className="mt-1 text-[11px] text-[#557365] dark:text-emerald-200/70">
+            <p className="mt-1 text-xs text-muted">
               {workingHours.saturday.status}
             </p>
           </div>
 
           {/* Friday */}
-          <div className="rounded-2xl border border-[#dceee2] bg-[#f8fcf9] p-3.5 dark:border-emerald-900/40 dark:bg-[#10241b]">
-            <span className="text-xs font-bold text-[#0a3826] dark:text-white">
+          <div className="rounded-md border border-border bg-surface-secondary p-3.5">
+            <span className="text-xs font-bold text-foreground">
               {workingHours.friday.days}
             </span>
-            <div className="mt-1 text-base font-extrabold text-amber-700 dark:text-amber-400">
+            <div className="mt-1 text-base font-semibold text-amber-700 dark:text-amber-400">
               {workingHours.friday.hours}
             </div>
-            <p className="mt-1 text-[11px] text-[#557365] dark:text-emerald-200/70">
+            <p className="mt-1 text-xs text-muted">
               {workingHours.friday.status}
             </p>
           </div>
         </div>
 
-        <p className="mt-3.5 flex items-center gap-1.5 text-xs text-[#527061] dark:text-emerald-300/70">
-          <ShieldCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <p className="mt-3.5 flex items-center gap-1.5 text-xs text-muted">
+          <ShieldCheck className="size-4 shrink-0 text-emerald-600" />
           <span>{workingHours.note}</span>
         </p>
       </Card>
-    </div>
+    </>
   );
 }

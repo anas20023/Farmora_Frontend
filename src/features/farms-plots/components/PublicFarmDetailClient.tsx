@@ -40,7 +40,7 @@ export function PublicFarmDetailClient({ farmId }: PublicFarmDetailClientProps) 
             <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 space-y-4">
                 <Link
                     href="/farms"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-foreground"
                 >
                     <ArrowLeft className="size-3.5" />
                     <span>Back to Verified Farms</span>
@@ -62,7 +62,7 @@ export function PublicFarmDetailClient({ farmId }: PublicFarmDetailClientProps) 
             <div>
                 <Link
                     href="/farms"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground mb-3"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-foreground mb-3"
                 >
                     <ArrowLeft className="size-3.5" />
                     <span>Back to Verified Farms</span>
@@ -142,7 +142,7 @@ export function PublicFarmDetailClient({ farmId }: PublicFarmDetailClientProps) 
                         </Card.Title>
                     </Card.Header>
                     <Card.Content className="px-6 py-4 space-y-4">
-                        <dl className="grid grid-cols-2 gap-3 text-xs">
+                        <dl className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 text-sm">
                             <div className="rounded border border-border/60 bg-surface-secondary/40 p-3">
                                 <dt className="text-muted">Registered Area</dt>
                                 <dd className="mt-1 font-semibold text-foreground">
@@ -181,7 +181,7 @@ export function PublicFarmDetailClient({ farmId }: PublicFarmDetailClientProps) 
                                 variant="default"
                                 className="border border-border bg-surface"
                             >
-                                <Card.Content className="p-4 space-y-2 text-xs">
+                                <Card.Content className="p-4 space-y-2 text-sm">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="font-display text-base font-bold text-foreground">
                                             {crop.cropName}

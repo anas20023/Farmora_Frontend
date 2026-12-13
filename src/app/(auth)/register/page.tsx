@@ -1,4 +1,5 @@
 "use client";
+import LanguageSwitch from "@/components/common/LanguageSwitch";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -156,7 +157,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-svh flex-col justify-between bg-background text-foreground">
+    <div className="account-page flex min-h-svh flex-col justify-between bg-background text-foreground">
       {/* Top Bar */}
       <header className="flex w-full items-center justify-between px-6 py-4">
         <Link
@@ -166,6 +167,7 @@ export default function RegisterPage() {
           <ArrowLeft className="size-4" />
           <span>Back to Home</span>
         </Link>
+        <LanguageSwitch />
 
         <button
           type="button"
@@ -188,7 +190,7 @@ export default function RegisterPage() {
             </h1>
 
             <p className="mt-1 text-sm text-muted">
-              Choose your trading role to set up your console
+              Choose how you want to use Farmora.
             </p>
           </div>
 
@@ -202,7 +204,7 @@ export default function RegisterPage() {
             <form onSubmit={handleRegister} className="space-y-4">
               {/* Role Selection */}
               <div>
-                <label className="block text-xs font-semibold text-muted mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Account Type <span className="text-danger">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -232,7 +234,7 @@ export default function RegisterPage() {
                     <ShoppingBag className="size-5 shrink-0 text-accent" />
                     <div>
                       <div className="text-xs font-bold text-foreground">Buyer / Enterprise</div>
-                      <div className="text-[11px] text-muted">Source verified batches</div>
+                      <div className="text-[11px] text-muted">Buy from verified farms</div>
                     </div>
                   </button>
                 </div>
@@ -242,7 +244,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="name"
-                  className="block text-xs font-semibold text-muted mb-1.5"
+                  className="block text-sm font-medium text-foreground mb-1.5"
                 >
                   Full Name / Organization
                 </label>
@@ -267,7 +269,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-semibold text-muted mb-1.5"
+                  className="block text-sm font-medium text-foreground mb-1.5"
                 >
                   Email Address
                 </label>
@@ -293,7 +295,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="phone"
-                  className="block text-xs font-semibold text-muted mb-1.5"
+                  className="block text-sm font-medium text-foreground mb-1.5"
                 >
                   Phone Number <span className="text-danger">*</span>
                 </label>
@@ -319,7 +321,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-xs font-semibold text-muted mb-1.5"
+                  className="block text-sm font-medium text-foreground mb-1.5"
                 >
                   Password (min 8 characters)
                 </label>
@@ -399,7 +401,7 @@ export default function RegisterPage() {
       </main>
 
       <footer className="py-4 text-center text-xs text-muted">
-        Farmora Technologies · Regulated Escrow & Telemetry Platform
+        © Farmora
       </footer>
     </div>
   );

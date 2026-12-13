@@ -22,9 +22,9 @@ export async function getHowItWorksData(): Promise<HowItWorksData> {
         id: "stage-sown",
         stepNumber: "Sown",
         icon: "sensor",
-        title: "Plot Registration & Seeding",
+        title: "Check the farm",
         description:
-          "Verified farmers register plots, log crop varieties, and track growth stages from seeding through vegetative and flowering milestones.",
+          "Farmers register their plots and record what they plant. Open a farm profile to see where your food grows.",
         footerLeft: {
           icon: "clock",
           text: "Stage-by-stage logs",
@@ -37,9 +37,9 @@ export async function getHowItWorksData(): Promise<HowItWorksData> {
         id: "stage-inspected",
         stepNumber: "Inspected",
         icon: "store",
-        title: "AgriAI Guidance & Pre-Orders",
+        title: "Choose a harvest",
         description:
-          "Grounded AgriAI recommendations help farmers optimize crop planning while buyers reserve upcoming harvest batches with transparent pricing.",
+          "Compare prices and harvest dates. Buy produce in stock or pre-order a crop still in the field.",
         footerLeft: {
           icon: "shield",
           text: "Verified Escrow",
@@ -52,9 +52,9 @@ export async function getHowItWorksData(): Promise<HowItWorksData> {
         id: "stage-delivered",
         stepNumber: "Delivered",
         icon: "delivery",
-        title: "Direct Harvest & Dispatch",
+        title: "Follow your order",
         description:
-          "Crops are harvested at peak maturity and dispatched directly from verified farms with clear batch traceability and order status tracking.",
+          "Check your order as the farmer packs and ships it. Confirm delivery once you receive the produce.",
         footerLeft: {
           icon: "qr",
           text: "Batch Traceability",

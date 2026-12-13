@@ -23,16 +23,9 @@ export default function PreOrderModal({
   onClose,
 }: PreOrderModalProps) {
   const router = useRouter();
-  const [quantity, setQuantity] = useState(5);
+  const [quantity, setQuantity] = useState(crop?.unit === "/piece" ? 10 : 5);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
-
-  useEffect(() => {
-    if (isOpen && crop) {
-      setIsConfirmed(false);
-      setQuantity(crop.unit === "/piece" ? 10 : 5);
-    }
-  }, [isOpen, crop]);
 
   useEffect(() => {
     if (isOpen) {
@@ -79,7 +72,7 @@ export default function PreOrderModal({
       aria-labelledby="preorder-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
     >
-      <div className="relative w-full max-w-lg overflow-hidden rounded bg-surface p-6 text-foreground border border-border">
+      <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded bg-surface p-6 text-foreground border border-border">
         {/* Close Button */}
         <button
           type="button"
@@ -97,18 +90,18 @@ export default function PreOrderModal({
             </div>
             <div>
               <h3 className="font-display text-2xl font-bold text-foreground">
-                Allocation Reserved
+                Added to cart
               </h3>
               <p className="mt-1 text-sm text-muted">
-                Your pre-order for{" "}
+
                 <span className="font-semibold text-foreground">
                   {quantity} {unitLabel}
                 </span>{" "}
-                of {crop.title} has been logged in escrow.
+                {crop.title}
               </p>
             </div>
 
-            <div className="rounded bg-surface-secondary p-4 text-left text-xs space-y-2 border border-rule">
+            <div className="rounded bg-surface-secondary p-4 text-left text-sm space-y-2 border border-rule">
               <div className="flex justify-between">
                 <span className="text-muted">Total Batch Value:</span>
                 <span className="font-bold text-foreground">
@@ -157,26 +150,28 @@ export default function PreOrderModal({
                 <h3 id="preorder-modal-title" className="font-display text-xl font-bold leading-tight">
                   {crop.title}
                 </h3>
-                <p className="text-xs text-muted mt-0.5">{crop.location} · ৳{crop.price} {crop.unit}</p>
+                <p className="text-sm text-muted mt-0.5">{crop.location} · ৳{crop.price} {crop.unit}</p>
               </div>
             </div>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label className="text-xs font-semibold text-muted block mb-1">
-                  RESERVE QUANTITY ({unitLabel.toUpperCase()})
+                <label className="text-sm font-semibold text-muted block mb-1">
+                  Order quantity ({unitLabel.toUpperCase()})
                 </label>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setQuantity(Math.max(10, quantity - 10))}
+                    aria-label="Decrease quantity"
+                    onClick={() => setQuantity(Math.max(1, quantity - 10))}
                     className="flex size-9 items-center justify-center rounded border border-border bg-surface hover:bg-surface-secondary"
                   >
                     <Minus className="size-4" />
                   </button>
                   <input
                     type="number"
-                    min="10"
+                    aria-label="Order quantity"
+                    min="1"
                     value={quantity}
                     onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
                     className="w-24 rounded border border-border bg-background px-3 py-1.5 text-center font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
@@ -184,6 +179,7 @@ export default function PreOrderModal({
                   </input>
                   <button
                     type="button"
+                    aria-label="Increase quantity"
                     onClick={() => setQuantity(quantity + 10)}
                     className="flex size-9 items-center justify-center rounded border border-border bg-surface hover:bg-surface-secondary"
                   >
@@ -192,7 +188,7 @@ export default function PreOrderModal({
                 </div>
               </div>
 
-              <div className="rounded bg-surface-secondary p-4 space-y-2 text-xs border border-rule">
+              <div className="rounded bg-surface-secondary p-4 space-y-2 text-sm border border-rule">
                 <div className="flex justify-between">
                   <span className="text-muted">Unit Price</span>
                   <span className="font-medium text-foreground">৳{crop.price} / {unitLabel}</span>
@@ -202,15 +198,15 @@ export default function PreOrderModal({
                   <span className="font-medium text-accent">Verified</span>
                 </div>
                 <div className="flex justify-between pt-2 font-display text-base font-bold">
-                  <span>Total Escrow Lock</span>
+                  <span>Product Subtotal</span>
                   <span className="text-foreground">৳{totalPrice.toLocaleString()} BDT</span>
                 </div>
               </div>
 
-              <div className="text-xs text-muted flex items-start gap-2">
+              <div className="text-sm text-muted flex items-start gap-2">
                 <ShieldCheck className="size-4 shrink-0 text-accent" />
                 <span>
-                  Escrow payment is secured until produce is harvested and inspected at delivery.
+                  Review delivery fees at checkout.
                 </span>
               </div>
             </div>
@@ -240,7 +236,7 @@ export default function PreOrderModal({
                 onClick={handleConfirm}
                 className="rounded bg-accent px-5 py-2 text-sm font-semibold text-accent-foreground hover:opacity-90 disabled:opacity-50"
               >
-                {isSubmitting ? "Locking Escrow..." : "Confirm Pre-Order"}
+                {isSubmitting ? "Adding..." : "Add to Cart"}
               </button>
             </div>
           </div>

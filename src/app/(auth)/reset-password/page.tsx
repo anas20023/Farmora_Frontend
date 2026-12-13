@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LanguageSwitch from "@/components/common/LanguageSwitch";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, type FormEvent, useState } from "react";
 import Image from "next/image";
@@ -41,6 +42,7 @@ function ResetPasswordForm() {
           <div className="flex justify-center mb-3">
             <Image src="/Logo.png" alt="Farmora" width={35} height={35} />
           </div>
+          <LanguageSwitch />
           <h1 className="font-display text-2xl font-bold">Reset Your Password</h1>
           <p className="text-xs text-muted mt-1">Create a new secure passphrase for your Farmora account</p>
         </div>

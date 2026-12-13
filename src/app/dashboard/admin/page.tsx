@@ -44,22 +44,19 @@ export default function AdminDashboardPage() {
 
     return (
         <div data-ui="true" className="space-y-8">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-1">
                 <div>
-                    <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
-                        Platform Operations &amp; Moderation
+                    <h1 className="font-display text-2xl font-semibold text-foreground">
+                        Administration
                     </h1>
-                    <p className="text-sm text-muted">
-                        Producer verification queue, delivery dispatch, commission settings, and platform analytics
-                    </p>
                 </div>
 
                 <Link
                     href="/dashboard/admin/users"
-                    className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:opacity-90 self-start"
+                    className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:opacity-90 self-start"
                 >
                     <Users className="size-3.5" />
-                    <span>Manage Platform Users</span>
+                    <span>Manage users</span>
                 </Link>
             </div>
 
@@ -70,27 +67,22 @@ export default function AdminDashboardPage() {
                 />
             ) : (
                 <>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 rounded border border-border bg-surface p-6">
+                    <div className="overview-totals">
+
                         <div>
-                            <div className="text-xs font-medium text-muted">Total Users</div>
-                            <div className="mt-1 font-display text-2xl font-bold text-foreground">
-                                —
-                            </div>
-                        </div>
-                        <div>
-                            <div className="text-xs font-medium text-muted">Pending Verifications</div>
+                            <div className="text-sm font-medium text-muted">Pending Verifications</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
                                 {verifications.length}
                             </div>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-muted">Pending Deliveries</div>
+                            <div className="text-sm font-medium text-muted">Pending Deliveries</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
                                 {deliveries.length}
                             </div>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-muted">Open Disputes</div>
+                            <div className="text-sm font-medium text-muted">Open Disputes</div>
                             <div className="mt-1 font-display text-2xl font-bold text-foreground">
                                 <Link
                                     href="/dashboard/admin/disputes"
@@ -104,7 +96,7 @@ export default function AdminDashboardPage() {
 
                     <OverviewAnalytics role="admin" />
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 text-sm">
                         <Link
                             href="/dashboard/admin/verifications"
                             className="rounded border border-border bg-surface p-4 hover:border-accent/50 transition-colors space-y-1"

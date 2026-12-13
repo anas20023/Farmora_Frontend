@@ -1,8 +1,9 @@
 'use client';
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Loader2, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 import {
     getCustomerRecommendations,
     type CustomerRecommendationItem,
@@ -37,10 +38,7 @@ export default function BuyerSavedPage() {
             </div>
 
             {loading ? (
-                <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted">
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Loading recommendations...</span>
-                </div>
+                <LoadingSkeleton variant="cards" count={3} label="Loading recommendations..." />
             ) : items.length === 0 ? (
                 <div className="rounded border border-border bg-surface p-8 text-center text-xs text-muted space-y-2">
                     <p>No personalized listings available yet.</p>

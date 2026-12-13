@@ -1,143 +1,67 @@
+'use client';
+
+import Marquee from 'react-fast-marquee';
 import { Star } from 'lucide-react';
-import type {
-    RatingSummary,
-    ReviewRecord,
-} from '@/features/reviews/types';
+import { useLocale } from '@/lib/i18n';
+import { localize } from '@/lib/localize';
+import type { RatingSummary, ReviewRecord } from '@/features/reviews/types';
 
 interface LandingReviewsClientProps {
     reviews: ReviewRecord[];
     summary: RatingSummary;
 }
 
-function formatDate(value: string): string {
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) return '';
-    return parsed.toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
+export default function LandingReviewsClient({ reviews, summary }: LandingReviewsClientProps) {
+    const { locale } = useLocale();
+    if (!reviews.length) return null;
+
+    const language = locale === 'bn' ? 'bn-BD' : 'en-GB';
+    const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'Asia/Dhaka' });
+    const number = new Intl.NumberFormat(language);
+    const showTrack = reviews.length > 1;
+    const cards = reviews.map(review => {
+        const created = new Date(review.createdAt);
+        return (
+            <figure key={review.id} className="produce-card flex flex-col gap-3 p-5 sm:p-6">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                    <Star aria-hidden className="size-4 fill-accent text-accent" />
+                    {number.format(review.rating)} / {number.format(5)}
+                    {Number.isFinite(created.getTime()) && (
+                        <time className="ml-auto font-normal text-muted" dateTime={review.createdAt}>{date.format(created)}</time>
+                    )}
+                </div>
+                <blockquote className="grow space-y-2">
+                    {review.title && <p className="text-lg font-semibold">{localize(review.title, locale)}</p>}
+                    {review.comment && <p className="leading-relaxed">{localize(review.comment, locale)}</p>}
+                </blockquote>
+                <figcaption className="border-t border-border pt-3 text-sm">
+                    <div className="font-semibold">{review.authorName}</div>
+                    {review.listingTitle && <div className="text-muted">{localize(review.listingTitle, locale)}</div>}
+                </figcaption>
+            </figure>
+        );
     });
-}
-
-/**
- * Landing-page testimonials.
- *
- * Only PUBLISHED reviews reach this component — the backend's public
- * endpoint enforces that — and the public payload carries no order identity,
- * so nothing here can expose an order reference.
- */
-export default function LandingReviewsClient({
-    reviews,
-    summary,
-}: LandingReviewsClientProps) {
-    if (reviews.length === 0) {
-        return null;
-    }
-
-    const average =
-        summary.averageRating !== null && summary.averageRating !== undefined
-            ? summary.averageRating
-            : null;
 
     return (
-        <section
-            id="reviews"
-            aria-labelledby="landing-reviews-heading"
-            className="relative w-full bg-background py-16 sm:py-24"
-        >
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div className="mb-12 flex flex-col items-center text-center">
-                    <span className="text-xs font-semibold text-muted">
-                        VERIFIED BUYER &amp; FARMER REVIEWS
+        <section id="reviews" aria-labelledby="landing-reviews-heading" className="w-full min-w-0">
+            <div className="mb-7 space-y-2 px-4 text-center">
+                <h2 id="landing-reviews-heading">Buyer and farmer reviews</h2>
+                {summary.averageRating != null && summary.totalCount > 0 && (
+                    <span className="block text-sm font-medium">
+                        {summary.averageRating.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                        {' / '}{number.format(5)} · {number.format(summary.totalCount)} {locale === 'bn' ? 'টি রিভিউ' : summary.totalCount === 1 ? 'review' : 'reviews'}
                     </span>
-
-                    <h2
-                        id="landing-reviews-heading"
-                        className="mt-3 font-display text-2xl sm:text-3xl font-bold text-foreground"
-                    >
-                        What the Farmora Community Says
-                    </h2>
-
-                    {average !== null && summary.totalCount > 0 ? (
-                        <div className="mt-4 flex items-center gap-2">
-                            <div
-                                className="flex items-center gap-0.5"
-                                aria-hidden="true"
-                            >
-                                {Array.from({ length: 5 }).map((_, index) => (
-                                    <Star
-                                        key={index}
-                                        className={
-                                            index < Math.round(average)
-                                                ? 'size-4 fill-accent text-accent'
-                                                : 'size-4 text-muted/40'
-                                        }
-                                    />
-                                ))}
-                            </div>
-                            <span className="text-sm font-semibold text-foreground">
-                                {average.toFixed(1)}
-                            </span>
-                            <span className="text-sm text-muted">
-                                from {summary.totalCount} published review
-                                {summary.totalCount === 1 ? '' : 's'}
-                            </span>
-                        </div>
-                    ) : null}
-                </div>
-
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {reviews.map((review) => (
-                        <figure
-                            key={review.id}
-                            className="flex h-full flex-col rounded border border-rule bg-surface-secondary/70 p-6"
-                        >
-                            <div
-                                className="flex items-center gap-0.5"
-                                aria-label={`${review.rating} out of 5 stars`}
-                            >
-                                {Array.from({ length: 5 }).map((_, index) => (
-                                    <Star
-                                        key={index}
-                                        aria-hidden="true"
-                                        className={
-                                            index < Math.round(review.rating)
-                                                ? 'size-4 fill-accent text-accent'
-                                                : 'size-4 text-muted/40'
-                                        }
-                                    />
-                                ))}
-                            </div>
-
-                            {review.title ? (
-                                <blockquote className="mt-4 font-display text-base font-semibold text-foreground">
-                                    {review.title}
-                                </blockquote>
-                            ) : null}
-
-                            {review.comment ? (
-                                <blockquote className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                                    {review.comment}
-                                </blockquote>
-                            ) : (
-                                <div className="flex-1" />
-                            )}
-
-                            <figcaption className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4 text-xs text-muted">
-                                <span className="font-semibold text-foreground">
-                                    {review.authorName}
-                                </span>
-                                {review.listingTitle ? (
-                                    <span className="truncate">
-                                        {review.listingTitle}
-                                    </span>
-                                ) : null}
-                                <span>{formatDate(review.createdAt)}</span>
-                            </figcaption>
-                        </figure>
-                    ))}
-                </div>
+                )}
             </div>
+            {/* Keep one readable copy outside the marquee's repeated visual tracks. */}
+            <div className={showTrack ? 'sr-only' : 'review-grid'}>{cards}</div>
+            {showTrack && (
+                <div aria-hidden="true">
+                    <Marquee className="review-track" autoFill speed={36} gradient={false}>
+                        {cards}
+                    </Marquee>
+                </div>
+            )}
         </section>
     );
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
+
 import { FormEvent, useEffect, useState } from 'react';
 import { Bot, Loader2, MapPin, Send, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -23,9 +25,14 @@ export default function AgriAiChatFab({ role }: { role: 'farmer' }) {
         listAiConversations({ limit: 1 }, controller.signal).then((result) => {
             const first = result.data[0];
             if (!first) return;
-            setConversationId(first.id);
-            return getAiConversation(first.id, { limit: 30 }, controller.signal).then((conversation) => setMessages(conversation.messages ?? []));
-        }).catch(() => undefined).finally(() => setLoading(false));
+            return getAiConversation(first.id, { limit: 30 }, controller.signal).then((conversation) => {
+                if (controller.signal.aborted) return;
+                setMessages(conversation.messages ?? []);
+                setConversationId(first.id);
+            });
+        }).catch(() => undefined).finally(() => {
+            if (!controller.signal.aborted) setLoading(false);
+        });
         return () => controller.abort();
     }, [open, conversationId]);
 
@@ -90,7 +97,7 @@ export default function AgriAiChatFab({ role }: { role: 'farmer' }) {
                         <button type="button" onClick={() => setOpen(false)} aria-label="Close AgriAI chat" className="rounded p-1.5 text-muted hover:bg-surface-secondary"><X className="size-4" /></button>
                     </header>
                     <div className="flex-1 space-y-3 overflow-y-auto p-3">
-                        {loading ? <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted"><Loader2 className="size-4 animate-spin" /> Loading conversation…</div> : messages.length === 0 ? <p className="py-8 text-center text-xs leading-relaxed text-muted">Ask about crop care, harvest timing, or using Farmora.</p> : messages.map((message) => <div key={message.id} className={`rounded-lg px-3 py-2 text-xs leading-relaxed ${message.role === 'USER' ? 'ml-8 bg-accent text-accent-foreground' : 'mr-8 border border-border bg-surface-secondary text-foreground'}`}>{message.content}</div>)}
+                        {loading ? <LoadingSkeleton variant="compact" count={3} label="Loading conversation…" /> : messages.length === 0 ? <p className="py-8 text-center text-xs leading-relaxed text-muted">Ask about crop care, harvest timing, or using Farmora.</p> : messages.map((message) => <div key={message.id} className={`rounded-lg px-3 py-2 text-xs leading-relaxed ${message.role === 'USER' ? 'ml-8 bg-accent text-accent-foreground' : 'mr-8 border border-border bg-surface-secondary text-foreground'}`}>{message.content}</div>)}
                         {sending ? <div className="mr-8 flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-3 py-2 text-xs text-muted" aria-live="polite"><Bot className="size-3.5 text-accent" /><span>AgriAI is typing</span><span className="flex gap-0.5" aria-hidden="true"><i className="size-1 animate-bounce rounded-full bg-current [animation-delay:-0.2s]" /><i className="size-1 animate-bounce rounded-full bg-current [animation-delay:-0.1s]" /><i className="size-1 animate-bounce rounded-full bg-current" /></span></div> : null}
                     </div>
                     <div className="border-t border-border p-3">

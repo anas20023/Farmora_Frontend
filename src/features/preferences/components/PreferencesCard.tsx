@@ -1,8 +1,9 @@
 'use client';
+import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
 
 import { useEffect, useState } from 'react';
 import { Card, Button } from '@heroui/react';
-import { Loader2, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { SlidersHorizontal, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
     getMyPreferences,
@@ -113,10 +114,7 @@ export function PreferencesCard() {
             </Card.Header>
             <Card.Content className="px-6 py-4 space-y-5">
                 {loading ? (
-                    <div className="flex items-center gap-2 text-xs text-muted py-4">
-                        <Loader2 className="size-4 animate-spin" />
-                        <span>Loading preferences...</span>
-                    </div>
+                    <LoadingSkeleton variant="fields" count={3} label="Loading preferences..." />
                 ) : (
                     <>
                         <div>

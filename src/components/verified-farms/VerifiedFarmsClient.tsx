@@ -9,7 +9,6 @@ import {
   Sprout,
 } from "lucide-react";
 import type { Farm, VerifiedFarmsDirectoryData } from "@/types/verified-farms";
-import VerifiedFarmsHeader from "./VerifiedFarmsHeader";
 import VerifiedFarmsHero from "./VerifiedFarmsHero";
 import VerifiedFarmsFilter, { type FilterState } from "./VerifiedFarmsFilter";
 import VerifiedFarmCard from "./VerifiedFarmCard";
@@ -43,10 +42,13 @@ export default function VerifiedFarmsClient({
     if (!farmId) return;
 
     const sharedFarm = allFarms.find((farm) => farm.id === farmId);
-    if (sharedFarm) {
+    if (!sharedFarm) return;
+    // Wait until the directory is mounted before opening a shared farm dialog.
+    const frame = requestAnimationFrame(() => {
       setSelectedFarm(sharedFarm);
       setIsModalOpen(true);
-    }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [allFarms]);
 
   // Derive unique filter options
@@ -193,14 +195,9 @@ export default function VerifiedFarmsClient({
 
   return (
     <div className="min-h-screen bg-background text-foreground transition-colors duration-200">
-      {/* 1. Page Header with Breadcrumbs, Verified Trust Badge, and Theme Toggle */}
-      <VerifiedFarmsHeader />
+      <VerifiedFarmsHero stats={stats} />
 
-      {/* 2. Hero Banner with Stats and Visual Presentation */}
-      {/* <VerifiedFarmsHero stats={stats} /> */}
-
-      {/* 3. Main Directory Content: Filter Bar & Farm Grid */}
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
+      <main id="farms-catalogue" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8 space-y-8">
         {/* Search & Filter Component */}
         <VerifiedFarmsFilter
           filters={filters}
@@ -217,12 +214,9 @@ export default function VerifiedFarmsClient({
         {/* Directory Sub-header: Results info & Sort Options */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
           <div>
-            <h3 className="font-display text-xl font-bold text-foreground">
-              Verified Farm Directory
-            </h3>
-            <p className="text-xs text-muted">
-              Every profile corresponds to an audited grower registered with the Department of Agricultural Extension (DAE).
-            </p>
+            <h2 className="font-display text-xl font-semibold text-foreground">
+              Farm directory
+            </h2>
           </div>
 
           {/* Sorting Dropdown */}
@@ -290,10 +284,10 @@ export default function VerifiedFarmsClient({
               </div>
               <div>
                 <h4 className="font-display text-sm font-bold text-foreground sm:text-base">
-                  Are you an agricultural producer seeking verification?
+                  Register your farm
                 </h4>
                 <p className="mt-1 text-xs text-muted max-w-2xl leading-relaxed">
-                  Join the Farmora verified network. Our admins review farm profiles, verify plot locations and documentation, and connect your harvests directly to wholesale buyers nationwide.
+                  We check your farm location and documents before you list crops.
                 </p>
               </div>
             </div>

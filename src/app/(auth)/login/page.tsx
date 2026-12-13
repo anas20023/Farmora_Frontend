@@ -1,9 +1,10 @@
 "use client";
+import LanguageSwitch from "@/components/common/LanguageSwitch";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Moon, Sun, X } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, Moon, Sun, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { FcGoogle } from "react-icons/fc";
 import toast from "react-hot-toast";
@@ -117,7 +118,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[100svh] flex-col justify-between bg-background text-foreground">
+    <div className="account-page flex min-h-[100svh] flex-col justify-between bg-background text-foreground">
       {/* Top Bar */}
       <header className="flex w-full items-center justify-between px-6 py-4">
         <Link
@@ -127,6 +128,7 @@ export default function LoginPage() {
           <ArrowLeft className="size-4" />
           <span>Back to Home</span>
         </Link>
+        <LanguageSwitch />
 
         <button
           type="button"
@@ -150,7 +152,7 @@ export default function LoginPage() {
             </h1>
 
             <p className="mt-1 text-sm text-muted">
-              Smart agricultural marketplace and telemetry console
+              Check your orders or manage your farm.
             </p>
           </div>
 
@@ -160,7 +162,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-semibold text-muted mb-1.5"
+                  className="block text-sm font-medium text-foreground mb-1.5"
                 >
                   Email Address
                 </label>
@@ -186,7 +188,7 @@ export default function LoginPage() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="password"
-                    className="block text-xs font-semibold text-muted"
+                    className="block text-sm font-medium text-foreground"
                   >
                     Password
                   </label>
@@ -247,7 +249,7 @@ export default function LoginPage() {
                 disabled={isLoading}
                 className="w-full rounded bg-accent py-2.5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
               >
-                {isLoading ? "Signing in..." : "Sign In to Console"}
+                {isLoading ? "Signing in..." : "Sign In"}
               </button>
             </form>
 
@@ -264,7 +266,7 @@ export default function LoginPage() {
               className="flex w-full items-center justify-center gap-2 rounded border border-border bg-surface py-2.5 text-sm font-medium text-foreground hover:bg-surface-secondary"
             >
               <FcGoogle className="size-4" />
-              <span>Google Single Sign-On</span>
+              <span>Continue with Google</span>
             </button>
             <p className="mt-3 text-center text-xs text-muted">
               New to Farmora? <Link href="/register" className="font-semibold text-accent hover:underline">Register with Google and choose your role</Link>.
@@ -281,7 +283,7 @@ export default function LoginPage() {
       </main>
 
       <footer className="py-4 text-center text-xs text-muted">
-        Farmora Technologies · Regulated Escrow & Telemetry Platform
+        © Farmora
       </footer>
 
       {/* Forgot Password Modal */}
@@ -318,7 +320,7 @@ export default function LoginPage() {
             ) : (
               <form onSubmit={handleForgotPassword} className="mt-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Your Registered Email
                   </label>
                   <input

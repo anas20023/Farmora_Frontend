@@ -235,6 +235,7 @@ export function FarmForm({ initialFarm, onSuccess, onCancel }: FarmFormProps) {
                             Farm Description{' '}
                             <span className="text-danger">*</span>
                         </label>
+                        <p className="text-xs text-muted">Add both languages using English || বাংলা.</p>
                         <textarea
                             id="farm-description"
                             rows={4}

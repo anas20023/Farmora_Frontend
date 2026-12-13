@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Avatar, Button, Menu, Popover } from '@heroui/react';
+import { Avatar, Button, Menu, Popover, Skeleton } from '@heroui/react';
 import {
     ArrowUpRight,
     ChevronDown,
@@ -23,12 +23,32 @@ import RoleApplicationDialog from '@/components/role-application/RoleApplication
 import { useRoleApplicationStatus } from '@/components/role-application/RoleApplicationStatus';
 import type { ApplicableRole } from '@/lib/api/role-applications';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
+import { useLocale } from '@/lib/i18n';
 
 const navigation = [
-    { label: 'Browse Marketplace', href: '/marketplace' },
-    { label: 'Verified Farms', href: '/farms' },
-    { label: 'Contact', href: '/contact' },
-];
+    { key: 'marketplace', href: '/marketplace' },
+    { key: 'farms', href: '/farms' },
+    { key: 'contact', href: '/contact' },
+] as const;
+
+const translations = {
+    en: {
+        marketplace: 'Browse Marketplace', farms: 'Verified Farms', contact: 'Contact',
+        switchTo: 'বাংলা', switchLabel: 'Switch language to Bangla', account: 'Account',
+        profile: 'Profile', dashboard: 'Dashboard', signIn: 'Sign In', logOut: 'Log out',
+        openAccount: 'Open account menu', toggleMenu: 'Toggle navigation menu',
+        verificationPending: 'Verification pending', updateVerification: 'Update verification',
+        becomeVerified: 'Become a Verified', applyForRole: 'Apply for Role', farmer: 'Farmer', buyer: 'Buyer',
+    },
+    bn: {
+        marketplace: 'মার্কেটপ্লেস দেখুন', farms: 'যাচাইকৃত খামার', contact: 'যোগাযোগ',
+        switchTo: 'English', switchLabel: 'ইংরেজিতে পরিবর্তন করুন', account: 'অ্যাকাউন্ট',
+        profile: 'প্রোফাইল', dashboard: 'ড্যাশবোর্ড', signIn: 'সাইন ইন', logOut: 'লগ আউট',
+        openAccount: 'অ্যাকাউন্ট মেনু খুলুন', toggleMenu: 'নেভিগেশন মেনু খুলুন বা বন্ধ করুন',
+        verificationPending: 'যাচাই প্রক্রিয়া চলছে', updateVerification: 'যাচাই তথ্য আপডেট করুন',
+        becomeVerified: 'যাচাইকৃত হোন', applyForRole: 'ভূমিকার জন্য আবেদন করুন', farmer: 'কৃষক', buyer: 'ক্রেতা',
+    },
+} as const;
 
 function initials(name?: string | null) {
     return (name || 'Farmora User')
@@ -45,7 +65,9 @@ function asApplicableRole(role?: string | null): ApplicableRole | null {
 
 export default function Navbar() {
     const router = useRouter();
-    const { data: session } = authClient.useSession();
+    const { locale, toggleLocale } = useLocale();
+    const copy = translations[locale];
+    const { data: session, isPending: sessionPending } = authClient.useSession();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isDark, setIsDark] = useState(false);
     const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
@@ -93,12 +115,12 @@ export default function Navbar() {
     const isRejected = applicationStatus === 'REJECTED';
 
     const verificationLabel = isPending
-        ? 'Verification pending'
+        ? copy.verificationPending
         : isRejected
-          ? 'Update verification'
+          ? copy.updateVerification
           : effectiveRole
-            ? `Become a Verified ${effectiveRole.charAt(0).toUpperCase() + effectiveRole.slice(1)}`
-            : 'Apply for Role';
+            ? `${copy.becomeVerified} ${copy[effectiveRole]}`
+            : copy.applyForRole;
 
     const openRoleApplication = () => {
         if (isPending) {
@@ -125,18 +147,18 @@ export default function Navbar() {
                         width={35}
                         height={35}
                     />
-                    <span className="font-display text-2xl font-bold tracking-tight">
+                    <span className="hidden min-[440px]:inline font-display text-2xl font-bold tracking-tight">
                         Farmora
                     </span>
                 </Link>
 
-                <div className="hidden items-center gap-6 md:flex">
+                <div className="hidden items-center gap-5 xl:flex">
                     {navigation.map((item) => (
                         <Link
-                            key={item.label}
+                            key={item.key}
                             href={item.href}
                             className="text-sm font-medium text-muted transition-colors hover:text-foreground">
-                            {item.label}
+                            {copy[item.key]}
                         </Link>
                     ))}
                     {isUserRole && (
@@ -149,7 +171,14 @@ export default function Navbar() {
                     )}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-0 sm:gap-3">
+                    <button
+                        type="button"
+                        aria-label={copy.switchLabel}
+                        className="min-h-11 rounded px-2 py-1 text-sm font-semibold text-muted transition-colors hover:bg-surface-secondary hover:text-foreground"
+                        onClick={toggleLocale}>
+                        {copy.switchTo}
+                    </button>
                     <button
                         type="button"
                         aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
@@ -164,12 +193,14 @@ export default function Navbar() {
 
                     {user && <NotificationBell />}
 
-                    {user ? (
+                    {sessionPending ? (
+                        <Skeleton className="h-9 w-16 rounded sm:w-24" aria-label="Loading account" />
+                    ) : user ? (
                         <Popover>
                             <Popover.Trigger>
                                 <button
                                     type="button"
-                                    aria-label="Open account menu"
+                                    aria-label={copy.openAccount}
                                     className="flex items-center gap-2 rounded px-2 py-1 text-sm font-medium text-foreground transition-colors hover:bg-surface-secondary">
                                     <Avatar size="sm">
                                         {user.image ? (
@@ -182,8 +213,8 @@ export default function Navbar() {
                                             {initials(user.name)}
                                         </Avatar.Fallback>
                                     </Avatar>
-                                    <span className="hidden sm:inline">
-                                        {user.name || 'Account'}
+                                    <span className="hidden max-w-28 truncate sm:inline">
+                                        {user.name || copy.account}
                                     </span>
                                     <ChevronDown
                                         aria-hidden="true"
@@ -209,14 +240,14 @@ export default function Navbar() {
                                         <Menu.Item
                                             id="profile"
                                             href="/profile"
-                                            textValue="Profile">
+                                            textValue={copy.profile}>
                                             <UserRound className="size-4" />
-                                            Profile
+                                            {copy.profile}
                                         </Menu.Item>
                                         {isUserRole && (
                                             <Menu.Item
                                                 id="apply-role"
-                                                textValue="Apply for Role"
+                                                textValue={copy.applyForRole}
                                                 onAction={openRoleApplication}>
                                                 <ShieldCheck className="size-4 text-accent" />
                                                 {verificationLabel}
@@ -226,19 +257,19 @@ export default function Navbar() {
                                             <Menu.Item
                                                 id="dashboard"
                                                 href={`/dashboard/${session.user.role}`}
-                                                textValue="Dashboard">
+                                                textValue={copy.dashboard}>
                                                 <LayoutDashboard className="size-4" />
-                                                Dashboard
+                                                {copy.dashboard}
                                             </Menu.Item>
                                         )}
                                         <Menu.Item
                                             id="logout"
-                                            textValue="Log out"
+                                            textValue={copy.logOut}
                                             onAction={() =>
                                                 authClient.signOut()
                                             }>
                                             <LogOut className="size-4" />
-                                            Log out
+                                            {copy.logOut}
                                         </Menu.Item>
                                     </Menu>
                                 </Popover.Dialog>
@@ -247,18 +278,19 @@ export default function Navbar() {
                     ) : (
                         <Button
                             size="sm"
-                            className="rounded bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+                            className="rounded bg-accent px-2 sm:px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
                             onPress={() => router.push('/login')}>
                             <LogIn aria-hidden="true" className="size-4" />
-                            <span>Sign In</span>
+                            <span>{copy.signIn}</span>
                         </Button>
                     )}
 
                     <button
                         type="button"
-                        className="flex size-9 items-center justify-center rounded text-muted md:hidden hover:text-foreground"
+                        className="flex size-9 items-center justify-center rounded text-muted xl:hidden hover:text-foreground"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        aria-label="Toggle navigation menu">
+                        aria-expanded={isMobileMenuOpen}
+                        aria-label={copy.toggleMenu}>
                         {isMobileMenuOpen ? (
                             <X className="size-5" />
                         ) : (
@@ -271,15 +303,15 @@ export default function Navbar() {
             {isMobileMenuOpen && (
                 <div
                     data-ui="true"
-                    className="bg-surface px-4 py-5 md:hidden border-b border-border">
+                    className="max-h-[calc(100dvh-4rem)] overflow-y-auto bg-surface px-4 py-5 xl:hidden border-b border-border">
                     <div className="flex flex-col gap-3">
                         {navigation.map((item) => (
                             <Link
-                                key={item.label}
+                                key={item.key}
                                 href={item.href}
                                 className="text-base font-medium text-foreground hover:text-accent"
                                 onClick={closeMobileMenu}>
-                                {item.label}
+                                {copy[item.key]}
                             </Link>
                         ))}
 
@@ -300,10 +332,10 @@ export default function Navbar() {
                                 href="/profile"
                                 className="text-base font-medium text-foreground hover:text-accent"
                                 onClick={closeMobileMenu}>
-                                Profile
+                                {copy.profile}
                             </Link>
                         )}
-                        {!user && (
+                        {!sessionPending && !user && (
                             <Button
                                 size="sm"
                                 className="mt-2 w-full rounded bg-accent text-accent-foreground"
@@ -311,7 +343,7 @@ export default function Navbar() {
                                     closeMobileMenu();
                                     router.push('/login');
                                 }}>
-                                Sign In
+                                {copy.signIn}
                             </Button>
                         )}
                     </div>
