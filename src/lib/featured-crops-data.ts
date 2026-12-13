@@ -8,7 +8,18 @@ function resolveApiBase(): string {
   )
     .trim()
     .replace(/\/+$/, "");
-  return raw.endsWith("/api/v1") ? raw : `${raw}/api/v1`;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error("Invalid backend API protocol");
+    }
+    const normalized = parsed.toString().replace(/\/+$/, "");
+    return normalized.endsWith("/api/v1")
+      ? normalized
+      : `${normalized}/api/v1`;
+  } catch {
+    return "http://localhost:5000/api/v1";
+  }
 }
 
 /**

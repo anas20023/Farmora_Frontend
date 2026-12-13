@@ -9,7 +9,23 @@ export function getBackendApiBaseUrl(): string {
         .trim()
         .replace(/\/+$/, '');
 
-    return raw.endsWith('/api/v1') ? raw : `${raw}/api/v1`;
+    try {
+        const parsed = new URL(raw);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw new Error('Backend API URL must use HTTP or HTTPS.');
+        }
+
+        const normalized = parsed.toString().replace(/\/+$/, '');
+        return normalized.endsWith('/api/v1')
+            ? normalized
+            : `${normalized}/api/v1`;
+    } catch {
+        // Prevent malformed deployment values such as "base" from becoming
+        // DNS lookups for a host literally named "base". The request will
+        // fail cleanly as UPSTREAM_UNAVAILABLE and public data providers can
+        // use their existing fixture fallback.
+        return 'http://localhost:5000/api/v1';
+    }
 }
 
 export function getInternalJwtConfig(): {

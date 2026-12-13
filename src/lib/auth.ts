@@ -11,11 +11,30 @@ import {
 } from '@/lib/email';
 import { farmoraAdminRoles } from '@/lib/auth-roles';
 
+function getConfiguredBaseUrl(): string | undefined {
+    const raw = process.env.BETTER_AUTH_URL?.trim();
+    if (!raw) return undefined;
+
+    try {
+        const parsed = new URL(raw);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            return undefined;
+        }
+        return parsed.origin;
+    } catch {
+        // Do not let malformed deployment values such as "base" become a
+        // DNS lookup during proxy/session validation.
+        return undefined;
+    }
+}
+
+const configuredBaseUrl = getConfiguredBaseUrl();
+
 export const auth = betterAuth({
     database: {
         dialect: new PostgresDialect({
             pool: new Pool({
-                connectionString: process.env.DB_URL ?? process.env.DATABASE_URL,
+                connectionString: process.env.DB_URL,
             }),
         }),
         type: 'postgres',
@@ -47,7 +66,7 @@ export const auth = betterAuth({
             // The app owns the reset form, so send the token directly to that UI.
             const resetUrl = new URL(
                 '/reset-password',
-                process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
+                configuredBaseUrl ?? 'http://localhost:3000',
             );
             resetUrl.searchParams.set('token', token);
 
@@ -69,7 +88,7 @@ export const auth = betterAuth({
             });
         },
     },
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL: configuredBaseUrl,
     socialProviders: {
         google: {
             clientId: process.env.GOOGLE_CLIENT_ID as string,
