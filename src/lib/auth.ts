@@ -15,7 +15,7 @@ export const auth = betterAuth({
     database: {
         dialect: new PostgresDialect({
             pool: new Pool({
-                connectionString: process.env.DB_URL,
+                connectionString: process.env.DB_URL ?? process.env.DATABASE_URL,
             }),
         }),
         type: 'postgres',
