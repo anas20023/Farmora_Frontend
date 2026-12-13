@@ -128,6 +128,7 @@ export interface GetRoleRequestsParams {
     status?: RoleRequestQueryStatus;
     page?: number;
     limit?: number;
+    search?: string;
 }
 
 export interface GetRoleRequestsResponse {
@@ -175,6 +176,7 @@ export async function adminGetRoleRequests(
     if (params?.status) qs.set('status', params.status);
     if (params?.page)   qs.set('page',   String(params.page));
     if (params?.limit)  qs.set('limit',  String(params.limit));
+    if (params?.search) qs.set('search', params.search);
     const query = qs.toString();
 
     const raw = await bffRequest<BackendRoleRequestsEnvelope | GetRoleRequestsResponse>(

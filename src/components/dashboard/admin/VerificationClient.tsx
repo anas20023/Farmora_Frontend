@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { LoadingSkeleton } from '@/components/common/feedback/LoadingSkeleton';
@@ -14,8 +15,6 @@ import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import {
     CheckCircle2,
-    ChevronLeft,
-    ChevronRight,
     Clock,
     RefreshCw,
     Search,
@@ -35,6 +34,7 @@ import {
     rejectRoleRequestAction,
 } from '@/actions/admin-users';
 import { normalizeSystemRole, type SystemRole } from '@/lib/api/contracts';
+import { Pagination, Table } from '@heroui/react';
 
 // ─── local helpers ────────────────────────────────────────────────────────────
 
@@ -249,6 +249,7 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
                     status: statusFilter,
                     page,
                     limit: PAGE_SIZE,
+                    search: search.trim() || undefined,
                 });
                 if (!isMounted) return;
 
@@ -264,18 +265,7 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
                     data.total ??
                     (typeof pagination?.total === 'number' ? pagination.total : requestList.length);
 
-                // client-side search filter
-                const q = search.toLowerCase().trim();
-                setRows(
-                    q
-                        ? requestList.filter(
-                              (r) =>
-                                  r.user?.name?.toLowerCase().includes(q) ||
-                                  r.user?.email?.toLowerCase().includes(q) ||
-                                  r.phone?.toLowerCase().includes(q),
-                          )
-                        : requestList,
-                );
+                setRows(requestList);
                 setTotal(totalCount);
             } catch (err: unknown) {
                 if (isMounted) {
@@ -297,6 +287,10 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
         };
     }, [type, statusFilter, page, search, refreshKey]);
 
+    useEffect(() => {
+        setPage(1);
+    }, [type, statusFilter, search]);
+
     if (loading && rows.length === 0) {
         return <LoadingSkeleton variant="table" label="Loading verification requests" />;
     }
@@ -308,26 +302,33 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
             aria-busy={loading}
         >
             <div className="overflow-x-auto">
-                <table className="w-full min-w-160 text-left text-xs sm:text-[13px]">
-                    <thead data-ui="true" className="border-b border-border bg-surface-secondary text-xs font-medium text-muted">
-                        <tr>
-                            <th className="px-5 py-3 font-medium">Applicant</th>
-                            <th className="px-5 py-3 font-medium">Profile details</th>
-                            <th className="px-5 py-3 font-medium">Submitted</th>
-                            <th className="px-5 py-3 font-medium">Status</th>
-                            <th className="px-5 py-3 font-medium">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody data-ui="true" className="divide-y divide-border">
-                        {rows.map((req) => {
+                <Table variant="secondary" className="w-full min-w-150 text-left text-xs sm:text-[13px]">
+                    <Table.ScrollContainer className="overflow-x-auto">
+                        <Table.Content aria-label={`${type} verification applications`}>
+                        <Table.Header>
+                            <Table.Column isRowHeader>Applicant</Table.Column>
+                            <Table.Column>Profile details</Table.Column>
+                            <Table.Column>Submitted</Table.Column>
+                            <Table.Column>Status</Table.Column>
+                            <Table.Column>Actions</Table.Column>
+                        </Table.Header>
+                        <Table.Body
+                            items={rows}
+                            renderEmptyState={() => (
+                                <div className="px-5 py-12 text-center text-muted">
+                                    No {type} applications match the current filters.
+                                </div>
+                            )}
+                        >
+                        {(req) => {
                             const p = req.profile as unknown as Record<string, unknown>;
                             return (
-                                <tr key={req.profileId} className="hover:bg-surface-secondary/50 transition-colors">
-                                    <td className="px-5 py-3">
+                                <Table.Row id={req.profileId}>
+                                    <Table.Cell className="px-5 py-3 align-top">
                                         <p className="font-medium text-foreground">{req.user.name}</p>
                                         <p className="mt-0.5 text-muted">{req.user.email}</p>
-                                    </td>
-                                    <td className="px-5 py-3 text-muted">
+                                    </Table.Cell>
+                                    <Table.Cell className="px-2 py-3 align-top text-muted">
                                         {req.phone ? (
                                             <p className="font-medium text-foreground">{req.phone}</p>
                                         ) : p?.phone ? (
@@ -342,16 +343,16 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
                                         ) : !req.phone && !p?.phone ? (
                                             <p className="text-xs italic text-muted/60">—</p>
                                         ) : null}
-                                    </td>
-                                    <td className="px-5 py-3 text-muted">
+                                    </Table.Cell>
+                                    <Table.Cell className="px-5 py-3 align-top whitespace-nowrap text-muted">
                                         {fmt(req.submittedAt)}
-                                    </td>
-                                    <td className="px-5 py-3">
+                                    </Table.Cell>
+                                    <Table.Cell className="px-5 py-3 align-top">
                                         <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium ${STATUS_CLASSES[req.status]}`}>
                                             {STATUS_LABELS[req.status]}
                                         </span>
-                                    </td>
-                                    <td className="px-5 py-3">
+                                    </Table.Cell>
+                                    <Table.Cell className="px-5 py-3 align-top">
                                         <button
                                             type="button"
                                             onClick={() => setSelected(req)}
@@ -360,45 +361,47 @@ function RequestTable({ type, statusFilter, search, refreshKey, onRefresh }: Req
                                             <ShieldCheck className="size-3.5" />
                                             Review
                                         </button>
-                                    </td>
-                                </tr>
+                                    </Table.Cell>
+                                </Table.Row>
                             );
-                        })}
+                        }}
 
-                        {!loading && rows.length === 0 && (
-                            <tr>
-                                <td colSpan={5} className="px-5 py-12 text-center text-muted">
-                                    No {type} applications match the current filters.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
+                        </Table.Body>
+                        </Table.Content>
+                    </Table.ScrollContainer>
+                </Table>
             </div>
 
             {/* Pagination */}
-            <div data-ui="true" className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted">
+            <div data-ui="true" className="flex flex-col gap-3 border-t border-border px-4 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
                 <p>Page {page} of {totalPages} · {total} total</p>
-                <div className="flex gap-2">
-                    <button
-                        type="button"
-                        disabled={page <= 1 || loading}
-                        onClick={() => setPage((p) => p - 1)}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-foreground hover:bg-surface-secondary disabled:opacity-40 transition-colors"
-                    >
-                        <ChevronLeft className="size-3.5" />
-                        Previous
-                    </button>
-                    <button
-                        type="button"
-                        disabled={page >= totalPages || loading}
-                        onClick={() => setPage((p) => p + 1)}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-foreground hover:bg-surface-secondary disabled:opacity-40 transition-colors"
-                    >
-                        Next
-                        <ChevronRight className="size-3.5" />
-                    </button>
-                </div>
+                <Pagination aria-label="Verification request pages" size="sm">
+                    <Pagination.Content>
+                        <Pagination.Item>
+                            <Pagination.Previous
+                                aria-label="Previous page"
+                                isDisabled={page <= 1 || loading}
+                                onPress={() => setPage((current) => Math.max(1, current - 1))}
+                            >
+                                Previous
+                            </Pagination.Previous>
+                        </Pagination.Item>
+                        <Pagination.Item>
+                            <Pagination.Link isActive aria-current="page">
+                                {page}
+                            </Pagination.Link>
+                        </Pagination.Item>
+                        <Pagination.Item>
+                            <Pagination.Next
+                                aria-label="Next page"
+                                isDisabled={page >= totalPages || loading}
+                                onPress={() => setPage((current) => Math.min(totalPages, current + 1))}
+                            >
+                                Next
+                            </Pagination.Next>
+                        </Pagination.Item>
+                    </Pagination.Content>
+                </Pagination>
             </div>
 
             {selected && (
